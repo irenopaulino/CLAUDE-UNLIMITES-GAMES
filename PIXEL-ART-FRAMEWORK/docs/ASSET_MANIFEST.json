@@ -1,0 +1,151 @@
+{
+  "source": "https://github.com/irenopaulino/FROG",
+  "branch": "main",
+  "commit": "431ba8f080d16d441ee9e1cc9527c93c414105df",
+  "assets": [
+    {
+      "original_path": "assets/blue_lake/art0.png",
+      "local_path": "source_assets/art0.png",
+      "git_blob_sha": "4a6570e634f19f475d8f3ee043698ef014e9666b",
+      "size": 191746
+    },
+    {
+      "original_path": "assets/blue_lake/art1.png",
+      "local_path": "source_assets/art1.png",
+      "git_blob_sha": "02c0a480069703ec93a64ba9f1541dab3eff5e1e",
+      "size": 149914
+    },
+    {
+      "original_path": "assets/blue_lake/art2.png",
+      "local_path": "source_assets/art2.png",
+      "git_blob_sha": "89a109a63d9ed7e0e42b2ed5d825ed24b70d75a1",
+      "size": 148135
+    },
+    {
+      "original_path": "assets/blue_lake/art3.png",
+      "local_path": "source_assets/art3.png",
+      "git_blob_sha": "5f5f6f61213fdc67005b37b750f8b515bd5056aa",
+      "size": 168130
+    },
+    {
+      "original_path": "assets/blue_lake/art4.png",
+      "local_path": "source_assets/art4.png",
+      "git_blob_sha": "85451371d0117b5619076574cfeb84d2ea815475",
+      "size": 178002
+    },
+    {
+      "original_path": "assets/blue_lake/gate0.png",
+      "local_path": "source_assets/gate0.png",
+      "git_blob_sha": "6b5906752f74225e9a22103145e20d2b5f795a79",
+      "size": 52980
+    },
+    {
+      "original_path": "assets/blue_lake/gate1.png",
+      "local_path": "source_assets/gate1.png",
+      "git_blob_sha": "74236613ac7951556c040b0211af6d23f3581aae",
+      "size": 52819
+    },
+    {
+      "original_path": "assets/blue_lake/gate2.png",
+      "local_path": "source_assets/gate2.png",
+      "git_blob_sha": "e5b020c9e80ea5a755e55410cca7c44a104a9435",
+      "size": 52344
+    },
+    {
+      "original_path": "assets/blue_lake/gate3.png",
+      "local_path": "source_assets/gate3.png",
+      "git_blob_sha": "788ba4ff976283b876b227db206c5dd306a9ad4f",
+      "size": 52853
+    },
+    {
+      "original_path": "assets/blue_lake/gate4.png",
+      "local_path": "source_assets/gate4.png",
+      "git_blob_sha": "2da1aa3d9b1d611900ea23287503ac33c8dbfa1d",
+      "size": 53007
+    },
+    {
+      "original_path": "assets/blue_lake/ground0.png",
+      "local_path": "source_assets/ground0.png",
+      "git_blob_sha": "ac1c8433869a1bcee439520d079018fc5c4ed72d",
+      "size": 325239
+    },
+    {
+      "original_path": "assets/blue_lake/ground1.png",
+      "local_path": "source_assets/ground1.png",
+      "git_blob_sha": "6d4517c1e7985e04892326da3f5c137e36379fb2",
+      "size": 277926
+    },
+    {
+      "original_path": "assets/blue_lake/ground2.png",
+      "local_path": "source_assets/ground2.png",
+      "git_blob_sha": "a766a6692610841f4b5e36382b7609bb2513fee7",
+      "size": 334918
+    },
+    {
+      "original_path": "assets/blue_lake/ground3.png",
+      "local_path": "source_assets/ground3.png",
+      "git_blob_sha": "56aa15348719df41a2a8513cc0938dbb1dbee0c2",
+      "size": 461198
+    },
+    {
+      "original_path": "assets/blue_lake/ground4.png",
+      "local_path": "source_assets/ground4.png",
+      "git_blob_sha": "616423a6b08d6a48eafa8dc2b959dd90975a3ae9",
+      "size": 121163
+    },
+    {
+      "original_path": "assets/blue_lake/menu_lake.webp",
+      "local_path": "source_assets/menu_lake.webp",
+      "git_blob_sha": "0af8f5956dc5bac6d7c27a95c30e7394aa8c0c5c",
+      "size": 145472
+    },
+    {
+      "original_path": "assets/blue_lake/music0.ogg",
+      "local_path": "source_assets/music0.ogg",
+      "git_blob_sha": "4890f4622824348485944a87b4c93ca83cefd42a",
+      "size": 29883
+    },
+    {
+      "original_path": "assets/blue_lake/music1.ogg",
+      "local_path": "source_assets/music1.ogg",
+      "git_blob_sha": "cfeaf8b4b10c35a96162a4fef91fa25c2a2aa352",
+      "size": 27098
+    },
+    {
+      "original_path": "assets/blue_lake/music2.ogg",
+      "local_path": "source_assets/music2.ogg",
+      "git_blob_sha": "54b2f3459aa045e082f998ade7d98efe6f3b25e7",
+      "size": 30880
+    },
+    {
+      "original_path": "assets/blue_lake/music3.ogg",
+      "local_path": "source_assets/music3.ogg",
+      "git_blob_sha": "0560828df3c038b27376ca4c4e918f75fbe77f6c",
+      "size": 35477
+    },
+    {
+      "original_path": "assets/blue_lake/music4.ogg",
+      "local_path": "source_assets/music4.ogg",
+      "git_blob_sha": "4c1548cf8239922a4a31ffedb5e491f504118f26",
+      "size": 26245
+    },
+    {
+      "original_path": "assets/blue_lake/music5.ogg",
+      "local_path": "source_assets/music5.ogg",
+      "git_blob_sha": "f2bc9fe9a97aa5f9e976e2f722a8c43d3e695d43",
+      "size": 30980
+    },
+    {
+      "original_path": "assets/blue_lake/text.ttf",
+      "local_path": "source_assets/text.ttf",
+      "git_blob_sha": "73fd63dab44a9b0b8c958c8daecbf6842e7f56be",
+      "size": 12132
+    },
+    {
+      "original_path": "assets/blue_lake/title.ttf",
+      "local_path": "source_assets/title.ttf",
+      "git_blob_sha": "e36f48ea4bed171f2df5d76902c37379b2d15790",
+      "size": 7844
+    }
+  ]
+}
