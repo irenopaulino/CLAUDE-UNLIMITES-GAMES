@@ -1,6 +1,6 @@
 ; Engine configuration file.
 ; Mago dos Portais — Godot 4.4+, PC + Mobile, preparado para gamepad/console.
-; As acoes nomeadas do InputMap sao registradas em scripts/input_setup.gd
+; As acoes nomeadas do InputMap sao registradas em scripts/input/input_setup.gd
 ; (teclado, mouse, touch via botoes e gamepad), sem teclas espalhadas na logica.
 
 config_version=5

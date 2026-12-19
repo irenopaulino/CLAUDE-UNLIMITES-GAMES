@@ -1,0 +1,285 @@
+extends Node2D
+## Mago dos Portais — coordenador (dono do estado, sem logica de sistema).
+##
+## Arquitetura: este arquivo guarda o ESTADO do jogo e o loop principal.
+## Cada sistema vive no seu modulo e recebe `g` (este no) no construtor:
+##   rooms/    dados das salas + carregador/rank/portao
+##   portal/   par de portais e regras de travessia
+##   player/   mago (mira, movimento, dano, respawn)
+##   enemies/  fabrica + IA + escudo arcano
+##   combat/   magia, projeteis, pickups
+##   ui/       HUD, overlays, pausa/Assist, controles touch
+##   input/    mouse/toque (arrasto do portal, analogico)
+##   fx/       juice, combo por verbos, particulas
+##   render/   desenho do mundo (torre de castelo)
+##   core/     balanceamento, fisica AABB, camera
+##   art/ audio/ save/ qa/   pixel art, som synth, save, QA embutido
+## Comunicacao: sistemas chamam g.<sistema>.<funcao> e leem/escrevem o
+## estado aqui. Nada de referencia cruzada direta entre sistemas.
+## Como adicionar sala/inimigo/objeto: ver README.md.
+
+const Balance := preload("res://scripts/core/balance.gd")
+const InputSetup := preload("res://scripts/input/input_setup.gd")
+const PixelArt := preload("res://scripts/art/pixel_art.gd")
+const SaveGame := preload("res://scripts/save/save_game.gd")
+const SynthAudio := preload("res://scripts/audio/synth_audio.gd")
+const RoomManager := preload("res://scripts/rooms/room_manager.gd")
+const UiSystem := preload("res://scripts/ui/ui_system.gd")
+const PointerInput := preload("res://scripts/input/pointer_input.gd")
+const PlayerController := preload("res://scripts/player/player_controller.gd")
+const Physics := preload("res://scripts/core/physics.gd")
+const PortalSystem := preload("res://scripts/portal/portal_system.gd")
+const Effects := preload("res://scripts/fx/effects.gd")
+const CombatSystem := preload("res://scripts/combat/combat_system.gd")
+const EnemySystem := preload("res://scripts/enemies/enemy_system.gd")
+const CameraSystem := preload("res://scripts/core/camera_system.gd")
+const Renderer := preload("res://scripts/render/renderer.gd")
+const QaTests := preload("res://scripts/qa/qa_tests.gd")
+const ObjectSystem := preload("res://scripts/objects/object_system.gd")
+
+# Sistemas (instanciados no _ready)
+var rooms: RefCounted
+var ui: RefCounted
+var input: RefCounted
+var player_ctl: RefCounted
+var physics: RefCounted
+var portal: RefCounted
+var fx: RefCounted
+var combat: RefCounted
+var enemies_sys: RefCounted
+var camera_sys: RefCounted
+var renderer: RefCounted
+var qa: RefCounted
+var objects_sys: RefCounted
+
+# Estado do jogo (unica fonte; sistemas leem/escrevem aqui)
+var state := "title" # title | help | playing | paused | hint | roomclear | gameover | win
+var sprites: Dictionary = {}
+var scene_sprites: Dictionary = {}
+var audio: Node
+var save: RefCounted
+var camera: Camera2D
+var cam_x := 190.0
+var cam_y := 0.0
+var cam_look := 40.0
+var shake := 0.0
+var freeze := 0.0
+var elapsed := 0.0
+var time_played := 0.0
+var input_lock := 0.0
+var message := ""
+var message_time := 0.0
+var qa_mode := false
+
+var solids: Array[Rect2] = []
+var signs: Array = []
+var warns: Array = []
+var gems: Array = []
+var enemies: Array = []
+var projectiles: Array = []
+var particles: Array = []
+var pickups: Array = []
+var objects: Array = []  # objetos interativos da sala (objects/object_system.gd)
+var floaters: Array = []
+var rings: Array = []
+var gate_pos := Vector2(1975, 232)
+var boss_defeated := false
+var boss_started := false
+
+var player: Dictionary = {}
+var portals := {
+	"blue": {"active": false, "pos": Vector2.ZERO, "dir": Vector2.RIGHT, "pulse": 0.0},
+	"orange": {"active": false, "pos": Vector2.ZERO, "dir": Vector2.LEFT, "pulse": 0.0},
+	"life": 0.0,
+	"verb_flags": {},
+}
+var aim_point := Vector2(230, 170)
+var aim_dir := Vector2.RIGHT
+var aim_mode := "keyboard" # keyboard | mouse | pad | touch
+var checkpoint := Vector2(150, 232)
+var gems_collected := 0
+var score := 0
+var combo := 0
+var combo_t := 0.0
+var combo_verbs: Array = []
+var assist_portal_life := Balance.PORTAL_LIFE
+var room_index := 0
+var room_name := "Tutorial"
+var room_guard := ""
+var room_width := 2060.0
+var room_checkpoint: Variant = null
+var room_time := 0.0
+var room_deaths := 0
+var room_gems_start := 0
+var room_gems_total := 0
+var room_max_combo := 0
+var last_rank: Dictionary = {}
+var pending_next_room := 1
+var hint_can_skip := false
+var flash_a := 0.0
+var flash_color := Color.WHITE
+var cast_cd := 0.0
+var trick_flags := {}
+var tutorial_step := 0
+
+# Arrasto de portal (mouse/toque) e analogico virtual.
+var drag: Dictionary = {}
+var last_tap_msec := 0
+var joy_x := 0.0
+var joy_touch_id := -99
+var cast_held_mouse := false
+var cast_held_touch := false
+var jump_queued := false
+
+# UI
+var hud_layer: CanvasLayer
+var hp_bar: ColorRect
+var hud_label: Label
+var message_label: Label
+var tutorial_label: Label
+var tutorial_panel: ColorRect
+var combo_label: Label
+var combo_bar: ColorRect
+var flash_rect: ColorRect
+var overlay: PanelContainer
+var overlay_title: Label
+var overlay_body: Label
+var overlay_buttons: VBoxContainer
+var touch_layer: CanvasLayer
+var stick: Control
+var btn_jump: Button
+var btn_cast: Button
+var btn_pause: Button
+var touch_ui_wanted := false
+
+
+func _ready() -> void:
+	rooms = RoomManager.new(self)
+	ui = UiSystem.new(self)
+	input = PointerInput.new(self)
+	player_ctl = PlayerController.new(self)
+	physics = Physics.new(self)
+	portal = PortalSystem.new(self)
+	fx = Effects.new(self)
+	combat = CombatSystem.new(self)
+	enemies_sys = EnemySystem.new(self)
+	camera_sys = CameraSystem.new(self)
+	renderer = Renderer.new(self)
+	qa = QaTests.new(self)
+	objects_sys = ObjectSystem.new(self)
+	InputSetup.setup()
+	sprites = PixelArt.sprites()
+	scene_sprites = PixelArt.scene_sprites()
+	save = SaveGame.new()
+	var saved_assist := float(save.get_value("assist", "portal_life", Balance.PORTAL_LIFE))
+	if saved_assist in [0.8, 1.2, 1.6]:
+		assist_portal_life = saved_assist
+	audio = SynthAudio.new()
+	add_child(audio)
+	camera = Camera2D.new()
+	camera.position = Vector2(cam_x, 135)
+	add_child(camera)
+	camera.make_current()
+	ui._build_ui()
+	rooms._reset_run()
+	ui._show_title()
+	qa_mode = "--qa-test" in OS.get_cmdline_user_args()
+	if qa_mode:
+		call_deferred("_run_qa_deferred")
+
+
+func _process(delta: float) -> void:
+	elapsed += delta
+	if message_time > 0.0:
+		message_time -= delta
+	queue_redraw()
+
+func _physics_process(delta: float) -> void:
+	input_lock = maxf(0.0, input_lock - delta)
+	if freeze > 0.0:
+		freeze -= delta
+		return
+	if state == "playing":
+		_update_playing(delta)
+	elif state in ["title", "help", "win", "gameover"]:
+		fx._update_particles(delta)
+		if input_lock <= 0.0:
+			if Input.is_action_just_pressed("help") and state == "title":
+				ui._show_help()
+			elif Input.is_action_just_pressed("confirm"):
+				if not get_viewport().gui_get_focus_owner() is Button:
+					ui._start_game()
+	elif state == "paused":
+		if Input.is_action_just_pressed("pause"):
+			ui._resume_game()
+	elif state in ["hint", "roomclear"]:
+		fx._update_particles(delta)
+	if state in ["playing", "paused"]:
+		camera_sys._update_camera(delta)
+	ui._update_hud()
+
+func _update_playing(delta: float) -> void:
+	time_played += delta
+	room_time += delta
+	cast_cd = maxf(0.0, cast_cd - delta)
+	combo_t = maxf(0.0, combo_t - delta)
+	if combo_t <= 0.0:
+		combo = 0
+		combo_verbs.clear()
+	flash_a = maxf(0.0, flash_a - delta * 1.8)
+	for i in range(floaters.size() - 1, -1, -1):
+		var f: Dictionary = floaters[i]
+		f.life -= delta
+		f.pos.y -= 42.0 * delta
+		if f.life <= 0.0:
+			floaters.remove_at(i)
+	for i in range(rings.size() - 1, -1, -1):
+		var r: Dictionary = rings[i]
+		r.life -= delta
+		r.r += 150.0 * delta
+		if r.life <= 0.0:
+			rings.remove_at(i)
+	player.invuln = maxf(0.0, player.invuln - delta)
+	player.portal_cd = maxf(0.0, player.portal_cd - delta)
+	player.cast_anim = maxf(0.0, player.cast_anim - delta)
+	portals.blue.pulse += delta
+	portals.orange.pulse += delta
+	if portals.blue.active:
+		portals.life -= delta
+		if portals.life <= 0.0:
+			fx._burst(portals.blue.pos, 14, Balance.BLUE, 70.0)
+			fx._burst(portals.orange.pos, 14, Balance.ORANGE, 70.0)
+			portals.blue.active = false
+			portals.orange.active = false
+			audio.sfx("portal_close")
+	if input_lock <= 0.0:
+		if Input.is_action_just_pressed("pause"):
+			ui._show_pause()
+			return
+		player_ctl._update_aim()
+		if Input.is_action_just_pressed("portal_pair"):
+			portal._place_pair(player.pos + Vector2(0, -16), aim_point)
+		if Input.is_action_just_pressed("close_portals"):
+			portal._close_portals()
+		if Input.is_action_pressed("cast") or cast_held_mouse or cast_held_touch:
+			combat._cast_magic()
+	player_ctl._update_player(delta)
+	if state != "playing":
+		return
+	enemies_sys._update_enemies(delta)
+	combat._update_projectiles(delta)
+	combat._update_pickups(delta)
+	objects_sys.update(delta)
+	fx._update_particles(delta)
+	rooms._check_gems_and_gate(delta)
+
+func _draw() -> void:
+	if renderer != null:
+		renderer.draw_world()
+
+func _input(event: InputEvent) -> void:
+	if input != null:
+		input._input(event)
+
+func _run_qa_deferred() -> void:
+	qa._run_qa()

@@ -1,0 +1,318 @@
+extends RefCounted
+## Desenho do mundo: fundo da torre, solidos, entidades, portais e previa.
+## Sistema sem estado proprio: le/escreve no coordenador (g = game.gd),
+## que e dono do estado. Comunicacao entre sistemas passa por g.<sistema>.
+
+const Balance = preload("res://scripts/core/balance.gd")
+const RoomData = preload("res://scripts/rooms/room_data.gd")
+
+var g: Node2D
+
+func _init(game: Node2D) -> void:
+	g = game
+
+
+func _draw_stick() -> void:
+	var center = g.stick.size * 0.5
+	g.stick.draw_circle(center, 32.0, Color(0.07, 0.08, 0.20, 0.22))
+	g.stick.draw_arc(center, 32.0, 0, TAU, 40, Color(1, 1, 1, 0.35), 1.5)
+	var font = ThemeDB.fallback_font
+	g.stick.draw_string(font, center + Vector2(-24, 4), "◀", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 1, 1, 0.55))
+	g.stick.draw_string(font, center + Vector2(15, 4), "▶", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 1, 1, 0.55))
+	var knob = center + Vector2(g.joy_x * 17.5, 0)
+	g.stick.draw_circle(knob, 14.0, Color(0.35, 0.78, 1.0, 0.5))
+	g.stick.draw_arc(knob, 14.0, 0, TAU, 32, Color(1, 1, 1, 0.65), 1.5)
+
+func draw_world() -> void:
+	var cam_left = g.cam_x - Balance.VIEW.x * 0.5
+	_draw_background(cam_left)
+	_draw_signs()
+	_draw_warns()
+	_draw_gate()
+	for solid in g.solids:
+		_draw_solid(solid)
+	for gem in g.gems:
+		if not gem.taken:
+			var bob = sin(g.elapsed * 4.0 + gem.phase) * 3.0
+			g.draw_circle(gem.pos + Vector2(0, bob), 13.0, Color(0.4, 1.0, 0.85, 0.13))
+			_draw_sprite("gem", gem.pos + Vector2(0, bob), 1, 1.0)
+	for p in g.pickups:
+		_draw_sprite("heart", p.pos, 1, 1.0)
+	if g.portals.blue.active:
+		_draw_portal_at(g.portals.blue.pos, Balance.BLUE, g.portals.blue.pulse, 1.0)
+	if g.portals.orange.active:
+		_draw_portal_at(g.portals.orange.pos, Balance.ORANGE, g.portals.orange.pulse, 1.0)
+	for enemy in g.enemies:
+		if not enemy.dead:
+			_draw_enemy(enemy)
+	_draw_player()
+	for p in g.projectiles:
+		g.draw_circle(p.pos, 7.0, Color(p.color, 0.28))
+		g.draw_circle(p.pos, 4.0, p.color)
+		g.draw_circle(p.pos, 2.0, Color.WHITE)
+	for p in g.particles:
+		g.draw_rect(Rect2(p.pos, Vector2(p.size, p.size)),
+			Color(p.color, clampf(p.life * 2.2, 0.0, 1.0)))
+	for r in g.rings:
+		g.draw_arc(r.pos, r.r, 0, TAU, 36, Color(r.color, clampf(r.life * 2.2, 0.0, 1.0)), 3.0)
+	var font = ThemeDB.fallback_font
+	for f in g.floaters:
+		var w = font.get_string_size(f.text, HORIZONTAL_ALIGNMENT_LEFT, -1, f.size).x
+		g.draw_string(font, f.pos + Vector2(-w * 0.5 + 1, 1), f.text,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, f.size, Color(0, 0, 0, 0.65))
+		g.draw_string(font, f.pos + Vector2(-w * 0.5, 0), f.text,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, f.size, f.color)
+	if g.state == "playing":
+		_draw_drag_preview()
+
+func _draw_background(cam_left: float) -> void:
+	# Torre de castelo: arcada ritmada de arcos grandes, pilares com
+	# tocha entre eles, estandartes pendurados no topo (parallax 0,62).
+	var f = 0.62
+	var wall_tex: Texture2D = g.scene_sprites.wall
+	var start_x = floorf((cam_left * f) / 96.0) * 96.0
+	var wx = start_x
+	while wx < cam_left * f + Balance.VIEW.x + 192.0:
+		var x = roundf(cam_left + (wx - cam_left * f))
+		var y = -96.0 + g.cam_y
+		while y < Balance.VIEW.y + g.cam_y:
+			g.draw_texture(wall_tex, Vector2(x, y))
+			y += 96.0
+		wx += 96.0
+	g.draw_rect(Rect2(cam_left - 12, g.cam_y - 40, Balance.VIEW.x + 24, Balance.VIEW.y + 90),
+		Color(8.0 / 255.0, 12.0 / 255.0, 28.0 / 255.0, 0.66))
+	# Faixa escura do teto.
+	g.draw_rect(Rect2(cam_left - 12, g.cam_y - 40, Balance.VIEW.x + 24, 52), Color.html("#141830"))
+	g.draw_rect(Rect2(cam_left - 12, g.cam_y + 10, Balance.VIEW.x + 24, 4), Color.html("#262a42"))
+	var seg = 176.0
+	for i in range(5):
+		var seg_wx = floorf((cam_left * f) / seg) * seg + float(i) * seg
+		var x = roundf(cam_left + (seg_wx - cam_left * f))
+		var seg_idx = int(roundf(seg_wx / seg))
+		var is_gate = ((seg_idx % 2) + 2) % 2 == 1
+		var arch_tex: Texture2D = g.scene_sprites.arch_gate if is_gate else g.scene_sprites.arch_window
+		g.draw_texture_rect(arch_tex, Rect2(x + 22, g.cam_y + 22, 132, 195), false)
+		if not is_gate and ((seg_idx % 4) + 4) % 4 == 0:
+			# Lua minguante numa janela so.
+			g.draw_circle(Vector2(x + 118, g.cam_y + 58), 10.0, Color.html("#f5edd0"))
+			g.draw_circle(Vector2(x + 124, g.cam_y + 54), 9.0, Color.html("#1d2a5e"))
+		# Pilar entre arcos, com capitel, base, estandarte e tocha.
+		g.draw_rect(Rect2(x - 4, g.cam_y + 14, 30, 222), Color.html("#3e4262"))
+		g.draw_rect(Rect2(x - 4, g.cam_y + 14, 8, 222), Color.html("#565b7e"))
+		g.draw_rect(Rect2(x + 18, g.cam_y + 14, 8, 222), Color.html("#262a42"))
+		g.draw_rect(Rect2(x - 9, g.cam_y + 14, 40, 13), Color.html("#565b7e"))
+		g.draw_rect(Rect2(x - 9, g.cam_y + 204, 40, 13), Color.html("#565b7e"))
+		g.draw_rect(Rect2(x - 9, g.cam_y + 25, 40, 3), Color.html("#262a42"))
+		g.draw_rect(Rect2(x - 9, g.cam_y + 215, 40, 3), Color.html("#262a42"))
+		g.draw_texture_rect(g.scene_sprites.banner, Rect2(x + 2, g.cam_y + 12, 27, 66), false)
+		var tx = x + 11.0
+		var ty = g.cam_y + 108.0
+		var flick = sin(g.elapsed * 11.0 + seg_wx) * 1.6
+		for glow_r in [48.0, 32.0, 18.0]:
+			g.draw_circle(Vector2(tx, ty), glow_r, Color(1.0, 0.67, 0.24, 0.10))
+		g.draw_rect(Rect2(tx - 3, ty + 5, 6, 17), Color.html("#2a2e3e"))
+		g.draw_set_transform(Vector2(tx + flick * 0.4, ty - 4), 0.0, Vector2(0.55, 1.0 + flick * 0.1))
+		g.draw_circle(Vector2.ZERO, 10.0, Color.html("#ff8a29"))
+		g.draw_set_transform(Vector2(tx + flick * 0.4, ty - 1), 0.0, Vector2(0.5, 1.0))
+		g.draw_circle(Vector2.ZERO, 5.5, Color.html("#ffe98a"))
+		g.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+func _draw_signs() -> void:
+	var font = ThemeDB.fallback_font
+	for sign in g.signs:
+		var pos: Vector2 = sign[0]
+		if absf(pos.x - g.cam_x) > 330.0:
+			continue
+		g.draw_rect(Rect2(pos.x - 3, pos.y, 6, 34), Color.html("#5c381f"))
+		var text = String(sign[1])
+		var w = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x + 12.0
+		var board = Rect2(pos.x - w * 0.5, pos.y - 17, w, 17)
+		g.draw_rect(board, Color.html("#333856"))
+		g.draw_rect(board, Color.html("#8a8fb0"), false, 1.5)
+		g.draw_string(font, Vector2(board.position.x + 6, pos.y - 5), text,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color.html("#fff0c7"))
+
+func _draw_warns() -> void:
+	# Seta ambar na borda de todo fosso: aviso antes de cair.
+	for w in g.warns:
+		var x = float(w[0])
+		var y = float(w[1])
+		if absf(x - g.cam_x) > 300.0:
+			continue
+		for i in range(3):
+			var xx = x - 26.0 + float(i) * 14.0
+			g.draw_colored_polygon(PackedVector2Array([
+				Vector2(xx, y - 16), Vector2(xx + 9, y - 8),
+				Vector2(xx, y), Vector2(xx + 4, y - 8)]), Color.html("#e8a558"))
+
+func _draw_solid(solid: Rect2) -> void:
+	if solid.end.x < g.cam_x - 270.0 or solid.position.x > g.cam_x + 270.0:
+		return
+	var floor_tex: Texture2D = g.scene_sprites.floor
+	if solid.size.y > 30.0:
+		# Lajes claras recortadas exatas na borda (buraco e buraco).
+		var x = floorf(solid.position.x / 72.0) * 72.0
+		while x < solid.end.x:
+			var y = solid.position.y
+			while y < solid.end.y:
+				var dest = Rect2(Vector2(x, y), Vector2(72, 24)).intersection(solid)
+				if dest.size.x > 0.0 and dest.size.y > 0.0:
+					var src = Rect2(dest.position - Vector2(x, y), dest.size)
+					g.draw_texture_rect_region(floor_tex, dest, src)
+				y += 24.0
+			x += 72.0
+		g.draw_rect(Rect2(solid.position, Vector2(solid.size.x, 2)), Color.html("#c8cde4"))
+		g.draw_rect(Rect2(solid.position, Vector2(2, solid.size.y)), Color.html("#262a42"))
+		g.draw_rect(Rect2(solid.end.x - 2, solid.position.y, 2, solid.size.y), Color.html("#262a42"))
+	else:
+		var x = solid.position.x
+		while x < solid.end.x:
+			var wdt = minf(72.0, solid.end.x - x)
+			g.draw_texture_rect_region(floor_tex,
+				Rect2(x, solid.position.y - 4, wdt, 24), Rect2(0, 0, wdt, 24))
+			x += 72.0
+		g.draw_rect(Rect2(solid.position.x + 6, solid.position.y + 14, 6, 10), Color.html("#333856"))
+		g.draw_rect(Rect2(solid.end.x - 12, solid.position.y + 14, 6, 10), Color.html("#333856"))
+
+func _draw_gate() -> void:
+	var base = g.gate_pos
+	var unlocked = g.rooms._gate_unlocked()
+	var color = Color.html("#73ffe0") if unlocked else Color.html("#737a9e")
+	g.draw_rect(Rect2(base.x - 30, base.y - 78, 10, 78), Color.html("#3e4262"))
+	g.draw_rect(Rect2(base.x + 20, base.y - 78, 10, 78), Color.html("#3e4262"))
+	g.draw_rect(Rect2(base.x - 34, base.y - 88, 68, 12), Color.html("#565b7e"))
+	g.draw_rect(Rect2(base.x - 34, base.y - 78, 18, 8), Color.html("#565b7e"))
+	g.draw_rect(Rect2(base.x + 16, base.y - 78, 18, 8), Color.html("#565b7e"))
+	for i in range(3):
+		var r = 17.0 + float(i) * 6.0 + sin(g.elapsed * 4.0 + float(i)) * 1.6
+		g.draw_arc(base + Vector2(0, -38), r, 0, TAU, 36, Color(color, 0.85 - float(i) * 0.2), 3.0)
+	_draw_sprite("gem", base + Vector2(0, -96), 1, 1.1)
+
+func _draw_portal_at(pos: Vector2, color: Color, pulse_t: float, alpha: float) -> void:
+	# Portal limpo oval concentrico 26x52, sem espiral, respirando.
+	var tex: Texture2D = g.scene_sprites.portal_orange if color == Balance.ORANGE else g.scene_sprites.portal_blue
+	var breathe = roundf(sin(pulse_t * 6.0) * 1.5)
+	g.draw_texture_rect(tex,
+		Rect2(roundf(pos.x) - 13, roundf(pos.y) - 26 - breathe, 26, 52 + breathe * 2),
+		false, Color(1, 1, 1, alpha))
+	for i in range(6):
+		var a = pulse_t * 5.0 + float(i) * TAU / 6.0
+		var rr = 14.0 + sin(pulse_t * 7.0 + float(i) * 2.4) * 3.0
+		var spark = Color.WHITE if i % 3 == 0 else color
+		spark.a = alpha * (0.4 + 0.6 * absf(sin(pulse_t * 8.0 + float(i))))
+		g.draw_rect(Rect2(pos + Vector2(cos(a) * rr * 0.6 - 1.5, sin(a) * rr * 1.5 - 1.5),
+			Vector2(3, 3)), spark)
+
+func _draw_sprite(sprite_name: String, center: Vector2, face: int,
+		scale_factor: float, modulate: Color = Color.WHITE, scale_y: float = 1.0) -> void:
+	var tex: Texture2D = g.sprites[sprite_name]
+	g.draw_set_transform(center.round(), 0.0,
+		Vector2(float(face) * scale_factor, scale_factor * scale_y))
+	g.draw_texture(tex, -tex.get_size() * 0.5, modulate)
+	g.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+func _draw_player() -> void:
+	if g.state == "gameover":
+		return
+	if g.player.invuln > 0.0 and int(g.elapsed * 14.0) % 2 == 0 and g.state == "playing":
+		return
+	var sprite_name = "mage_idle"
+	if g.player.cast_anim > 0.0:
+		sprite_name = "mage_cast"
+	elif not g.player.grounded or absf(g.player.vel.x) > 24.0:
+		sprite_name = "mage_run" if int(g.player.anim) % 2 == 0 else "mage_idle"
+	var sq: float = g.player.squash
+	var center: Vector2 = g.player.pos + Vector2(0, -14 + sq * 16.0)
+	_draw_sprite(sprite_name, center, g.player.face, 1.5 * (1.0 + sq * 0.7),
+		Color.WHITE, 1.0 - sq)
+	g.draw_circle(center + Vector2(g.player.face * 15.0, -13), 5.0,
+		Color(0.45, 0.95, 1.0, 0.35))
+
+func _draw_enemy(enemy: Dictionary) -> void:
+	var center: Vector2 = enemy.pos + Vector2(0, -enemy.size.y * 0.5)
+	var sprite_name = "goblin"
+	var scale_factor = 1.45
+	if enemy.kind == "bat":
+		sprite_name = "bat"
+		scale_factor = 1.25
+		center.y += sin(enemy.phase * 1.7) * 2.0
+	elif enemy.kind == "cultist":
+		sprite_name = "cultist"
+	elif enemy.kind == "boss":
+		sprite_name = "cultist"
+		scale_factor = 2.5
+	var modulate = Color(2.2, 2.2, 2.2) if enemy.flash > 0.0 else Color.WHITE
+	_draw_sprite(sprite_name, center, enemy.face, scale_factor, modulate)
+	if enemy.kind == "boss": # coroa de gemas do Guardiao
+		var cy = center.y - 34.0
+		g.draw_rect(Rect2(center.x - 13, cy, 26, 5), Color.html("#fac740"))
+		for i in range(-1, 2):
+			g.draw_colored_polygon(PackedVector2Array([
+				Vector2(center.x + i * 10 - 4, cy), Vector2(center.x + i * 10, cy - 9),
+				Vector2(center.x + i * 10 + 4, cy)]), Color.html("#fac740"))
+		_draw_sprite("gem", Vector2(center.x, cy - 13), 1, 0.8)
+	if enemy.active and enemy.hp < enemy.max_hp:
+		var w = 64.0 if enemy.kind == "boss" else 34.0
+		var bar_pos = Vector2(center.x - w * 0.5, enemy.pos.y - enemy.size.y - 12.0)
+		g.draw_rect(Rect2(bar_pos, Vector2(w, 5)), Color(0, 0, 0, 0.65))
+		g.draw_rect(Rect2(bar_pos + Vector2(1, 1),
+			Vector2((w - 2) * clampf(enemy.hp / enemy.max_hp, 0.0, 1.0), 3)),
+			Color.html("#f25973"))
+	if String(enemy.get("shield", "")) != "":
+		g.draw_arc(center, enemy.size.y * 0.85 + sin(g.elapsed * 5.0) * 2.0, 0, TAU, 36,
+			Color(0.45, 1.0, 0.88, 0.8), 2.0)
+	if enemy.stun > 0.0:
+		var font = ThemeDB.fallback_font
+		g.draw_string(font, center + Vector2(-8, -enemy.size.y * 0.5 - 8), "* *",
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.html("#ffe666"))
+
+func _draw_dashed_circle(center: Vector2, radius: float, color: Color) -> void:
+	for i in range(48):
+		if i % 2 == 0:
+			g.draw_arc(center, radius, float(i) * TAU / 48.0,
+				float(i + 1) * TAU / 48.0, 4, color, 1.5)
+
+func _draw_dashed_line(a: Vector2, b: Vector2, color: Color) -> void:
+	var steps = int(a.distance_to(b) / 12.0)
+	for i in range(steps + 1):
+		if i % 2 == 0:
+			var p0 = a.lerp(b, float(i) / float(maxi(steps, 1)))
+			var p1 = a.lerp(b, float(i + 1) / float(maxi(steps, 1)))
+			g.draw_line(p0, p1, color, 2.0)
+
+func _draw_drag_preview() -> void:
+	if not g.drag.is_empty():
+		var blue_pos: Vector2
+		var orange_pos: Vector2
+		if g.drag.mode != "pair":
+			var other: Vector2 = g.portals.orange.pos if g.drag.mode == "blue" else g.portals.blue.pos
+			var moved = g.portal._assist_point(g.portal._snap_target(g.drag.current), other)
+			blue_pos = moved if g.drag.mode == "blue" else g.portals.blue.pos
+			orange_pos = moved if g.drag.mode == "orange" else g.portals.orange.pos
+		else:
+			var pts = g.portal._portal_pair_points(g.drag.start, g.drag.current)
+			blue_pos = pts.blue
+			orange_pos = pts.orange
+		# Anel ao redor do dedo: destino visivel mesmo com o dedo em cima.
+		g.draw_arc(g.drag.current, 30.0, 0, TAU, 40, Color(1, 1, 1, 0.85), 2.5)
+		# Anel de alcance ao redor do mago.
+		_draw_dashed_circle(g.player.pos + Vector2(0, -16), Balance.PORTAL_RANGE,
+			Color(0.35, 0.78, 1.0, 0.28))
+		_draw_dashed_line(blue_pos, orange_pos, Color(1, 1, 1, 0.75))
+		_draw_portal_at(blue_pos, Balance.BLUE, g.elapsed, 0.75)
+		_draw_portal_at(orange_pos, Balance.ORANGE, g.elapsed, 0.9)
+		return
+	if g.tutorial_step == 0:
+		# Dedo animado ensinando o arrasto, perto do mago.
+		var t = fposmod(g.elapsed, 1.6) / 1.6
+		var p0: Vector2 = g.player.pos + Vector2(34, -62)
+		var p1 = p0 + Vector2(92, -44)
+		_draw_dashed_line(p0, p1, Color(1, 1, 1, 0.8))
+		_draw_portal_at(p0, Balance.BLUE, g.elapsed, 0.55)
+		_draw_portal_at(p1, Balance.ORANGE, g.elapsed, 0.55)
+		var hand = p0.lerp(p1, t)
+		g.draw_circle(hand, 9.0, Color.WHITE)
+		g.draw_circle(hand, 5.0, Color.html("#59c7ff"))
+	if g.tutorial_step == 1 and g.portals.blue.active:
+		var r = 30.0 + sin(g.elapsed * 6.0) * 5.0
+		g.draw_arc(g.portals.blue.pos, r, 0, TAU, 40, Color.WHITE, 3.0)

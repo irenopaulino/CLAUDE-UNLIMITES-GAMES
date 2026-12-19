@@ -1,0 +1,345 @@
+extends RefCounted
+## HUD, overlays (titulo/ajuda/pausa/dica/rank/fim), Assist e controles touch.
+## Sistema sem estado proprio: le/escreve no coordenador (g = game.gd),
+## que e dono do estado. Comunicacao entre sistemas passa por g.<sistema>.
+
+const Balance = preload("res://scripts/core/balance.gd")
+const RoomData = preload("res://scripts/rooms/room_data.gd")
+
+var g: Node2D
+
+func _init(game: Node2D) -> void:
+	g = game
+
+
+func _set_assist(v: float) -> void:
+	g.assist_portal_life = v
+	g.save.set_value("assist", "portal_life", v)
+
+func _label(text: String, size: int, color: Color = Color.WHITE) -> Label:
+	var l = Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	l.add_theme_constant_override("shadow_offset_x", 1)
+	l.add_theme_constant_override("shadow_offset_y", 1)
+	return l
+
+func _build_ui() -> void:
+	g.hud_layer = CanvasLayer.new()
+	g.add_child(g.hud_layer)
+	var hp_bg = ColorRect.new()
+	hp_bg.position = Vector2(8, 6)
+	hp_bg.size = Vector2(124, 12)
+	hp_bg.color = Color(0.08, 0.08, 0.14, 0.85)
+	g.hud_layer.add_child(hp_bg)
+	g.hp_bar = ColorRect.new()
+	g.hp_bar.position = Vector2(10, 8)
+	g.hp_bar.size = Vector2(120, 8)
+	g.hp_bar.color = Color.html("#f25973")
+	g.hud_layer.add_child(g.hp_bar)
+	var hp_text = _label("Vida", 9)
+	hp_text.position = Vector2(14, 5)
+	g.hud_layer.add_child(hp_text)
+	g.hud_label = _label("", 12)
+	g.hud_label.position = Vector2(142, 5)
+	g.hud_layer.add_child(g.hud_label)
+	g.message_label = _label("", 13, Color.html("#ffe659"))
+	g.message_label.position = Vector2(40, 40)
+	g.message_label.size = Vector2(400, 20)
+	g.message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	g.hud_layer.add_child(g.message_label)
+	g.tutorial_panel = ColorRect.new()
+	g.tutorial_panel.color = Color(0.04, 0.04, 0.12, 0.82)
+	g.tutorial_panel.position = Vector2(105, 34)
+	g.tutorial_panel.size = Vector2(270, 26)
+	g.hud_layer.add_child(g.tutorial_panel)
+	g.tutorial_label = _label("", 14, Color.html("#ffe659"))
+	g.tutorial_label.position = Vector2(105, 38)
+	g.tutorial_label.size = Vector2(270, 20)
+	g.tutorial_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	g.hud_layer.add_child(g.tutorial_label)
+	g.combo_label = _label("", 16, Color.html("#ffe659"))
+	g.combo_label.position = Vector2(348, 12)
+	g.combo_label.size = Vector2(120, 20)
+	g.combo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	g.hud_layer.add_child(g.combo_label)
+	g.combo_bar = ColorRect.new()
+	g.combo_bar.color = Color(1.0, 0.9, 0.35, 0.85)
+	g.combo_bar.position = Vector2(398, 36)
+	g.combo_bar.size = Vector2(70, 4)
+	g.hud_layer.add_child(g.combo_bar)
+	g.flash_rect = ColorRect.new()
+	g.flash_rect.size = Balance.VIEW
+	g.flash_rect.color = Color(1, 1, 1, 0)
+	g.flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	g.hud_layer.add_child(g.flash_rect)
+	g.overlay = PanelContainer.new()
+	g.overlay.position = Vector2(44, 37)
+	g.overlay.size = Vector2(392, 196)
+	var style = StyleBoxFlat.new()
+	style.bg_color = Color(0.09, 0.10, 0.25, 0.95)
+	style.border_color = Color.html("#59c7ff")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(4)
+	style.set_content_margin_all(14)
+	g.overlay.add_theme_stylebox_override("panel", style)
+	g.hud_layer.add_child(g.overlay)
+	var vbox = VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 8)
+	g.overlay.add_child(vbox)
+	g.overlay_title = _label("", 24, Color.html("#ffe659"))
+	g.overlay_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(g.overlay_title)
+	g.overlay_body = _label("", 12, Color.html("#eef2ff"))
+	g.overlay_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	g.overlay_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(g.overlay_body)
+	g.overlay_buttons = VBoxContainer.new()
+	g.overlay_buttons.add_theme_constant_override("separation", 6)
+	vbox.add_child(g.overlay_buttons)
+	_build_touch_ui()
+
+func _overlay_button(text: String, action: Callable) -> Button:
+	var b = Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(220, 30)
+	b.add_theme_font_size_override("font_size", 14)
+	b.pressed.connect(action)
+	g.overlay_buttons.add_child(b)
+	return b
+
+func _clear_overlay_buttons() -> void:
+	for child in g.overlay_buttons.get_children():
+		child.queue_free()
+
+func _set_state(s: String) -> void:
+	g.state = s
+	_update_touch_visibility()
+
+func _show_title() -> void:
+	_set_state("title")
+	g.overlay.visible = true
+	g.overlay_title.text = "MAGO DOS PORTAIS"
+	var best: int = int(g.save.get_value("recordes", "melhor_gemas", 0))
+	var wins: int = int(g.save.get_value("recordes", "vitorias", 0))
+	g.overlay_body.text = "Analógico anda · botão PULAR pula\nARRASTE = abre os dois portais\nMAGIA ataca sozinha no inimigo\nTutorial + 8 salas de desafio\nAssist portal: %ss (mude na pausa)\nRecorde: %d gemas · Vitórias: %d" % [("%.1f" % g.assist_portal_life).replace(".", ","), best, wins]
+	_clear_overlay_buttons()
+	var play = _overlay_button("▶ JOGAR", _start_game)
+	_overlay_button("Como jogar", _show_help)
+	play.grab_focus()
+
+func _show_help() -> void:
+	_set_state("help")
+	g.overlay.visible = true
+	g.overlay_title.text = "COMO JOGAR"
+	g.overlay_body.text = "ARRASTE: começa o AZUL, solta o LARANJA.\nEntre no azul, saia no laranja — parado sai parado.\nEscudo arcano: só magia pelo portal, tiro\ndevolvido ou queda, conforme a sala.\nMAGIA mira sozinha, só com linha de visão."
+	_clear_overlay_buttons()
+	var play = _overlay_button("▶ JOGAR", _start_game)
+	_overlay_button("Voltar", _show_title)
+	play.grab_focus()
+
+func _start_game() -> void:
+	g.rooms._reset_run()
+	_set_state("playing")
+	g.overlay.visible = false
+	g.input_lock = 0.25
+	g.audio.start_music()
+
+func _row_button(parent: Container, text: String, action: Callable, min_w: float = 64.0) -> Button:
+	var b = Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(min_w, 26)
+	b.add_theme_font_size_override("font_size", 12)
+	b.pressed.connect(action)
+	parent.add_child(b)
+	return b
+
+func _show_pause() -> void:
+	_set_state("paused")
+	g.overlay.visible = true
+	g.overlay_title.text = "PAUSA"
+	g.overlay_body.text = "%s · Pontos: %d · Tempo: %s\nAssist: duração do portal (sem punir rank)" % [g.room_name, g.score, _format_time(g.time_played)]
+	_clear_overlay_buttons()
+	var assist_row = HBoxContainer.new()
+	assist_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	assist_row.add_theme_constant_override("separation", 6)
+	g.overlay_buttons.add_child(assist_row)
+	for v in [0.8, 1.2, 1.6]:
+		var label = "%s %ss" % ["●" if g.assist_portal_life == v else "○", ("%.1f" % v).replace(".", ",")]
+		_row_button(assist_row, label, func() -> void:
+			_set_assist(v)
+			_show_pause())
+	var rooms_row = HBoxContainer.new()
+	rooms_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	rooms_row.add_theme_constant_override("separation", 4)
+	g.overlay_buttons.add_child(rooms_row)
+	for i in range(9):
+		var br = g.rooms._best_rank(i)
+		var label = ("T" if i == 0 else str(i)) + (br if br != "" else "")
+		_row_button(rooms_row, label, func() -> void:
+			g.rooms._load_room(i)
+			_resume_game(), 34.0)
+	var resume = _overlay_button("Continuar", _resume_game)
+	_overlay_button("Menu", _show_title)
+	resume.grab_focus()
+
+func _resume_game() -> void:
+	_set_state("playing")
+	g.overlay.visible = false
+	g.input_lock = 0.2
+
+func _show_end(won: bool) -> void:
+	_set_state("win" if won else "gameover")
+	g.drag = {}
+	Engine.time_scale = 1.0
+	if won:
+		g.audio.sfx("gate")
+		g.save.set_value("recordes", "vitorias", int(g.save.get_value("recordes", "vitorias", 0)) + 1)
+	else:
+		g.audio.sfx("die")
+	if g.gems_collected > int(g.save.get_value("recordes", "melhor_gemas", 0)):
+		g.save.set_value("recordes", "melhor_gemas", g.gems_collected)
+	g.overlay.visible = true
+	g.overlay_title.text = "🏆 VOCÊ VENCEU!" if won else "💀 FIM DE JOGO"
+	g.overlay_body.text = "%s\n\nGemas bônus: %d\nPontos: %d\nTempo: %s" % [
+		"O mago venceu as 8 salas da torre!" if won else "O mago caiu... os portais se fecharam.",
+		g.gems_collected, g.score, _format_time(g.time_played)]
+	_clear_overlay_buttons()
+	var again = _overlay_button("▶ Jogar de novo", _start_game)
+	_overlay_button("Menu", _show_title)
+	again.grab_focus()
+
+func _show_hint() -> void:
+	_set_state("hint")
+	g.drag = {}
+	Engine.time_scale = 1.0
+	g.overlay.visible = true
+	g.overlay_title.text = "DICA · " + g.room_name
+	g.overlay_body.text = RoomData.ROOM_HINTS[g.room_index] + ("\n\nTravou de verdade? Pode pular sem rank\ne voltar depois pela pausa." if g.hint_can_skip else "")
+	_clear_overlay_buttons()
+	var retry = _overlay_button("▶ Tentar de novo", _resume_game)
+	if g.hint_can_skip:
+		_overlay_button("Pular sala (sem rank)", g.rooms._skip_room)
+	retry.grab_focus()
+
+func _show_room_clear() -> void:
+	_set_state("roomclear")
+	g.drag = {}
+	Engine.time_scale = 1.0
+	g.overlay.visible = true
+	g.overlay_title.text = "SALA COMPLETA! RANK %s" % String(g.last_rank.get("rank", "C"))
+	var missing: Array = g.last_rank.get("missing", [])
+	g.overlay_body.text = "%s · Nota %d/100\nTempo %s (meta %s) · Mortes %d\nGemas %d/%d · Combo máximo x%d%s" % [
+		g.room_name, int(g.last_rank.get("total", 0)),
+		_format_time(float(g.last_rank.get("time", 0.0))), _format_time(float(g.last_rank.get("par", 0.0))),
+		int(g.last_rank.get("deaths", 0)), int(g.last_rank.get("gems", 0)),
+		int(g.last_rank.get("gems_total", 0)), int(g.last_rank.get("max_combo", 0)),
+		"\nFaltou pro rank acima: " + " · ".join(missing) if not missing.is_empty() else ""]
+	_clear_overlay_buttons()
+	var next_btn = _overlay_button("▶ Próxima sala", g.rooms._continue_room_clear)
+	next_btn.grab_focus()
+
+func _format_time(seconds: float) -> String:
+	var s = int(seconds)
+	return "%d:%02d" % [s / 60, s % 60]
+
+func _show_message(text: String, duration: float = 2.6) -> void:
+	g.message = text
+	g.message_time = duration
+
+# ------------------------------------------------------------ Touch UI
+# Mesmas posicoes do HTML: analogico embaixo a esquerda (so andar),
+# PULAR maior no canto inferior direito, MAGIA acima/a esquerda em
+# diagonal, pausa pequena no canto superior esquerdo. Sem tela cheia.
+
+func _round_button(text: String, pos: Vector2, size: Vector2, font_size: int) -> Button:
+	var b = Button.new()
+	b.text = text
+	b.position = pos
+	b.size = size
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", font_size)
+	b.add_theme_color_override("font_color", Color.WHITE)
+	b.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	b.add_theme_constant_override("shadow_offset_x", 1)
+	b.add_theme_constant_override("shadow_offset_y", 1)
+	var style = StyleBoxFlat.new()
+	style.bg_color = Color(0.07, 0.08, 0.20, 0.42)
+	style.border_color = Color(1, 1, 1, 0.45)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(int(size.x * 0.5))
+	b.add_theme_stylebox_override("normal", style)
+	var pressed_style = style.duplicate() as StyleBoxFlat
+	pressed_style.bg_color = Color(0.35, 0.78, 1.0, 0.5)
+	b.add_theme_stylebox_override("pressed", pressed_style)
+	b.add_theme_stylebox_override("hover", style)
+	g.touch_layer.add_child(b)
+	return b
+
+func _build_touch_ui() -> void:
+	g.touch_layer = CanvasLayer.new()
+	g.touch_layer.layer = 2
+	g.add_child(g.touch_layer)
+	g.stick = Control.new()
+	g.stick.position = Vector2(14, 194)
+	g.stick.size = Vector2(65, 65)
+	g.stick.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	g.stick.draw.connect(g.renderer._draw_stick)
+	g.touch_layer.add_child(g.stick)
+	g.btn_jump = _round_button("↑\nPULAR", Vector2(423, 216), Vector2(43, 43), 9)
+	g.btn_jump.button_down.connect(func() -> void: g.jump_queued = true)
+	g.btn_cast = _round_button("✦\nMAGIA", Vector2(382, 202), Vector2(36, 36), 8)
+	g.btn_cast.button_down.connect(func() -> void: g.cast_held_touch = true)
+	g.btn_cast.button_up.connect(func() -> void: g.cast_held_touch = false)
+	g.btn_pause = _round_button("II", Vector2(10, 7), Vector2(23, 23), 9)
+	g.btn_pause.modulate.a = 0.7
+	g.btn_pause.pressed.connect(_toggle_pause)
+	g.touch_ui_wanted = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
+	_update_touch_visibility()
+
+func _update_touch_visibility() -> void:
+	if g.touch_layer:
+		g.touch_layer.visible = g.touch_ui_wanted and g.state == "playing"
+
+func _draw_stick() -> void:
+	var center = g.stick.size * 0.5
+	g.stick.draw_circle(center, 32.0, Color(0.07, 0.08, 0.20, 0.22))
+	g.stick.draw_arc(center, 32.0, 0, TAU, 40, Color(1, 1, 1, 0.35), 1.5)
+	var font = ThemeDB.fallback_font
+	g.stick.draw_string(font, center + Vector2(-24, 4), "◀", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 1, 1, 0.55))
+	g.stick.draw_string(font, center + Vector2(15, 4), "▶", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 1, 1, 0.55))
+	var knob = center + Vector2(g.joy_x * 17.5, 0)
+	g.stick.draw_circle(knob, 14.0, Color(0.35, 0.78, 1.0, 0.5))
+	g.stick.draw_arc(knob, 14.0, 0, TAU, 32, Color(1, 1, 1, 0.65), 1.5)
+
+func _toggle_pause() -> void:
+	if g.state == "playing":
+		_show_pause()
+	elif g.state == "paused":
+		_resume_game()
+
+func _update_hud() -> void:
+	g.hp_bar.size.x = 120.0 * clampf(g.player.hp / g.player.max_hp, 0.0, 1.0)
+	var br = g.rooms._best_rank(g.room_index)
+	g.hud_label.text = "%s%s  💎 %d  Pontos %d" % [g.room_name,
+		" ★" + br if br != "" else "", g.gems_collected, g.score]
+	g.hud_label.visible = g.state not in ["title", "help"]
+	g.hp_bar.visible = g.hud_label.visible
+	g.message_label.text = g.message if g.message_time > 0.0 and g.tutorial_step >= 3 else ""
+	var show_tutorial = g.state == "playing" and g.tutorial_step < 3
+	g.tutorial_panel.visible = show_tutorial
+	g.tutorial_label.visible = show_tutorial
+	if show_tutorial:
+		var msgs = ["ARRASTE para criar os portais", "Entre no portal AZUL",
+			"Toque MAGIA para atacar" if g.touch_ui_wanted else "Aperte F para atacar"]
+		g.tutorial_label.text = msgs[g.tutorial_step]
+	var show_combo = g.combo >= 2 and g.state == "playing"
+	g.combo_label.visible = show_combo
+	g.combo_bar.visible = show_combo
+	if show_combo:
+		g.combo_label.text = "COMBO x%d · %d verbos" % [g.combo, g.combo_verbs.size()]
+		g.combo_bar.size.x = 70.0 * (g.combo_t / 3.0)
+		g.combo_bar.position.x = 468.0 - g.combo_bar.size.x
+	g.flash_rect.color = Color(g.flash_color, g.flash_a)

@@ -91,7 +91,7 @@ atravessar (mas os tiros dele atravessam, e dá para devolver).
 
 Menus são navegáveis por foco (gamepad/teclado), sem depender de mouse.
 O input inteiro passa por ações nomeadas do InputMap
-(`scripts/input_setup.gd`), o save é abstraído (`scripts/save_game.gd`),
+(`scripts/input/input_setup.gd`), o save é abstraído (`scripts/save/save_game.gd`),
 a resolução é adaptável e o render é GL Compatibility leve para mobile.
 
 > **Console, com honestidade:** o projeto está *preparado* (input, UI,
@@ -121,7 +121,7 @@ Novo, criado para este jogo:
 
 - **Toda a arte** (mago, inimigos, torre de castelo, portais, gemas):
   pixel art nativa desenhada como mapas de pixels em
-  `scripts/pixel_art.gd` e gerada em textura em tempo de execução.
+  `scripts/art/pixel_art.gd` e gerada em textura em tempo de execução.
   Nenhum asset do framework/FROG é usado. Guardar a arte como texto
   também permite publicar pelo conector do GitHub, que só transporta
   arquivos UTF-8.
@@ -130,17 +130,68 @@ Novo, criado para este jogo:
   sala, combo por verbos diferentes, gemas com ímã, inimigos (goblin,
   morcego, cultista), Guardião, HUD, menus, controles touch e gamepad.
 
-## Estrutura
+## Estrutura (arquitetura modular)
 
-- `project.godot` — projeto Godot 4.4+, 480×270, paisagem.
-- `main.tscn` — cena principal (monta o jogo por código).
-- `scripts/main.gd` — gameplay, portais, inimigos, salas, rank, HUD, touch.
-- `scripts/pixel_art.gd` — sprites novos em mapas de pixels (personagens
-  e torre de castelo).
-- `scripts/input_setup.gd` — InputMap (PC/gamepad).
-- `scripts/synth_audio.gd` — sons e música sintetizados.
-- `scripts/save_game.gd` — save isolado (recordes, ranks por sala, Assist).
-- `assets/icon.svg` — ícone novo.
+O jogo é o mesmo de sempre; o código é que foi organizado para crescer
+sem virar um arquivo gigante. `scripts/core/game.gd` é o **coordenador**:
+dono do estado e do loop, sem lógica de sistema. Cada sistema recebe o
+coordenador (`g`) no construtor e só fala com os outros através dele
+(`g.portal.…`, `g.ui.…`) — nada de referência cruzada bagunçada.
+
+```
+scripts/
+  core/     game.gd (estado+loop) · balance.gd (TODO tuning) ·
+            physics.gd (colisão AABB) · camera_system.gd
+  rooms/    room_data.gd (salas como DADOS) · room_manager.gd
+            (carregar sala, portão, rank, pular sala)
+  portal/   portal_system.gd (par, prévia, travessia, anti-pingue-pongue)
+  player/   player_controller.gd (mira, movimento, dano, respawn)
+  enemies/  enemy_system.gd (fábrica, IA, escudo arcano, queda)
+  combat/   combat_system.gd (magia, projéteis, linha de visão, pickups)
+  objects/  object_system.gd (ponto de extensão: caixa/interruptor/…)
+  ui/       ui_system.gd (HUD, overlays, pausa/Assist, touch)
+  input/    input_setup.gd (InputMap) · pointer_input.gd (arrasto/analógico)
+  fx/       effects.gd (juice, combo por verbos, partículas)
+  render/   renderer.gd (desenho do mundo/torre)
+  art/      pixel_art.gd (sprites em mapas de pixels, sem binários)
+  audio/    synth_audio.gd (som sintetizado, seco, sem eco)
+  save/     save_game.gd (recordes, ranks, Assist)
+  qa/       qa_tests.gd (--qa-test)
+```
+
+### Como adicionar uma sala
+
+1. Em `scripts/rooms/room_data.gd`, adicione um dicionário em `ROOMS`
+   seguindo o esquema documentado no topo do arquivo (solids, signs,
+   gems, warns, hearts, enemies, guard, checkpoint…).
+2. Adicione o tempo-meta em `ROOM_PAR` e a dica em `ROOM_HINTS`
+   (mesma posição da sala).
+3. Regras de design: dois tempos (uso seguro → respiro/checkpoint →
+   teste), objetivo visível no spawn, trilha de gemas guiando e
+   **impossível resolver sem portal** (escudo no guardião se precisar).
+   Andar novo = mais salas na lista; o seletor da pausa acompanha.
+
+### Como adicionar um inimigo
+
+1. Stats em `scripts/core/balance.gd` (`ENEMY_STATS`).
+2. Sprite em `scripts/art/pixel_art.gd`.
+3. Comportamento em `scripts/enemies/enemy_system.gd` (fábrica já lê
+   os stats; IA/dano/escudo ficam nesse arquivo).
+4. Use nas salas: `["tipo", x, y, "escudo"]` em `room_data.gd`.
+
+### Como adicionar um objeto (caixa, interruptor, …)
+
+1. Declare na sala: `"objects": [["caixa", x, y]]` em `room_data.gd`.
+2. Registre o tipo em `scripts/objects/object_system.gd` (`TYPES`:
+   tamanho, atravessa portal?, colide?) e implemente update/draw dele
+   ali — física em `core/physics.gd`, travessia em
+   `portal/portal_system.gd`.
+3. Sprite em `art/pixel_art.gd`, números em `core/balance.gd`.
+
+### Ajuste de balanceamento
+
+Velocidades, HP, danos, alcance/tempo do portal e da magia moram em
+`scripts/core/balance.gd`. Ajuste fino é mexer só ali.
 
 ## Testes
 
