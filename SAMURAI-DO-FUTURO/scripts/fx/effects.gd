@@ -32,7 +32,7 @@ func dust(x: float, y: float, n: int) -> void:
 		g.parts.append({
 			"x": x + randf_range(-11.0, 11.0), "y": y,
 			"vx": randf_range(-1.3, 1.3), "vy": -randf() * 1.4,
-			"life": randf_range(16.0, 28.0), "c": Color.html("#8a93b8"),
+			"life": randf_range(16.0, 28.0), "c": Color(0.4314, 0.9059, 1.0000),
 			"w": 6.0, "h": 4.0, "grav": -0.02})
 
 func spawn_arc(def: Dictionary) -> void:

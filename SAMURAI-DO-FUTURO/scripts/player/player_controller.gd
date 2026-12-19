@@ -50,7 +50,7 @@ func do_dash() -> void:
 	g.audio.sfx("dash")
 	for i in range(7):
 		g.parts.append({"x": p.x + 14.0 - d * (10 + i * 9), "y": p.y + 16.0 + randf() * 26.0,
-			"vx": -d * 3.0, "vy": 0.0, "life": 12.0, "c": Color.html("#7ee7ff"),
+			"vx": -d * 3.0, "vy": 0.0, "life": 12.0, "c": Color(0.4314, 0.9059, 1.0000),
 			"w": 16.0, "h": 3.0, "grav": 0.0})
 
 func do_jump() -> void:
@@ -77,7 +77,7 @@ func do_jump() -> void:
 		p.jumps_left = 0
 		p.flip_t = 17
 		g.audio.sfx("djump")
-		g.fx.burst(p.x + 14.0, p.y + 46.0, 9, Color.html("#7ee7ff"))
+		g.fx.burst(p.x + 14.0, p.y + 46.0, 9, Color(0.4314, 0.9059, 1.0000))
 	else:
 		p.buf_jump = 11
 
@@ -103,7 +103,7 @@ func hurt_player(dmg: int, dir: float) -> void:
 	g.fx.add_shake(dir * 5.0, 2.0)
 	g.hitstop = maxi(g.hitstop, 3)
 	g.audio.sfx("hurt")
-	g.fx.burst(p.x + 14.0, p.y + 24.0, 11, Color.html("#ff6b6b"), dir)
+	g.fx.burst(p.x + 14.0, p.y + 24.0, 11, Color(1.0000, 0.7020, 0.2784), dir)
 	if p.hp <= 0:
 		g.say("Voce caiu... mas o futuro nao te venceu. De volta ao checkpoint.")
 		p.hp = g.Balance.PLAYER_HP
@@ -158,7 +158,7 @@ func update() -> void:
 	if p.ground and absf(p.vx) > 6.4 and g.t % 6 == 0:
 		g.parts.append({"x": p.x + 14.0 - p.face * 14.0, "y": p.y + 48.0,
 			"vx": -p.face * 1.6, "vy": -0.7, "life": 15.0,
-			"c": Color.html("#8a93b8"), "w": 6.0, "h": 4.0, "grav": -0.02})
+			"c": Color(0.4314, 0.9059, 1.0000), "w": 6.0, "h": 4.0, "grav": -0.02})
 	if p.ground and absf(p.vx) > 0.5:
 		p.run_anim += absf(p.vx) * 0.052
 	if p.ground and absf(p.vx) <= 0.5:

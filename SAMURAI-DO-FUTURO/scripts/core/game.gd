@@ -1,10 +1,8 @@
-extends "res://framework/world.gd"
+extends Node2D
 ## Samurai do Futuro — coordenador (dono do estado, sem logica de sistema).
-## Migracao do prototipo HTML aprovado para Godot 4.4.1 sobre o
-## PIXEL-ART-FRAMEWORK: este no estende framework/world.gd (atlas,
-## parallax, clima, gate de folhas, UI/paletas Blue Lake, bioma noite),
-## com terreno composto das texturas originais do framework casando
-## com a colisao (tools/build_framework_art.py).
+## Migracao do prototipo HTML aprovado para Godot 4.4.1. Arte 100%
+## original (tools/build_original_art.py, referencias do Ireno);
+## do PIXEL-ART-FRAMEWORK so sistemas (save/particulas), nenhum asset.
 ##   core/     balanceamento, fisica AABB, este coordenador
 ##   world/    fase como dados
 ##   player/   movimentacao, dash, dano
@@ -12,7 +10,6 @@ extends "res://framework/world.gd"
 ##   enemies/  robo / androide / mercenario
 ##   fx/       particulas, arcos, shake, hit-stop
 ##   render/   cenario em camadas + HUD + overlays
-##   art/      poses pixel art nativas (mapas de pixels)
 ##   input/    teclado/gamepad + touch multitouch
 ##   audio/    synth seco, musica com stop de verdade
 ##   save/ qa/ save isolado, QA embutido (--qa-test)
@@ -57,6 +54,7 @@ var msg := ""
 var msg_t := 0
 var checkpoint := 80.0
 var swing_seq := 0
+var visual_clock := 0.0
 var qa_mode := false
 var shot_mode := false
 
@@ -79,8 +77,6 @@ var gen: Dictionary = {}
 var touch_held: Dictionary = {}
 
 func _ready() -> void:
-	load_biome(2) # bioma noite do framework (atlas em source_assets/)
-	transition = 1.0
 	juice = Juice.new()
 	InputSetup.setup()
 	save = SaveGame.new()
@@ -154,7 +150,6 @@ func reset() -> void:
 func start_game() -> void:
 	reset()
 	state = "play"
-	transition = 0.0 # abertura de folhas do framework (gate2)
 	audio.start_music()
 
 func toggle_pause() -> void:
@@ -257,8 +252,8 @@ func _update_pickups_and_waves() -> void:
 			gem.got = true
 			p.hp = mini(Balance.PLAYER_HP, p.hp + 10)
 			audio.sfx("gem")
-			fx.burst(gem.x, gem.y, 14, Color.html("#d18cff"))
-			juice.burst(Vector2(gem.x / 2.0, gem.y / 2.0), 24, ui_color("honey"))
+			fx.burst(gem.x, gem.y, 14, Color(0.8196, 0.5490, 1.0000))
+			juice.burst(Vector2(gem.x / 2.0, gem.y / 2.0), 24, Color(1.0000, 0.8196, 0.4000))
 			var got := 0
 			for q in gems:
 				if q.got:
@@ -269,8 +264,8 @@ func _update_pickups_and_waves() -> void:
 		if not tech.got and absf(p.x + 14.0 - tech.x) < 34.0 and absf(p.y + 25.0 - tech.y) < 44.0:
 			tech.got = true
 			audio.sfx("tech")
-			fx.burst(tech.x, tech.y, 14, Color.html("#6ee7ff"))
-			juice.burst(Vector2(tech.x / 2.0, tech.y / 2.0), 24, BLUE)
+			fx.burst(tech.x, tech.y, 14, Color(0.4314, 0.9059, 1.0000))
+			juice.burst(Vector2(tech.x / 2.0, tech.y / 2.0), 24, Color(0.4314, 0.9059, 1.0000))
 			var got := 0
 			for q in techs:
 				if q.got:
@@ -287,7 +282,7 @@ func _update_pickups_and_waves() -> void:
 				e.y = 270.0
 				e.vy = 0.0
 				enemies.append(e)
-				fx.burst(e.x + 16.0, e.y + 26.0, 18, Color.html("#31e6ff"))
+				fx.burst(e.x + 16.0, e.y + 26.0, 18, Color(0.4314, 0.9059, 1.0000))
 	var alive_orbs: Array = []
 	for o in orbs:
 		o.vy += 0.3
@@ -305,7 +300,7 @@ func _update_pickups_and_waves() -> void:
 		if dist < 30.0:
 			p.hp = mini(Balance.PLAYER_HP, p.hp + 18)
 			audio.sfx("tech")
-			fx.burst(o.x, o.y, 12, Color.html("#59ffa0"))
+			fx.burst(o.x, o.y, 12, Color(0.4314, 0.9059, 1.0000))
 			say("+18 de vida")
 		else:
 			alive_orbs.append(o)
@@ -317,7 +312,7 @@ func _check_portal_msg() -> void:
 		audio.sfx("portal")
 
 func _process(delta: float) -> void:
-	advance_visuals(delta)
+	visual_clock += delta
 	queue_redraw()
 
 func _draw() -> void:
@@ -327,7 +322,6 @@ func _take_shot() -> void:
 	print("SHOT: inicio")
 	# Cena de acao para screenshot: samurai em combo perto do robo, neon atras.
 	start_game()
-	transition = 1.0 # screenshot sem a abertura de folhas na frente
 	p.x = 620.0
 	p.y = 420.0
 	cam = 300.0
@@ -344,7 +338,7 @@ func _take_shot() -> void:
 	p.vx = 0.0
 	cam = 300.0
 	fx.spawn_arc(Balance.ATK["3"])
-	fx.sparks(720.0, 442.0, 16, Color.html("#ffe27a"), 1.0)
+	fx.sparks(720.0, 442.0, 16, Color(1.0000, 0.8196, 0.4000), 1.0)
 	print("SHOT: cena pronta, aguardando frame")
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw

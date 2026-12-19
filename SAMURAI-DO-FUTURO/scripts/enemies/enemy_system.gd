@@ -25,7 +25,7 @@ func hurt_enemy(e: Dictionary, dmg: int, dir: float, o: Dictionary) -> bool:
 	if e.dead:
 		return false
 	if e.mode == "getup" and e.mode_t > 8:
-		g.fx.sparks(e.x + e.w / 2.0, e.y + 20.0, 5, Color.html("#cfd8ff"), dir)
+		g.fx.sparks(e.x + e.w / 2.0, e.y + 20.0, 5, Color(0.9804, 0.9490, 0.8549), dir)
 		return false
 	var p: Dictionary = g.p
 	var cx: float = e.x + e.w / 2.0
@@ -34,7 +34,7 @@ func hurt_enemy(e: Dictionary, dmg: int, dir: float, o: Dictionary) -> bool:
 	if e.type == "robot" and frontal and not o.get("heavy", false) and not o.get("kick", false) \
 			and e.vuln <= 0 and e.mode != "down" and o.get("src", "") != "shuriken":
 		g.audio.sfx("clank")
-		g.fx.sparks(cx + e.face * 20.0, cy, 9, Color.html("#ffd98a"), -float(e.face))
+		g.fx.sparks(cx + e.face * 20.0, cy, 9, Color(1.0000, 0.8196, 0.4000), -float(e.face))
 		e.hurt = maxi(e.hurt, 3)
 		e.vx += dir * 1.2
 		g.say("Blindagem! Chute (F), finalizador ou ataque pelas costas.")
@@ -57,14 +57,14 @@ func hurt_enemy(e: Dictionary, dmg: int, dir: float, o: Dictionary) -> bool:
 		e.mode_t = 9
 		e.burst_left = 0
 	g.audio.sfx("thump" if o.get("heavy", false) or o.get("kick", false) else "hit")
-	g.fx.sparks(cx, cy, 18 if o.get("heavy", false) or o.get("kick", false) else 11, Color.html("#ffe27a"), dir)
+	g.fx.sparks(cx, cy, 18 if o.get("heavy", false) or o.get("kick", false) else 11, Color(1.0000, 0.8196, 0.4000), dir)
 	g.fx.burst(cx, cy, 6, Color.WHITE, dir)
 	if e.hp <= 0 and not e.dead:
 		e.dead = true
 		g.hitstop = maxi(g.hitstop, 6)
 		g.fx.add_shake(dir * 7.0, 3.0)
 		g.audio.sfx("die")
-		var c := Color.html("#ffb347") if e.type == "robot" else (Color.html("#c9a7ff") if e.type == "android" else Color.html("#a8d18a"))
+		var c := Color(1.0000, 0.7020, 0.2784) if e.type == "robot" else (Color(0.8196, 0.5490, 1.0000) if e.type == "android" else Color(0.4314, 0.9059, 1.0000))
 		g.fx.burst(cx, e.y + 26.0, 44, c, dir)
 		if randf() < 0.4:
 			g.orbs.append({"x": cx, "y": e.y + 20.0, "vx": randf_range(-1.5, 1.5), "vy": -4.0})
@@ -175,7 +175,7 @@ func _robot(e: Dictionary, dist: float, aware: bool) -> void:
 			var gy: float = e.y + e.h
 			g.shockwaves.append({"x": e.x + e.w / 2.0 + e.face * 34.0, "vx": e.face * 4.6, "life": 64})
 			g.shockwaves.append({"x": e.x + e.w / 2.0 - e.face * 34.0, "vx": -e.face * 3.4, "life": 44})
-			g.fx.burst(e.x + e.w / 2.0 + e.face * 30.0, gy - 4.0, 26, Color.html("#ffb347"), float(e.face))
+			g.fx.burst(e.x + e.w / 2.0 + e.face * 30.0, gy - 4.0, 26, Color(1.0000, 0.7020, 0.2784), float(e.face))
 			g.fx.dust(e.x + e.w / 2.0, gy, 14)
 			if p.ground and dist < 125.0:
 				g.player_ctl.hurt_player(18, float(e.face))
@@ -204,7 +204,7 @@ func _android(e: Dictionary, dist: float, aware: bool) -> void:
 			for i in range(5):
 				g.parts.append({"x": e.x + 16.0 - e.face * (8 + i * 8), "y": e.y + 20.0,
 					"vx": -e.face * 2.0, "vy": 0.0, "life": 10.0,
-					"c": Color.html("#c9a7ff"), "w": 13.0, "h": 3.0, "grav": 0.0})
+					"c": Color(0.8196, 0.5490, 1.0000), "w": 13.0, "h": 3.0, "grav": 0.0})
 	elif e.mode == "lunge":
 		if e.mode_t <= 0:
 			if e.hp <= 3 and dist > 70.0 and dist < 230.0 and randf() < 0.55:

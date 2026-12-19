@@ -132,14 +132,14 @@ func apply_swing(kind: String, def: Dictionary) -> bool:
 		g.fx.add_shake(p.face * 3.0, 1.0)
 		g.hitstop = maxi(g.hitstop, 2)
 		g.audio.sfx("hit")
-		g.fx.sparks(gen.x + 26.0, gen.y + 30.0, 10, Color.html("#ffb347"), float(p.face))
+		g.fx.sparks(gen.x + 26.0, gen.y + 30.0, 10, Color(1.0000, 0.7020, 0.2784), float(p.face))
 		if gen.hp <= 0:
 			gen.dead = true
 			g.gates[1].open = true
 			g.audio.sfx("die")
 			g.audio.sfx("gate")
 			g.say("Gerador destruido! A grade caiu.")
-			g.fx.burst(gen.x + 26.0, gen.y + 36.0, 36, Color.html("#ffcf6e"))
+			g.fx.burst(gen.x + 26.0, gen.y + 36.0, 36, Color(1.0000, 0.8196, 0.4000))
 		else:
 			g.say("Gerador danificado: %d/12" % maxi(0, gen.hp))
 	return hit_any
@@ -209,13 +209,13 @@ func update_projectiles() -> void:
 		var alive := true
 		if g.t % 2 == 0:
 			g.parts.append({"x": s.x, "y": s.y, "vx": -signf(s.vx) * 1.5, "vy": 0.0,
-				"life": 9.0, "c": Color.html("#b9d4ea"), "w": 7.0, "h": 2.0, "grav": 0.0})
+				"life": 9.0, "c": Color(0.8196, 0.5490, 1.0000), "w": 7.0, "h": 2.0, "grav": 0.0})
 		if not g.sw.on and Vector2(s.x, s.y).distance_to(g.LevelData.SWITCH_POS) < 28.0:
 			g.sw.on = true
 			g.gates[0].open = true
 			alive = false
 			g.audio.sfx("gate")
-			g.fx.burst(g.LevelData.SWITCH_POS.x, g.LevelData.SWITCH_POS.y, 20, Color.html("#6ee7ff"))
+			g.fx.burst(g.LevelData.SWITCH_POS.x, g.LevelData.SWITCH_POS.y, 20, Color(0.4314, 0.9059, 1.0000))
 			g.say("Interruptor acertado! A grade de energia caiu.")
 		for e in g.enemies:
 			if not alive or e.dead:
