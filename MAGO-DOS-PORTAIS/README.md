@@ -6,22 +6,34 @@ Jogo de ação plataforma em pixel art para **PC e Mobile**, preparado para
 Um mago coleta gemas, solta magia e abre **dois portais** (azul e
 laranja) com um único arrasto. Jogador, inimigos e projéteis que encostam
 num portal saem no outro **continuando o movimento que entraram** — o
-portal não tem direção própria, não tem seta e dura só **0,8 segundo**:
-é abrir e usar na hora. A primeira arena é uma **torre de castelo** de
+portal não tem direção própria, não tem seta e dura só **0,8 segundo**
+(Assist na pausa: 0,8 / 1,2 / 1,6s, sem punir rank): é abrir e usar na
+hora. Quem entra parado sai parado, sem pulinho. A primeira arena é uma **torre de castelo** de
 pedra, com arcada de janelas grandes (montanhas, estrelas e lua
 minguante) e portões de madeira com ferro.
 
 Esta versão traz para a Godot tudo que foi refinado e validado na versão
 HTML de teste (`mago-dos-portais.html`): controles simples, portal
-temporário rápido, magia com mira automática, câmera de sidescroller,
-rebalanceamento e a arte da torre em pixel art nativa.
+temporário rápido, magia com mira automática só com linha de visão,
+câmera de sidescroller, rebalanceamento, arte da torre em pixel art
+nativa, campanha de salas de desafio e as melhorias do estudo
+comparativo (Assist, rank por sala, combo por verbos diferentes, dica/
+pular sala e respawn instantâneo).
 
 ## Como jogar
 
 Abra `project.godot` na Godot 4.4+ e aperte **F5**.
 
-Objetivo: coletar pelo menos **5 gemas** (há 12 na fase), derrotar o
-**Guardião das Gemas** e entrar no portão no fim da fase.
+Objetivo: atravessar o **tutorial + 8 salas de desafio** da torre, uma
+ideia por sala — atravessar, embalo, atirar através, devolver o tiro,
+derrubar, virar e resgatar, tudo junto e o **Guardião** no fim. Cada
+sala tem dois tempos (uso seguro, respiro/checkpoint, teste), gemas
+guiando o caminho como bônus e **rank S/A/B/C** ao passar do portão.
+Guardiões de sala têm **escudo arcano**: só magia pelo portal, tiro
+devolvido ou queda, conforme a sala — magia direta não resolve. Morreu,
+renasce na hora no checkpoint; na 3ª morte vem dica, na 5ª dá para
+pular a sala e voltar depois pela pausa (que também tem seletor de
+salas e o Assist).
 
 ### Truques de portal
 
@@ -55,7 +67,7 @@ atravessar (mas os tiros dele atravessam, e dá para devolver).
 | Portais | **Arrastar** com o botão esquerdo (azul → laranja) |
 | Magia (mira automática) | F / J / clique direito |
 | Fechar portais | R ou toque duplo |
-| Pausa | P ou Esc |
+| Pausa (Assist + seletor de salas) | P ou Esc; na pausa: A alterna Assist, 0–8 troca de sala |
 
 ### Mobile (touch)
 
@@ -113,20 +125,21 @@ Novo, criado para este jogo:
   Nenhum asset do framework/FROG é usado. Guardar a arte como texto
   também permite publicar pelo conector do GitHub, que só transporta
   arquivos UTF-8.
-- Mecânica dos dois portais temporários, magia com mira automática,
-  combo/pontos, gemas com ímã, inimigos (goblin, morcego, cultista),
-  Guardião, fase, HUD, menus, controles touch e gamepad.
+- Mecânica dos dois portais temporários, magia com mira automática e
+  linha de visão, escudo arcano, campanha tutorial + 8 salas, rank por
+  sala, combo por verbos diferentes, gemas com ímã, inimigos (goblin,
+  morcego, cultista), Guardião, HUD, menus, controles touch e gamepad.
 
 ## Estrutura
 
 - `project.godot` — projeto Godot 4.4+, 480×270, paisagem.
 - `main.tscn` — cena principal (monta o jogo por código).
-- `scripts/main.gd` — gameplay, portais, inimigos, fase, HUD, touch.
+- `scripts/main.gd` — gameplay, portais, inimigos, salas, rank, HUD, touch.
 - `scripts/pixel_art.gd` — sprites novos em mapas de pixels (personagens
   e torre de castelo).
 - `scripts/input_setup.gd` — InputMap (PC/gamepad).
 - `scripts/synth_audio.gd` — sons e música sintetizados.
-- `scripts/save_game.gd` — save isolado (recordes/vitórias).
+- `scripts/save_game.gd` — save isolado (recordes, ranks por sala, Assist).
 - `assets/icon.svg` — ícone novo.
 
 ## Testes
@@ -137,7 +150,8 @@ godot --headless --path . -- --qa-test
 ```
 
 O `--qa-test` verifica automaticamente: encostou-atravessou continuando o
-movimento, projétil atravessando, tiro inimigo redirecionado, Guardião
+movimento, parado saindo parado (sem pulinho), projétil atravessando,
+tiro inimigo redirecionado, Guardião
 pesado demais para o portal, portal ajustado para fora da parede e coleta
 de gema. Touch e gamepad foram implementados, mas não testados em
 aparelho/controle real nesta versão.

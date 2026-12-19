@@ -6,10 +6,15 @@ extends Node2D
 ##   soltar = laranja, nascendo onde o dedo toca, com previa fantasma.
 ##   Pegar um portal existente e arrastar move so ele; voltar ao ponto de
 ##   partida cancela; toque duplo fecha. Arrastar desacelera o jogo.
-## - Portal temporario rapido (0,8s), sem contador, sem setas e sem
-##   direcao propria: encostou, atravessou, saindo com o movimento que
-##   entrou. Guardiao e pesado demais para atravessar; projeteis dos dois
-##   lados atravessam e tiro inimigo devolvido acerta inimigos.
+## - Portal temporario rapido (0,8s; Assist 0,8/1,2/1,6s na pausa), sem
+##   contador, sem setas e sem direcao propria: encostou, atravessou,
+##   saindo com o movimento que entrou (parado sai parado, sem pulinho).
+##   Guardiao e pesado demais para atravessar; projeteis dos dois lados
+##   atravessam e tiro inimigo devolvido acerta inimigos.
+## - Campanha: tutorial + 8 salas de desafio (um verbo por sala, 2 tempos:
+##   uso seguro, respiro/checkpoint, teste), escudo arcano nos guardioes,
+##   magia so com linha de visao, rank S/A/B/C por sala, combo por verbos
+##   diferentes, dica na 3a morte, pular sala na 5a, respawn instantaneo.
 ## - Magia com mira automatica, sem mana. Mobile: analogico so para
 ##   andar (sem inercia), PULAR grande no canto inferior direito, MAGIA
 ##   em diagonal, pausa pequena no canto superior esquerdo.
@@ -33,7 +38,7 @@ const GEMS_REQUIRED := 5
 const BLUE := Color(0.22, 0.714, 1.0)
 const ORANGE := Color(1.0, 0.541, 0.161)
 
-var state := "title" # title | help | playing | paused | gameover | win
+var state := "title" # title | help | playing | paused | hint | roomclear | gameover | win
 var sprites: Dictionary = {}
 var scene_sprites: Dictionary = {}
 var audio: Node
@@ -53,6 +58,7 @@ var qa_mode := false
 
 var solids: Array[Rect2] = []
 var signs: Array = []
+var warns: Array = []
 var gems: Array = []
 var enemies: Array = []
 var projectiles: Array = []
@@ -69,6 +75,7 @@ var portals := {
 	"blue": {"active": false, "pos": Vector2.ZERO, "dir": Vector2.RIGHT, "pulse": 0.0},
 	"orange": {"active": false, "pos": Vector2.ZERO, "dir": Vector2.LEFT, "pulse": 0.0},
 	"life": 0.0,
+	"verb_flags": {},
 }
 var aim_point := Vector2(230, 170)
 var aim_dir := Vector2.RIGHT
@@ -78,6 +85,21 @@ var gems_collected := 0
 var score := 0
 var combo := 0
 var combo_t := 0.0
+var combo_verbs: Array = []
+var assist_portal_life := PORTAL_LIFE
+var room_index := 0
+var room_name := "Tutorial"
+var room_guard := ""
+var room_width := 2060.0
+var room_checkpoint: Variant = null
+var room_time := 0.0
+var room_deaths := 0
+var room_gems_start := 0
+var room_gems_total := 0
+var room_max_combo := 0
+var last_rank: Dictionary = {}
+var pending_next_room := 1
+var hint_can_skip := false
 var flash_a := 0.0
 var flash_color := Color.WHITE
 var cast_cd := 0.0
@@ -119,6 +141,9 @@ func _ready() -> void:
 	sprites = PixelArt.sprites()
 	scene_sprites = PixelArt.scene_sprites()
 	save = SaveGame.new()
+	var saved_assist := float(save.get_value("assist", "portal_life", PORTAL_LIFE))
+	if saved_assist in [0.8, 1.2, 1.6]:
+		assist_portal_life = saved_assist
 	audio = SynthAudio.new()
 	add_child(audio)
 	camera = Camera2D.new()
@@ -133,34 +158,198 @@ func _ready() -> void:
 	if qa_mode:
 		call_deferred("_run_qa")
 
-func _build_level() -> void:
-	solids = [
-		Rect2(-90, 232, 570, 90), Rect2(540, 232, 420, 90),
-		Rect2(960, 232, 520, 90), Rect2(1480, 232, 580, 90),
-		Rect2(150, 192, 92, 10), Rect2(285, 152, 84, 10), Rect2(425, 112, 78, 10),
-		Rect2(610, 190, 92, 10), Rect2(745, 150, 92, 10), Rect2(878, 190, 72, 10),
-		Rect2(980, 132, 18, 100), # parede alta: portal por cima / tiro atraves
-		Rect2(1045, 182, 92, 10), Rect2(1185, 142, 92, 10), Rect2(1325, 182, 92, 10),
-		Rect2(1560, 186, 104, 10), Rect2(1748, 150, 112, 10), Rect2(1898, 192, 92, 10),
-	]
-	signs = [
-		[Vector2(90, 196), "Arraste = portais"],
-		[Vector2(285, 120), "Azul → Laranja: entre!"],
-		[Vector2(560, 196), "Arraste um portal p/ mover ele"],
-		[Vector2(745, 118), "Arraste debaixo dele p/ cima: cai!"],
-		[Vector2(1010, 196), "Devolva o tiro pelo portal"],
-		[Vector2(1500, 196), "5 gemas + Guardião = portão"],
-	]
-	var gem_positions := [
-		Vector2(196, 172), Vector2(326, 132), Vector2(464, 92), Vector2(500, 200),
-		Vector2(655, 170), Vector2(791, 130), Vector2(914, 170), Vector2(1090, 162),
-		Vector2(1230, 122), Vector2(1370, 162), Vector2(1610, 166), Vector2(1804, 130),
-	]
-	gems.clear()
-	for p in gem_positions:
-		gems.append({"pos": p, "taken": false, "phase": randf() * TAU})
 
-func _enemy(kind: String, pos: Vector2) -> Dictionary:
+# Layouts copiados do HTML: tutorial + 8 salas, 2 tempos por sala
+# (uso seguro, respiro/checkpoint, teste), gemas guiando o caminho.
+const TUTORIAL_SOLIDS := [
+	[-90, 232, 570, 90], [540, 232, 420, 90], [960, 232, 520, 90], [1480, 232, 580, 90],
+	[150, 192, 92, 10], [285, 152, 84, 10], [425, 112, 78, 10], [610, 190, 92, 10],
+	[745, 150, 92, 10], [878, 190, 72, 10], [980, 132, 18, 100], [1045, 182, 92, 10],
+	[1185, 142, 92, 10], [1325, 182, 92, 10], [1560, 186, 104, 10],
+	[1748, 150, 112, 10], [1898, 192, 92, 10],
+]
+const TUTORIAL_SIGNS := [
+	[90, 196, "Arraste = portais"], [285, 120, "Azul → Laranja: entre!"],
+	[1010, 196, "Devolva o tiro pelo portal"], [1500, 196, "Portão = salas de desafio!"],
+]
+const TUTORIAL_GEMS := [[170,168],[230,140],[326,128],[400,104],[464,92],[520,150],
+	[655,166],[791,126],[914,166],[1090,158],[1230,118],[1370,158],[1610,162],[1804,126]]
+const TUTORIAL_WARNS := [[492,232],[922,232],[1442,232]]
+const TUTORIAL_HEARTS := [[660,202],[1520,202]]
+const ROOM_PAR := [120.0, 35.0, 30.0, 40.0, 45.0, 40.0, 45.0, 60.0, 75.0]
+const ROOM_HINTS := [
+	"Arraste: azul onde comeca, laranja onde solta.",
+	"Abra o azul em voce e o laranja do outro lado.",
+	"Caia no azul e ponha o laranja no alto, mirando a plataforma.",
+	"Ponha o laranja na frente do cultista e atire no azul.",
+	"Abra os portais na linha do tiro dele: devolva pra ele.",
+	"Azul embaixo do goblin, laranja bem alto: ele cai.",
+	"Atire pelo portal no morcego e traga as gemas altas.",
+	"Um verbo de cada vez: parede, fosso, cultista.",
+	"Devolva os tiros do Guardiao e use as plataformas.",
+]
+const ROOMS := [
+	{"name": "Sala 1 · Atravessar", "width": 820, "spawn": [70,232], "gate": [760,232],
+	 "checkpoint": [440,232], "guard": "",
+	 "solids": [[-40,232,900,90],[300,150,22,82],[600,20,26,212],[140,182,80,10]],
+	 "signs": [[90,196,"Parede sem porta? Portal!"]],
+	 "gems": [[255,150],[311,118],[368,150],[470,200],[545,160],[613,90],[690,170]],
+	 "warns": [], "hearts": [[455,202]], "enemies": []},
+	{"name": "Sala 2 · Embalo", "width": 940, "spawn": [70,232], "gate": [880,232],
+	 "checkpoint": [455,232], "guard": "",
+	 "solids": [[-40,232,300,90],[410,232,190,90],[810,232,170,90],
+		[60,186,80,10],[130,140,90,10],[480,186,80,10],[540,140,90,10]],
+	 "signs": [[90,196,"Caia no portal, saia no alto!"]],
+	 "gems": [[175,112],[280,84],[350,110],[405,160],[585,112],[680,80],[745,110],[800,165]],
+	 "warns": [[260,232],[600,232]], "hearts": [[470,202]], "enemies": []},
+	{"name": "Sala 3 · Atirar através", "width": 900, "spawn": [70,232], "gate": [835,232],
+	 "checkpoint": [470,232], "guard": "cultist",
+	 "solids": [[-40,232,980,90],[560,60,22,172],[640,170,110,10],[150,182,80,10]],
+	 "signs": [[90,196,"Escudo arcano: só magia pelo portal!"]],
+	 "gems": [[190,158],[330,200],[505,150],[571,38],[650,110],[695,140]],
+	 "warns": [], "hearts": [[475,202]],
+	 "enemies": [["goblin",340,232,""],["cultist",695,170,"portal"]]},
+	{"name": "Sala 4 · Devolver o tiro", "width": 920, "spawn": [70,232], "gate": [855,232],
+	 "checkpoint": [470,232], "guard": "cultist",
+	 "solids": [[-40,232,1000,90],[280,182,100,10],[530,190,90,10],[500,196,16,36],
+		[680,150,130,12],[660,70,18,44],[660,58,150,14],[792,72,18,78]],
+	 "signs": [[90,196,"Escudo dele só cai com o tiro dele!"]],
+	 "gems": [[330,152],[470,200],[575,158],[640,120],[745,118]],
+	 "warns": [], "hearts": [[470,202]],
+	 "enemies": [["cultist",330,182,""],["cultist",745,150,"redirected"]]},
+	{"name": "Sala 5 · Derrubar", "width": 920, "spawn": [70,232], "gate": [855,232],
+	 "checkpoint": [475,232], "guard": "goblin",
+	 "solids": [[-40,232,280,90],[430,232,170,90],[810,232,170,90],
+		[285,150,95,10],[645,110,95,10]],
+	 "signs": [[80,196,"Magia não fere. Derrube pelo portal!"]],
+	 "gems": [[332,118],[475,200],[692,78],[770,160]],
+	 "warns": [[240,232],[600,232]], "hearts": [[475,202]],
+	 "enemies": [["goblin",332,150,"fall"],["goblin",692,110,"fall"]]},
+	{"name": "Sala 6 · Virar e resgatar", "width": 920, "spawn": [70,232], "gate": [855,232],
+	 "checkpoint": [480,232], "guard": "bat",
+	 "solids": [[-40,232,1000,90],[150,182,80,10],[740,150,100,10],[790,96,90,10]],
+	 "signs": [[80,196,"Morcego com escudo: atire pelo portal!"]],
+	 "gems": [[190,158],[300,200],[480,200],[650,150],[790,120],[835,66]],
+	 "warns": [], "hearts": [[480,202]],
+	 "enemies": [["bat",390,105,""],["bat",690,90,"portal"]]},
+	{"name": "Sala 7 · Tudo junto", "width": 980, "spawn": [70,232], "gate": [920,232],
+	 "checkpoint": [455,232], "guard": "cultist",
+	 "solids": [[-40,232,560,90],[690,232,330,90],[300,120,22,112],[740,80,20,152],[800,160,105,10]],
+	 "signs": [[80,196,"Parede, fosso e cultista. Você sabe tudo."]],
+	 "gems": [[255,140],[311,92],[380,160],[455,200],[565,150],[630,180],[750,52],[852,128]],
+	 "warns": [[520,232]], "hearts": [[455,202]],
+	 "enemies": [["goblin",420,232,""],["bat",610,95,""],["cultist",852,160,"portal"]]},
+	{"name": "Sala 8 · O Guardião", "width": 860, "spawn": [80,232], "gate": [790,232],
+	 "checkpoint": [], "guard": "boss", "boss": true,
+	 "solids": [[-40,232,940,90],[170,184,92,10],[365,140,92,10],[560,184,92,10]],
+	 "signs": [[100,196,"Devolva os tiros dele!"]],
+	 "gems": [[216,154],[411,110],[606,154]],
+	 "warns": [], "hearts": [[411,112]], "enemies": [["boss",640,232,""]]},
+]
+
+func _build_level() -> void:
+	pass # Layouts vivem em TUTORIAL_*/ROOMS; _load_room monta a sala.
+
+func _rects(data: Array) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for a in data:
+		out.append(Rect2(a[0], a[1], a[2], a[3]))
+	return out
+
+func _sign_list(data: Array) -> Array:
+	var out: Array = []
+	for a in data:
+		out.append([Vector2(a[0], a[1]), String(a[2])])
+	return out
+
+func _best_rank(i: int) -> String:
+	return String(save.get_value("ranks", "rank_%d" % i, ""))
+
+func _set_assist(v: float) -> void:
+	assist_portal_life = v
+	save.set_value("assist", "portal_life", v)
+
+func _load_room(i: int) -> void:
+	room_index = i
+	var hearts: Array = []
+	if i == 0:
+		room_name = "Tutorial"
+		room_guard = ""
+		room_width = 2060.0
+		gate_pos = Vector2(1975, 232)
+		solids = _rects(TUTORIAL_SOLIDS)
+		signs = _sign_list(TUTORIAL_SIGNS)
+		warns = TUTORIAL_WARNS.duplicate()
+		hearts = TUTORIAL_HEARTS
+		room_checkpoint = null
+		gems.clear()
+		for g in TUTORIAL_GEMS:
+			gems.append({"pos": Vector2(g[0], g[1]), "taken": false, "phase": randf() * TAU})
+		enemies = [
+			_enemy("goblin", Vector2(475, 232)), _enemy("goblin", Vector2(690, 232)),
+			_enemy("bat", Vector2(815, 120)), _enemy("cultist", Vector2(914, 190)),
+			_enemy("goblin", Vector2(1120, 232)), _enemy("bat", Vector2(1260, 105)),
+			_enemy("cultist", Vector2(1370, 182)), _enemy("goblin", Vector2(1445, 232)),
+		]
+		player.pos = Vector2(150, 232)
+		checkpoint = Vector2(150, 232)
+		boss_started = false
+		boss_defeated = false
+	else:
+		var r: Dictionary = ROOMS[i - 1]
+		room_name = String(r.name)
+		room_guard = String(r.get("guard", ""))
+		room_width = float(r.width)
+		gate_pos = Vector2(r.gate[0], r.gate[1])
+		solids = _rects(r.solids)
+		signs = _sign_list(r.signs)
+		warns = (r.warns as Array).duplicate()
+		hearts = r.hearts
+		var cp: Array = r.get("checkpoint", [])
+		room_checkpoint = Vector2(cp[0], cp[1]) if cp.size() == 2 else null
+		gems.clear()
+		for g in r.gems:
+			gems.append({"pos": Vector2(g[0], g[1]), "taken": false, "phase": randf() * TAU})
+		enemies.clear()
+		for e in r.enemies:
+			enemies.append(_enemy(String(e[0]), Vector2(e[1], e[2]), String(e[3])))
+		player.pos = Vector2(r.spawn[0], r.spawn[1])
+		checkpoint = player.pos
+		boss_started = bool(r.get("boss", false))
+		boss_defeated = false
+		tutorial_step = 3
+	room_time = 0.0
+	room_deaths = 0
+	room_gems_start = gems_collected
+	room_gems_total = gems.size()
+	room_max_combo = 0
+	combo = 0
+	combo_t = 0.0
+	combo_verbs.clear()
+	player.vel = Vector2.ZERO
+	player.hp = player.max_hp
+	player.invuln = 0.0
+	portals.blue.active = false
+	portals.orange.active = false
+	projectiles.clear()
+	drag = {}
+	pickups.clear()
+	for h in hearts:
+		pickups.append({"pos": Vector2(h[0], h[1]), "vel": Vector2.ZERO, "kind": "heart",
+			"life": 9999.0, "still": true, "portal_cd": 0.0, "portal_inside": false})
+	_snap_camera()
+	var br := _best_rank(i)
+	_show_message(room_name + ("  ·  melhor rank: " + br if br != "" else ""), 2.6)
+
+func _gate_unlocked() -> bool:
+	if room_guard == "":
+		return true
+	for e in enemies:
+		if e.kind == room_guard and not e.dead:
+			return false
+	return true
+
+func _enemy(kind: String, pos: Vector2, shield: String = "") -> Dictionary:
 	var hp := 45.0
 	var speed := 33.0
 	var size := Vector2(16, 24)
@@ -180,17 +369,9 @@ func _enemy(kind: String, pos: Vector2) -> Dictionary:
 		"hp": hp, "max_hp": hp, "speed": speed, "size": size, "face": -1,
 		"grounded": true, "attack_cd": randf_range(0.4, 1.2), "flash": 0.0,
 		"stun": 0.0, "portal_cd": 0.0, "portal_inside": false,
-		"active": false, "dead": false, "phase": randf() * TAU,
+		"active": false, "dead": false, "shield": shield, "verb_fall": false,
+		"phase": randf() * TAU,
 	}
-
-func _spawn_enemies() -> void:
-	enemies = [
-		_enemy("goblin", Vector2(440, 232)), _enemy("goblin", Vector2(690, 232)),
-		_enemy("bat", Vector2(815, 120)), _enemy("cultist", Vector2(914, 190)),
-		_enemy("goblin", Vector2(1120, 232)), _enemy("bat", Vector2(1260, 105)),
-		_enemy("cultist", Vector2(1370, 182)), _enemy("goblin", Vector2(1445, 232)),
-		_enemy("boss", Vector2(1800, 232)),
-	]
 
 func _reset_run() -> void:
 	player = {
@@ -203,24 +384,18 @@ func _reset_run() -> void:
 	portals.blue.active = false
 	portals.orange.active = false
 	portals.life = 0.0
+	portals.verb_flags = {}
 	projectiles.clear()
 	particles.clear()
 	pickups.clear()
 	floaters.clear()
 	rings.clear()
-	for g in gems:
-		g.taken = false
-	_spawn_enemies()
 	gems_collected = 0
 	score = 0
 	combo = 0
 	combo_t = 0.0
+	combo_verbs.clear()
 	time_played = 0.0
-	checkpoint = Vector2(150, 232)
-	boss_defeated = false
-	boss_started = false
-	cam_x = 190.0
-	cam_y = 0.0
 	cam_look = 40.0
 	aim_point = Vector2(230, 170)
 	trick_flags.clear()
@@ -231,6 +406,7 @@ func _reset_run() -> void:
 	message_time = 0.0
 	flash_a = 0.0
 	Engine.time_scale = 1.0
+	_load_room(0)
 
 # ---------------------------------------------------------------- UI
 func _label(text: String, size: int, color: Color = Color.WHITE) -> Label:
@@ -341,7 +517,7 @@ func _show_title() -> void:
 	overlay_title.text = "MAGO DOS PORTAIS"
 	var best: int = int(save.get_value("recordes", "melhor_gemas", 0))
 	var wins: int = int(save.get_value("recordes", "vitorias", 0))
-	overlay_body.text = "Analógico anda · botão PULAR pula\nARRASTE = abre os dois portais\nMAGIA ataca sozinha no inimigo\nPegue %d gemas e derrote o Guardião\n\nRecorde: %d gemas · Vitórias: %d" % [GEMS_REQUIRED, best, wins]
+	overlay_body.text = "Analógico anda · botão PULAR pula\nARRASTE = abre os dois portais\nMAGIA ataca sozinha no inimigo\nTutorial + 8 salas de desafio\nAssist portal: %ss (mude na pausa)\nRecorde: %d gemas · Vitórias: %d" % [("%.1f" % assist_portal_life).replace(".", ","), best, wins]
 	_clear_overlay_buttons()
 	var play := _overlay_button("▶ JOGAR", _start_game)
 	_overlay_button("Como jogar", _show_help)
@@ -351,7 +527,7 @@ func _show_help() -> void:
 	_set_state("help")
 	overlay.visible = true
 	overlay_title.text = "COMO JOGAR"
-	overlay_body.text = "ARRASTE: começa o AZUL, solta o LARANJA.\n\nEntre no azul, saia no laranja.\nArraste debaixo do inimigo para cima:\nele cai e se machuca!\nMAGIA mira sozinha — até pelo portal."
+	overlay_body.text = "ARRASTE: começa o AZUL, solta o LARANJA.\nEntre no azul, saia no laranja — parado sai parado.\nEscudo arcano: só magia pelo portal, tiro\ndevolvido ou queda, conforme a sala.\nMAGIA mira sozinha, só com linha de visão."
 	_clear_overlay_buttons()
 	var play := _overlay_button("▶ JOGAR", _start_game)
 	_overlay_button("Voltar", _show_title)
@@ -364,14 +540,41 @@ func _start_game() -> void:
 	input_lock = 0.25
 	audio.start_music()
 
+func _row_button(parent: Container, text: String, action: Callable, min_w: float = 64.0) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(min_w, 26)
+	b.add_theme_font_size_override("font_size", 12)
+	b.pressed.connect(action)
+	parent.add_child(b)
+	return b
+
 func _show_pause() -> void:
 	_set_state("paused")
 	overlay.visible = true
 	overlay_title.text = "PAUSA"
-	overlay_body.text = "Gemas: %d/%d · Pontos: %d\nTempo: %s" % [gems_collected, gems.size(), score, _format_time(time_played)]
+	overlay_body.text = "%s · Pontos: %d · Tempo: %s\nAssist: duração do portal (sem punir rank)" % [room_name, score, _format_time(time_played)]
 	_clear_overlay_buttons()
+	var assist_row := HBoxContainer.new()
+	assist_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	assist_row.add_theme_constant_override("separation", 6)
+	overlay_buttons.add_child(assist_row)
+	for v in [0.8, 1.2, 1.6]:
+		var label := "%s %ss" % ["●" if assist_portal_life == v else "○", ("%.1f" % v).replace(".", ",")]
+		_row_button(assist_row, label, func() -> void:
+			_set_assist(v)
+			_show_pause())
+	var rooms_row := HBoxContainer.new()
+	rooms_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	rooms_row.add_theme_constant_override("separation", 4)
+	overlay_buttons.add_child(rooms_row)
+	for i in range(9):
+		var br := _best_rank(i)
+		var label := ("T" if i == 0 else str(i)) + (br if br != "" else "")
+		_row_button(rooms_row, label, func() -> void:
+			_load_room(i)
+			_resume_game(), 34.0)
 	var resume := _overlay_button("Continuar", _resume_game)
-	_overlay_button("Reiniciar", _start_game)
 	_overlay_button("Menu", _show_title)
 	resume.grab_focus()
 
@@ -393,13 +596,43 @@ func _show_end(won: bool) -> void:
 		save.set_value("recordes", "melhor_gemas", gems_collected)
 	overlay.visible = true
 	overlay_title.text = "🏆 VOCÊ VENCEU!" if won else "💀 FIM DE JOGO"
-	overlay_body.text = "%s\n\nGemas: %d/%d\nPontos: %d\nTempo: %s" % [
-		"O mago atravessou o portão das gemas!" if won else "O mago caiu... os portais se fecharam.",
-		gems_collected, gems.size(), score, _format_time(time_played)]
+	overlay_body.text = "%s\n\nGemas bônus: %d\nPontos: %d\nTempo: %s" % [
+		"O mago venceu as 8 salas da torre!" if won else "O mago caiu... os portais se fecharam.",
+		gems_collected, score, _format_time(time_played)]
 	_clear_overlay_buttons()
 	var again := _overlay_button("▶ Jogar de novo", _start_game)
 	_overlay_button("Menu", _show_title)
 	again.grab_focus()
+
+func _show_hint() -> void:
+	_set_state("hint")
+	drag = {}
+	Engine.time_scale = 1.0
+	overlay.visible = true
+	overlay_title.text = "DICA · " + room_name
+	overlay_body.text = ROOM_HINTS[room_index] + ("\n\nTravou de verdade? Pode pular sem rank\ne voltar depois pela pausa." if hint_can_skip else "")
+	_clear_overlay_buttons()
+	var retry := _overlay_button("▶ Tentar de novo", _resume_game)
+	if hint_can_skip:
+		_overlay_button("Pular sala (sem rank)", _skip_room)
+	retry.grab_focus()
+
+func _show_room_clear() -> void:
+	_set_state("roomclear")
+	drag = {}
+	Engine.time_scale = 1.0
+	overlay.visible = true
+	overlay_title.text = "SALA COMPLETA! RANK %s" % String(last_rank.get("rank", "C"))
+	var missing: Array = last_rank.get("missing", [])
+	overlay_body.text = "%s · Nota %d/100\nTempo %s (meta %s) · Mortes %d\nGemas %d/%d · Combo máximo x%d%s" % [
+		room_name, int(last_rank.get("total", 0)),
+		_format_time(float(last_rank.get("time", 0.0))), _format_time(float(last_rank.get("par", 0.0))),
+		int(last_rank.get("deaths", 0)), int(last_rank.get("gems", 0)),
+		int(last_rank.get("gems_total", 0)), int(last_rank.get("max_combo", 0)),
+		"\nFaltou pro rank acima: " + " · ".join(missing) if not missing.is_empty() else ""]
+	_clear_overlay_buttons()
+	var next_btn := _overlay_button("▶ Próxima sala", _continue_room_clear)
+	next_btn.grab_focus()
 
 func _format_time(seconds: float) -> String:
 	var s := int(seconds)
@@ -493,6 +726,30 @@ func _touch_ui_hit(screen_pos: Vector2) -> bool:
 	return false
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		var code := (event as InputEventKey).physical_keycode
+		if state == "paused":
+			if code == KEY_A:
+				var opts := [0.8, 1.2, 1.6]
+				_set_assist(opts[(opts.find(assist_portal_life) + 1) % 3])
+				audio.sfx("gem")
+				_show_pause()
+				return
+			if code >= KEY_0 and code <= KEY_8:
+				_load_room(code - KEY_0)
+				_resume_game()
+				return
+		elif state == "hint":
+			if code == KEY_S and hint_can_skip:
+				_skip_room()
+				return
+			if code in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+				_resume_game()
+				return
+		elif state == "roomclear":
+			if code in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+				_continue_room_clear()
+				return
 	if event is InputEventScreenTouch:
 		touch_ui_wanted = true
 		_update_touch_visibility()
@@ -523,6 +780,14 @@ func _pointer_down(id: int, screen_pos: Vector2) -> void:
 		# Toque/clique fora dos botoes do painel tambem comeca (como no HTML).
 		if not Rect2(overlay.position, overlay.size).has_point(screen_pos):
 			_start_game()
+		return
+	if state == "roomclear":
+		if not Rect2(overlay.position, overlay.size).has_point(screen_pos):
+			_continue_room_clear()
+		return
+	if state == "hint":
+		if not Rect2(overlay.position, overlay.size).has_point(screen_pos):
+			_resume_game()
 		return
 	if state != "playing" or input_lock > 0.0:
 		return
@@ -569,7 +834,7 @@ func _pointer_up(id: int, screen_pos: Vector2) -> void:
 		if d.moved:
 			var other: Vector2 = portals.orange.pos if d.mode == "blue" else portals.blue.pos
 			portals[d.mode].pos = _assist_point(_snap_target(d.current), other)
-			portals.life = PORTAL_LIFE
+			portals.life = assist_portal_life
 			player.portal_inside = false
 			for e in enemies:
 				e.portal_inside = false
@@ -621,16 +886,20 @@ func _physics_process(delta: float) -> void:
 	elif state == "paused":
 		if Input.is_action_just_pressed("pause"):
 			_resume_game()
+	elif state in ["hint", "roomclear"]:
+		_update_particles(delta)
 	if state in ["playing", "paused"]:
 		_update_camera(delta)
 	_update_hud()
 
 func _update_playing(delta: float) -> void:
 	time_played += delta
+	room_time += delta
 	cast_cd = maxf(0.0, cast_cd - delta)
 	combo_t = maxf(0.0, combo_t - delta)
 	if combo_t <= 0.0:
 		combo = 0
+		combo_verbs.clear()
 	flash_a = maxf(0.0, flash_a - delta * 1.8)
 	for i in range(floaters.size() - 1, -1, -1):
 		var f: Dictionary = floaters[i]
@@ -750,14 +1019,13 @@ func _update_player(delta: float) -> void:
 			player.vel = Vector2.ZERO
 			_snap_camera()
 			_show_message("A magia te trouxe de volta!")
-	for cx in [360.0, 650.0, 900.0, 1100.0, 1360.0]:
-		if player.pos.x > cx and checkpoint.x < cx:
-			checkpoint = Vector2(cx + 10.0, 232)
-	if player.pos.x > 1510.0 and checkpoint.x < 1510.0:
-		checkpoint = Vector2(1520, 232)
-		if not boss_started:
-			boss_started = true
-			_show_message("O Guardião das Gemas despertou!", 3.2)
+	if room_index == 0:
+		for cx in [360.0, 650.0, 900.0, 1100.0, 1360.0, 1510.0]:
+			if player.pos.x > cx and checkpoint.x < cx:
+				checkpoint = Vector2(cx + 10.0, 232)
+	elif room_checkpoint != null and player.pos.x > room_checkpoint.x \
+			and checkpoint.x < room_checkpoint.x:
+		checkpoint = room_checkpoint
 
 # ------------------------------------------------------- Fisica / colisao
 func _entity_rect(e: Dictionary) -> Rect2:
@@ -777,7 +1045,7 @@ func _move_entity(e: Dictionary, delta: float, gravity: bool) -> float:
 			elif e.vel.x < 0.0:
 				e.pos.x = solid.end.x + e.size.x * 0.5 + 0.1
 			e.vel.x = 0.0
-	e.pos.x = clampf(e.pos.x, 12.0, 2040.0)
+	e.pos.x = clampf(e.pos.x, 12.0, room_width - 20.0)
 	e.pos.y += e.vel.y * delta
 	e.grounded = false
 	for solid in solids:
@@ -810,7 +1078,7 @@ func _assist_point(p: Vector2, other: Variant) -> Vector2:
 	# Portal fora de alcance e limitado; dentro de parede e empurrado
 	# para o lugar valido mais proximo (nunca recusado).
 	var center: Vector2 = player.pos + Vector2(0, -16)
-	var target := Vector2(clampf(p.x, 16.0, 2044.0), clampf(p.y, 24.0, 244.0))
+	var target := Vector2(clampf(p.x, 16.0, room_width - 16.0), clampf(p.y, 24.0, 244.0))
 	if center.distance_to(target) > PORTAL_RANGE:
 		target = center + (target - center).normalized() * PORTAL_RANGE
 	var ok := func(q: Vector2) -> bool:
@@ -821,7 +1089,7 @@ func _assist_point(p: Vector2, other: Variant) -> Vector2:
 		for i in range(16):
 			var a := float(i) * PI / 8.0
 			var q := Vector2(
-				clampf(target.x + cos(a) * float(r), 16.0, 2044.0),
+				clampf(target.x + cos(a) * float(r), 16.0, room_width - 16.0),
 				clampf(target.y + sin(a) * float(r), 24.0, 244.0))
 			if ok.call(q):
 				return q
@@ -863,7 +1131,8 @@ func _place_pair(start: Vector2, end: Vector2) -> bool:
 	var pts := _portal_pair_points(start, end)
 	portals.blue.active = true
 	portals.orange.active = true
-	portals.life = PORTAL_LIFE
+	portals.life = assist_portal_life
+	portals.verb_flags = {}
 	portals.blue.pos = pts.blue
 	portals.blue.dir = -pts.dir
 	portals.orange.pos = pts.orange
@@ -914,11 +1183,13 @@ func _check_portal_for(e: Dictionary, who: String) -> bool:
 			var exit_portal: Dictionary = portals["orange" if key == "blue" else "blue"]
 			var in_speed: float = e.vel.length()
 			var move_dir: Vector2 = e.vel / in_speed if in_speed > 20.0 else Vector2(float(e.get("face", 1)), 0)
-			var speed := clampf(in_speed, 150.0, 420.0)
+			# Sem empurrao inventado: sai com a velocidade que entrou
+			# (parado sai parado). So projetil mantem minimo.
+			var is_entity: bool = e.has("size")
+			var speed := minf(in_speed, 420.0) if is_entity else clampf(in_speed, 150.0, 420.0)
 			exit_portal.dir = move_dir
-			# Saida fora da boca do portal e fora de parede/plataforma.
 			var placed := Vector2.INF
-			for d in [36.0, 46.0, 58.0, 72.0]:
+			for d in ([0.0, 10.0, 20.0, 34.0] if is_entity else [30.0, 42.0, 56.0]):
 				for side in [0.0, -1.0, 1.0]:
 					var cand: Vector2 = exit_portal.pos + move_dir * d \
 						+ Vector2(-move_dir.y, move_dir.x) * side * 18.0 \
@@ -929,9 +1200,9 @@ func _check_portal_for(e: Dictionary, who: String) -> bool:
 				if placed != Vector2.INF:
 					break
 			e.pos = placed if placed != Vector2.INF else \
-				exit_portal.pos + move_dir * 36.0 + Vector2(0, e.size.y * 0.5 if e.has("size") else 0.0)
+				exit_portal.pos + Vector2(0, e.size.y * 0.5 if e.has("size") else 0.0)
 			e.portal_inside = true
-			e.vel = move_dir * speed
+			e.vel = Vector2.ZERO if is_entity and in_speed <= 20.0 else move_dir * speed
 			e.portal_cd = 0.45
 			if e.has("grounded"):
 				e.grounded = false
@@ -943,15 +1214,29 @@ func _check_portal_for(e: Dictionary, who: String) -> bool:
 				if tutorial_step == 1:
 					tutorial_step = 2
 				_trick("atravessar", "Você atravessou o portal!")
+				if not portals.verb_flags.has("atravessar"):
+					portals.verb_flags["atravessar"] = true
+					_verb_action("atravessar", "ATRAVESSOU", player.pos, 20)
 			elif who == "enemy":
 				_trick("inimigo_portal", "O inimigo mudou de lugar/direção!")
+				if not portals.verb_flags.has("virar"):
+					portals.verb_flags["virar"] = true
+					_verb_action("virar", "VIROU O INIMIGO", e.pos, 30)
 			return true
 	return false
 
-func _add_score(n: int, pos: Variant, label: String = "+") -> int:
+func _add_score(n: int, pos: Variant, label: String = "+", verb: String = "") -> int:
+	if combo_t <= 0.0:
+		combo = 0
+		combo_verbs.clear()
 	combo += 1
 	combo_t = 3.0
-	var mult := 1.0 + minf(float(combo - 1), 10.0) * 0.2
+	room_max_combo = maxi(room_max_combo, combo)
+	# Encadear verbos DIFERENTES multiplica mais que repetir o mesmo.
+	if verb != "" and verb not in combo_verbs:
+		combo_verbs.append(verb)
+	var mult := 1.0 + minf(float(combo - 1), 10.0) * 0.15 \
+		+ maxf(0.0, float(combo_verbs.size() - 1)) * 0.35
 	var pts := int(roundf(float(n) * mult))
 	score += pts
 	if pos != null:
@@ -961,6 +1246,9 @@ func _add_score(n: int, pos: Variant, label: String = "+") -> int:
 			"size": 17 if combo >= 5 else 13,
 		})
 	return pts
+
+func _verb_action(id: String, label: String, pos: Variant, points: int = 25) -> void:
+	_add_score(points, pos, label + " +", id)
 
 func _ring(pos: Vector2, color: Color) -> void:
 	rings.append({"pos": pos, "r": 8.0, "life": 0.4, "color": color})
@@ -981,8 +1269,8 @@ func _segment_blocked(a: Vector2, b: Vector2) -> bool:
 	return false
 
 func _cast_magic() -> void:
-	# Mira automatica no inimigo visivel mais proximo, priorizando o da
-	# frente; alvo atras de parede com portais ativos tenta pelo azul.
+	# Mira automatica so com linha de visao e alcance limitado; alvo
+	# escondido ou com escudo de portal: atira no azul, sai no laranja.
 	if cast_cd > 0.0:
 		return
 	cast_cd = 0.27
@@ -991,30 +1279,35 @@ func _cast_magic() -> void:
 		tutorial_step = 3
 	var center: Vector2 = player.pos + Vector2(0, -17)
 	var target := Vector2.INF
+	var target_shield := ""
 	var best := 1e9
 	for enemy in enemies:
 		if enemy.dead or (enemy.kind == "boss" and not boss_started):
 			continue
 		var ec: Vector2 = enemy.pos + Vector2(0, -enemy.size.y * 0.5)
-		if absf(ec.x - cam_x) > 270.0:
+		if absf(ec.x - cam_x) > 270.0 or center.distance_to(ec) > 340.0:
 			continue
-		var s := center.distance_to(ec) - (70.0 if signf(ec.x - center.x) == float(player.face) else 0.0)
-		if s < best:
-			best = s
+		if _segment_blocked(center, ec) \
+				and not (portals.blue.active and portals.orange.active):
+			continue
+		var score := center.distance_to(ec) - (70.0 if signf(ec.x - center.x) == float(player.face) else 0.0)
+		if score < best:
+			best = score
 			target = ec
+			target_shield = String(enemy.get("shield", ""))
 	var dir := Vector2(float(player.face), -0.12)
 	if target != Vector2.INF:
 		dir = (target - center).normalized()
-		if portals.blue.active and portals.orange.active and _segment_blocked(center, target):
-			var exit_dir: Vector2 = (target - portals.orange.pos).normalized()
-			if exit_dir.dot(portals.orange.dir) > 0.3 and not _segment_blocked(center, portals.blue.pos):
-				dir = (portals.blue.pos - center).normalized()
+		if portals.blue.active and portals.orange.active \
+				and (_segment_blocked(center, target) or target_shield == "portal") \
+				and not _segment_blocked(center, portals.blue.pos):
+			dir = (portals.blue.pos - center).normalized()
 		player.face = 1 if target.x >= center.x else -1
 	dir = dir.normalized()
 	projectiles.append({
 		"pos": center + dir * 14.0, "vel": dir * 360.0, "friendly": true,
-		"damage": 30.0, "life": 2.4, "portal_cd": 0.0, "portal_inside": false,
-		"redirected": false, "color": Color.html("#8ce6ff"),
+		"damage": 30.0, "life": 0.95, "portal_cd": 0.0, "portal_inside": false,
+		"redirected": false, "through_portal": false, "color": Color.html("#8ce6ff"),
 	})
 	audio.sfx("cast")
 	_burst(center + dir * 16.0, 4, Color.html("#8ce6ff"), 45.0)
@@ -1057,18 +1350,58 @@ func _damage_player(amount: float, knockback: Vector2) -> void:
 	flash_a = 0.34
 	flash_color = Color.html("#ff2a44")
 	combo = 0
+	combo_verbs.clear()
 	shake = maxf(shake, 3.6)
 	freeze = maxf(freeze, 0.045)
 	_burst(player.pos + Vector2(0, -15), 12, Color.html("#ff7380"), 100.0)
 	if player.hp <= 0.0:
-		player.hp = 0.0
-		_show_end(false)
+		_die_and_respawn()
+
+func _die_and_respawn() -> void:
+	# Respawn instantaneo no checkpoint da sala, mundo continua.
+	room_deaths += 1
+	freeze = 0.0
+	flash_a = 0.18
+	player.hp = player.max_hp
+	player.pos = checkpoint
+	player.vel = Vector2.ZERO
+	player.invuln = 1.6
+	player.knock_t = 0.0
+	portals.blue.active = false
+	portals.orange.active = false
+	projectiles.clear()
+	drag = {}
+	Engine.time_scale = 1.0
+	combo = 0
+	combo_t = 0.0
+	combo_verbs.clear()
+	_snap_camera()
+	audio.sfx("die")
+	if room_deaths == 3 or room_deaths >= 5:
+		hint_can_skip = room_deaths >= 5
+		_show_hint()
+	else:
+		_show_message("De volta! Mortes na sala: %d" % room_deaths, 1.4)
+
+func _skip_room() -> void:
+	if _best_rank(room_index) == "":
+		save.set_value("ranks", "rank_%d" % room_index, "")
+		save.set_value("ranks", "skipped_%d" % room_index, true)
+	if room_index >= ROOMS.size():
+		_show_end(true)
+	else:
+		_load_room(room_index + 1)
+		_resume_game()
+		_show_message("Sala pulada — volte pela pausa quando quiser.", 2.6)
 
 func _apply_fall_damage(enemy: Dictionary, impact_speed: float) -> void:
 	if impact_speed > 335.0 and not enemy.dead:
 		enemy.stun = 1.15
 		_trick("queda", "Queda pelo portal! Dano e atordoamento!")
-		_damage_enemy(enemy, (impact_speed - 300.0) * 0.16, Vector2(0, -40))
+		if not enemy.verb_fall:
+			enemy.verb_fall = true
+			_verb_action("derrubar", "DERRUBOU", enemy.pos, 40)
+		_damage_enemy(enemy, (impact_speed - 280.0) * 0.22, Vector2(0, -40))
 		_burst(enemy.pos, 14, Color.html("#ffd973"), 90.0)
 		shake = maxf(shake, 2.2)
 
@@ -1083,7 +1416,7 @@ func _enemy_shoot(enemy: Dictionary, target: Vector2) -> void:
 			"pos": from, "vel": base_dir.rotated(a) * 165.0, "friendly": false,
 			"damage": 10.0 if enemy.kind == "boss" else 8.0, "life": 3.2,
 			"portal_cd": 0.0, "portal_inside": false,
-			"redirected": false, "color": Color.html("#ff738c"),
+			"redirected": false, "through_portal": false, "color": Color.html("#ff738c"),
 		})
 	audio.sfx("cast")
 
@@ -1155,11 +1488,13 @@ func _update_enemies(delta: float) -> void:
 			_stop_at_edge(enemy)
 			_apply_fall_damage(enemy, _move_entity(enemy, delta, true))
 		_check_portal_for(enemy, "enemy")
-		if enemy.pos.y > 360.0:
-			# Se cair, volta no chao onde nasceu — nunca caindo do ceu.
-			enemy.pos = enemy.home
-			enemy.vel = Vector2.ZERO
-			enemy.grounded = true
+		if enemy.pos.y > 360.0 and not enemy.dead:
+			# Caiu no fosso (portal/empurrao): morre na queda.
+			_trick("queda", "Caiu no fosso!")
+			if not enemy.verb_fall:
+				enemy.verb_fall = true
+				_verb_action("derrubar", "DERRUBOU NO FOSSO", player.pos, 40)
+			_damage_enemy(enemy, 9999.0, Vector2.ZERO)
 
 func _update_projectiles(delta: float) -> void:
 	for i in range(projectiles.size() - 1, -1, -1):
@@ -1169,11 +1504,18 @@ func _update_projectiles(delta: float) -> void:
 		p.pos += p.vel * delta
 		var was_friendly: bool = p.friendly
 		if _check_portal_for(p, "projectile"):
+			p.through_portal = true
 			if not was_friendly and not p.redirected:
 				p.redirected = true
 				_trick("devolver", "Você devolveu o tiro pelo portal!")
+				if not portals.verb_flags.has("devolver"):
+					portals.verb_flags["devolver"] = true
+					_verb_action("devolver", "DEVOLVEU O TIRO", player.pos, 40)
 			elif was_friendly:
 				_trick("atirar_portal", "Magia através do portal!")
+				if not portals.verb_flags.has("atirar"):
+					portals.verb_flags["atirar"] = true
+					_verb_action("atirar", "ATIROU ATRAVÉS", player.pos, 30)
 		var remove: bool = p.life <= 0.0
 		if not remove and _point_in_solid(p.pos, -1.0):
 			_burst(p.pos, 7, p.color, 60.0)
@@ -1183,8 +1525,20 @@ func _update_projectiles(delta: float) -> void:
 				if enemy.dead:
 					continue
 				var ec: Vector2 = enemy.pos + Vector2(0, -enemy.size.y * 0.5)
-				if p.pos.distance_to(ec) < 17.0 + enemy.size.x * 0.3:
-					_damage_enemy(enemy, p.damage, p.vel.normalized() * 150.0)
+				if p.pos.distance_to(ec) < 17.0 + enemy.size.x * 0.3 \
+						and not _segment_blocked(p.pos, ec):
+					var shield := String(enemy.get("shield", ""))
+					var shield_ok: bool = shield == "" \
+						or (shield == "portal" and (p.through_portal or p.redirected)) \
+						or (shield == "redirected" and p.redirected)
+					if shield_ok:
+						_damage_enemy(enemy, p.damage, p.vel.normalized() * 150.0)
+					else:
+						_burst(p.pos, 10, Color.html("#73ffe0"), 80.0)
+						audio.sfx("hit")
+						_show_message("Escudo arcano! Derrube ele pelo portal!" if shield == "fall"
+							else "Escudo arcano! Só o tiro dele fere ele!" if shield == "redirected"
+							else "Escudo arcano! Atire através do portal!", 1.8)
 					remove = true
 					break
 		if not remove and not p.friendly and not p.redirected:
@@ -1200,12 +1554,16 @@ func _update_pickups(delta: float) -> void:
 	for i in range(pickups.size() - 1, -1, -1):
 		var p: Dictionary = pickups[i]
 		p.life -= delta
-		p.vel.y += 420.0 * delta
+		if not p.get("still", false):
+			p.vel.y += 420.0 * delta
 		p.pos += p.vel * delta
-		_check_portal_for(p, "pickup")
+		if _check_portal_for(p, "pickup"):
+			p.rescued = true
 		if p.pos.distance_to(pc) < 22.0:
 			player.hp = minf(player.max_hp, player.hp + 35.0)
 			_show_message("+35 de vida", 1.2)
+			if p.get("rescued", false):
+				_verb_action("resgatar", "RESGATOU", player.pos, 30)
 			audio.sfx("gem")
 			pickups.remove_at(i)
 		elif p.life <= 0.0:
@@ -1226,15 +1584,52 @@ func _check_gems_and_gate(delta: float) -> void:
 			_ring(g.pos, Color.html("#73ffe0"))
 			audio.sfx("gem")
 			_burst(g.pos, 20, Color.html("#73ffe0"), 110.0)
-			_show_message("Gema %d/%d" % [gems_collected, GEMS_REQUIRED], 1.6)
+			_show_message("Gema bônus! Total: %d" % gems_collected, 1.6)
 	if pc.distance_to(gate_pos + Vector2(0, -34)) < 34.0:
-		if boss_defeated and gems_collected >= GEMS_REQUIRED:
-			_show_end(true)
+		if _gate_unlocked():
+			_finish_room()
 		elif message_time <= 0.0:
-			if not boss_defeated:
-				_show_message("O portão exige derrotar o Guardião!", 1.8)
-			else:
-				_show_message("Faltam gemas: %d/%d necessárias." % [gems_collected, GEMS_REQUIRED], 1.8)
+			_show_message("Derrote o Guardião para abrir!" if room_guard == "boss"
+				else "O guardião da sala protege a saída!", 1.8)
+
+func _finish_room() -> void:
+	var par: float = ROOM_PAR[room_index]
+	var room_gems := gems_collected - room_gems_start
+	var gem_ratio := float(room_gems) / float(room_gems_total) if room_gems_total > 0 else 1.0
+	var time_pts := 40 if room_time <= par else 30 if room_time <= par * 1.5 \
+		else 20 if room_time <= par * 2.25 else 10
+	var gem_pts := int(roundf(gem_ratio * 30.0))
+	var death_pts := 20 if room_deaths == 0 else 14 if room_deaths == 1 \
+		else 8 if room_deaths == 2 else 3
+	var combo_pts := 10 if room_max_combo >= 8 else 7 if room_max_combo >= 5 \
+		else 4 if room_max_combo >= 3 else 2 if room_max_combo >= 2 else 0
+	var total := time_pts + gem_pts + death_pts + combo_pts
+	var rank := "S" if total >= 90 else "A" if total >= 75 else "B" if total >= 60 else "C"
+	var missing: Array = []
+	if time_pts < 40:
+		missing.append("tempo ≤%s (+%d)" % [_format_time(par), 40 - time_pts])
+	if gem_pts < 30:
+		missing.append("gemas %d/%d (+%d)" % [room_gems, room_gems_total, 30 - gem_pts])
+	if death_pts < 20:
+		missing.append("sem morrer (+%d)" % (20 - death_pts))
+	if combo_pts < 10:
+		missing.append("combo x8 (+%d)" % (10 - combo_pts))
+	last_rank = {"rank": rank, "total": total, "time": room_time, "par": par,
+		"deaths": room_deaths, "gems": room_gems, "gems_total": room_gems_total,
+		"max_combo": room_max_combo, "missing": missing.slice(0, 3)}
+	if total > int(save.get_value("ranks", "score_%d" % room_index, 0)):
+		save.set_value("ranks", "rank_%d" % room_index, rank)
+		save.set_value("ranks", "score_%d" % room_index, total)
+	pending_next_room = room_index + 1
+	audio.sfx("gate")
+	_show_room_clear()
+
+func _continue_room_clear() -> void:
+	if pending_next_room > ROOMS.size():
+		_show_end(true)
+	else:
+		_load_room(pending_next_room)
+		_resume_game()
 
 func _burst(at: Vector2, count: int, color: Color, speed: float) -> void:
 	for i in range(count):
@@ -1261,14 +1656,14 @@ func _update_particles(delta: float) -> void:
 # portal/renascer, enquadra mago + Guardiao no chefao.
 func _snap_camera() -> void:
 	cam_look = float(player.face) * 40.0
-	cam_x = clampf(player.pos.x + cam_look, 150.0, 1820.0)
+	cam_x = clampf(player.pos.x + cam_look, minf(240.0, room_width * 0.5), maxf(room_width - 240.0, room_width * 0.5))
 	cam_y = clampf((player.pos.y - 232.0) * 0.35, -20.0, 8.0)
 
 func _update_camera(delta: float) -> void:
 	var look_target := clampf(player.vel.x * 0.42, -72.0, 72.0) + float(player.face) * 22.0
 	cam_look = lerpf(cam_look, look_target, 1.0 - exp(-delta * 2.6))
 	var focus: float = player.pos.x + cam_look
-	if boss_started and not boss_defeated:
+	if room_guard == "boss" and boss_started and not boss_defeated:
 		for e in enemies:
 			if e.kind == "boss" and not e.dead:
 				focus = lerpf(player.pos.x, e.pos.x, 0.32)
@@ -1277,7 +1672,7 @@ func _update_camera(delta: float) -> void:
 		target = focus - 36.0
 	elif focus < cam_x - 36.0:
 		target = focus + 36.0
-	target = clampf(target, 150.0, 1820.0)
+	target = clampf(target, minf(240.0, room_width * 0.5), maxf(room_width - 240.0, room_width * 0.5))
 	if absf(target - cam_x) > 230.0:
 		cam_x = target # teleporte: corte seco
 	else:
@@ -1292,7 +1687,9 @@ func _update_camera(delta: float) -> void:
 
 func _update_hud() -> void:
 	hp_bar.size.x = 120.0 * clampf(player.hp / player.max_hp, 0.0, 1.0)
-	hud_label.text = "💎 %d/%d   Pontos %d" % [gems_collected, GEMS_REQUIRED, score]
+	var br := _best_rank(room_index)
+	hud_label.text = "%s%s  💎 %d  Pontos %d" % [room_name,
+		" ★" + br if br != "" else "", gems_collected, score]
 	hud_label.visible = state not in ["title", "help"]
 	hp_bar.visible = hud_label.visible
 	message_label.text = message if message_time > 0.0 and tutorial_step >= 3 else ""
@@ -1307,7 +1704,7 @@ func _update_hud() -> void:
 	combo_label.visible = show_combo
 	combo_bar.visible = show_combo
 	if show_combo:
-		combo_label.text = "COMBO x%d" % combo
+		combo_label.text = "COMBO x%d · %d verbos" % [combo, combo_verbs.size()]
 		combo_bar.size.x = 70.0 * (combo_t / 3.0)
 		combo_bar.position.x = 468.0 - combo_bar.size.x
 	flash_rect.color = Color(flash_color, flash_a)
@@ -1317,6 +1714,7 @@ func _draw() -> void:
 	var cam_left := cam_x - VIEW.x * 0.5
 	_draw_background(cam_left)
 	_draw_signs()
+	_draw_warns()
 	_draw_gate()
 	for solid in solids:
 		_draw_solid(solid)
@@ -1421,6 +1819,19 @@ func _draw_signs() -> void:
 		draw_string(font, Vector2(board.position.x + 6, pos.y - 5), text,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color.html("#fff0c7"))
 
+func _draw_warns() -> void:
+	# Seta ambar na borda de todo fosso: aviso antes de cair.
+	for w in warns:
+		var x := float(w[0])
+		var y := float(w[1])
+		if absf(x - cam_x) > 300.0:
+			continue
+		for i in range(3):
+			var xx := x - 26.0 + float(i) * 14.0
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(xx, y - 16), Vector2(xx + 9, y - 8),
+				Vector2(xx, y), Vector2(xx + 4, y - 8)]), Color.html("#e8a558"))
+
 func _draw_solid(solid: Rect2) -> void:
 	if solid.end.x < cam_x - 270.0 or solid.position.x > cam_x + 270.0:
 		return
@@ -1452,7 +1863,7 @@ func _draw_solid(solid: Rect2) -> void:
 
 func _draw_gate() -> void:
 	var base := gate_pos
-	var unlocked := boss_defeated and gems_collected >= GEMS_REQUIRED
+	var unlocked := _gate_unlocked()
 	var color := Color.html("#73ffe0") if unlocked else Color.html("#737a9e")
 	draw_rect(Rect2(base.x - 30, base.y - 78, 10, 78), Color.html("#3e4262"))
 	draw_rect(Rect2(base.x + 20, base.y - 78, 10, 78), Color.html("#3e4262"))
@@ -1534,6 +1945,9 @@ func _draw_enemy(enemy: Dictionary) -> void:
 		draw_rect(Rect2(bar_pos + Vector2(1, 1),
 			Vector2((w - 2) * clampf(enemy.hp / enemy.max_hp, 0.0, 1.0), 3)),
 			Color.html("#f25973"))
+	if String(enemy.get("shield", "")) != "":
+		draw_arc(center, enemy.size.y * 0.85 + sin(elapsed * 5.0) * 2.0, 0, TAU, 36,
+			Color(0.45, 1.0, 0.88, 0.8), 2.0)
 	if enemy.stun > 0.0:
 		var font := ThemeDB.fallback_font
 		draw_string(font, center + Vector2(-8, -enemy.size.y * 0.5 - 8), "* *",
@@ -1605,6 +2019,13 @@ func _run_qa() -> void:
 	player.portal_inside = false
 	if not _check_portal_for(player, "player") or player.vel.y >= 0.0:
 		failures.append("jogador nao atravessou continuando o movimento")
+	# 1b) Parado sai parado, sem pulinho para fora da plataforma.
+	player.pos = Vector2(120, 218)
+	player.vel = Vector2.ZERO
+	player.portal_cd = 0.0
+	player.portal_inside = false
+	if not _check_portal_for(player, "player") or player.vel != Vector2.ZERO:
+		failures.append("saida de portal inventou velocidade (pulinho)")
 	# 2) Projetil atravessa; tiro inimigo devolvido acerta inimigo.
 	var shot := {"pos": Vector2(120, 205), "vel": Vector2(330, 0), "friendly": true,
 		"damage": 30.0, "life": 2.0, "portal_cd": 0.0, "portal_inside": false,
@@ -1623,14 +2044,16 @@ func _run_qa() -> void:
 	_update_projectiles(1.0 / 60.0)
 	if not enemy_shot.redirected:
 		failures.append("tiro inimigo nao foi redirecionado")
-	# 3) Guardiao pesado demais nao atravessa.
-	var boss: Dictionary = enemies[enemies.size() - 1]
+	# 3) Guardiao pesado demais nao atravessa (sala 8).
+	_load_room(8)
+	var boss: Dictionary = enemies[0]
 	boss.pos = Vector2(320, 113)
 	boss.portal_cd = 0.0
 	boss.portal_inside = false
 	if _check_portal_for(boss, "enemy"):
 		failures.append("guardiao atravessou o portal (devia ser pesado demais)")
 	# 4) Portal dentro de parede e ajustado para fora; gema coleta.
+	_load_room(0)
 	player.pos = Vector2(920, 232)
 	if _point_in_solid(_assist_point(Vector2(989, 180), null), 7.0):
 		failures.append("portal nao foi ajustado para fora da parede")
@@ -1639,7 +2062,7 @@ func _run_qa() -> void:
 	if gems_collected < 1:
 		failures.append("gema nao foi coletada")
 	if failures.is_empty():
-		print("QA PASS: portais (encostou-atravessou/projetil/devolucao/guardiao), parede e gema OK")
+		print("QA PASS: salas/portais (encostou-atravessou sem pulinho/projetil/devolucao/guardiao), parede e gema OK")
 		get_tree().quit(0)
 	else:
 		for f in failures:
