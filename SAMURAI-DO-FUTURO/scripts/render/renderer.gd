@@ -24,6 +24,9 @@ var chars_tex: Texture2D
 var chars: Dictionary = {}
 var title_font: Font
 var text_font: Font
+# Variantes chapadas Samurai Jack por area: azul -> magenta -> vermelho
+var section_art := {}
+var section_ground := {}
 
 func _init(game: Node2D) -> void:
 	g = game
@@ -31,10 +34,16 @@ func _init(game: Node2D) -> void:
 	chars = JSON.parse_string(FileAccess.get_file_as_string("res://assets/characters.json"))
 	title_font = load("res://source_assets/title.ttf")
 	text_font = load("res://source_assets/text.ttf")
+	for section in ["blue", "magenta", "red"]:
+		section_art[section] = load("res://assets/art_%s.png" % section)
+		section_ground[section] = load("res://assets/ground_%s.png" % section)
 
 func draw_all() -> void:
 	var shake := Vector2(roundf(g.shake_x / 2.0), roundf(g.shake_y / 2.0))
 	g.view_origin = Vector2(roundf(g.cam / 2.0), 0) + shake
+	var section := "blue" if g.p.x < 1300.0 else ("magenta" if g.p.x < 2450.0 else "red")
+	g.art = section_art[section]
+	g.ground = section_ground[section]
 	g.draw_environment()
 	_draw_world_props()
 	_draw_entities()

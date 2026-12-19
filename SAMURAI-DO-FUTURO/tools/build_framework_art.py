@@ -276,7 +276,81 @@ def copy_framework_assets() -> None:
     print("framework assets copiados de", SRC)
 
 
+# Linguagem Samurai Jack (referencia do Ireno): cor chapada em grandes
+# campos, silhuetas em camadas, paleta limitada e ousada por area.
+# Variantes achatadas do atlas do framework (mesmas formas/parallax):
+# azul -> magenta/roxo -> vermelho/laranja ao longo da fase. O kimono
+# branco do protagonista salta contra a silhueta colorida.
+SECTIONS = {
+    "blue":    {"sky": [(127,182,217),(159,211,232),(196,232,244)],
+                "layers": [(91,132,184),(61,90,138),(38,53,94)],
+                "ground": [(16,22,44),(28,39,72),(44,62,104),(127,182,217)]},
+    "magenta": {"sky": [(232,62,158),(240,110,190),(250,170,220)],
+                "layers": [(194,43,143),(142,42,158),(92,36,112)],
+                "ground": [(34,16,52),(54,26,76),(84,38,104),(232,62,158)]},
+    "red":     {"sky": [(242,118,46),(248,150,70),(252,196,120)],
+                "layers": [(232,90,36),(201,58,34),(142,36,48)],
+                "ground": [(52,18,28),(82,28,36),(120,44,44),(242,118,46)]},
+}
+
+
+def _lum(c):
+    return (c[0] * 3 + c[1] * 6 + c[2]) / 10
+
+
+def build_flat_variants() -> None:
+    biomes = json.loads((ROOT / "source_assets/biomes.json").read_text())
+    regions = biomes[2]["art"]
+    art = Image.open(ROOT / "source_assets/art2.png").convert("RGBA")
+    ground = Image.open(ROOT / "source_assets/ground2.png").convert("RGBA")
+    for name, pal in SECTIONS.items():
+        out = Image.new("RGBA", art.size, (0, 0, 0, 0))
+        # ceu: 3 campos chapados por luminancia
+        x, y, w, h = regions["sky"]
+        sky = art.crop((x, y, x + w, y + h))
+        px = sky.load()
+        for yy in range(h):
+            for xx in range(w):
+                c = px[xx, yy]
+                if c[3] == 0:
+                    continue
+                step = 0 if _lum(c) < 70 else (1 if _lum(c) < 150 else 2)
+                px[xx, yy] = pal["sky"][step] + (255,)
+        out.alpha_composite(sky, (x, y))
+        # bandas de parallax: silhueta chapada, 2 tons (base mais escura)
+        for i in range(3):
+            x, y, w, h = regions["layer%d" % i]
+            layer = art.crop((x, y, x + w, y + h))
+            base = pal["layers"][i]
+            dark = tuple(int(v * 0.72) for v in base)
+            px = layer.load()
+            for yy in range(h):
+                for xx in range(w):
+                    c = px[xx, yy]
+                    if c[3] == 0:
+                        continue
+                    px[xx, yy] = (dark if _lum(c) < 55 else base) + (c[3],)
+            out.alpha_composite(layer, (x, y))
+        out.save(ROOT / "assets" / ("art_%s.png" % name))
+        # terreno: silhueta escura legivel, borda superior clara
+        gout = Image.new("RGBA", ground.size, (0, 0, 0, 0))
+        px_src = ground.load()
+        px = gout.load()
+        ramp = pal["ground"]
+        for yy in range(ground.height):
+            for xx in range(ground.width):
+                c = px_src[xx, yy]
+                if c[3] == 0:
+                    continue
+                lum = _lum(c)
+                step = 0 if lum < 45 else (1 if lum < 85 else (2 if lum < 140 else 3))
+                px[xx, yy] = ramp[step] + (c[3],)
+        gout.save(ROOT / "assets" / ("ground_%s.png" % name))
+        print("flat variant:", name)
+
+
 if __name__ == "__main__":
     copy_framework_assets()
     build_ground()
     build_characters()
+    build_flat_variants()
