@@ -1,8 +1,10 @@
-extends Node2D
+extends "res://framework/world.gd"
 ## Samurai do Futuro — coordenador (dono do estado, sem logica de sistema).
-## Migracao do prototipo HTML aprovado para Godot 4.4.1, usando os sistemas
-## do PIXEL-ART-FRAMEWORK como fundamento (input nomeado, save isolado,
-## audio por vozes, parallax/clima, game feel) com arte 100% nova.
+## Migracao do prototipo HTML aprovado para Godot 4.4.1 sobre o
+## PIXEL-ART-FRAMEWORK: este no estende framework/world.gd (atlas,
+## parallax, clima, gate de folhas, UI/paletas Blue Lake, bioma noite),
+## com terreno composto das texturas originais do framework casando
+## com a colisao (tools/build_framework_art.py).
 ##   core/     balanceamento, fisica AABB, este coordenador
 ##   world/    fase como dados
 ##   player/   movimentacao, dash, dano
@@ -29,6 +31,7 @@ const EnemySystem := preload("res://scripts/enemies/enemy_system.gd")
 const PointerInput := preload("res://scripts/input/pointer_input.gd")
 const Renderer := preload("res://scripts/render/renderer.gd")
 const QaTests := preload("res://scripts/qa/qa_tests.gd")
+const Juice := preload("res://framework/juice.gd")
 
 var physics: RefCounted
 var fx: RefCounted
@@ -38,6 +41,7 @@ var enemies_sys: RefCounted
 var pointer: RefCounted
 var renderer: RefCounted
 var qa: RefCounted
+var juice: RefCounted
 var audio: Node
 var save: RefCounted
 
@@ -75,6 +79,9 @@ var gen: Dictionary = {}
 var touch_held: Dictionary = {}
 
 func _ready() -> void:
+	load_biome(2) # bioma noite do framework (atlas em source_assets/)
+	transition = 1.0
+	juice = Juice.new()
 	InputSetup.setup()
 	save = SaveGame.new()
 	save.load_save()
@@ -147,6 +154,7 @@ func reset() -> void:
 func start_game() -> void:
 	reset()
 	state = "play"
+	transition = 0.0 # abertura de folhas do framework (gate2)
 	audio.start_music()
 
 func toggle_pause() -> void:
@@ -214,6 +222,7 @@ func _input(event: InputEvent) -> void:
 		player_ctl.do_dash()
 
 func _physics_process(_delta: float) -> void:
+	juice.tick(1.0 / 60.0)
 	t += 1
 	if msg_t > 0:
 		msg_t -= 1
@@ -249,6 +258,7 @@ func _update_pickups_and_waves() -> void:
 			p.hp = mini(Balance.PLAYER_HP, p.hp + 10)
 			audio.sfx("gem")
 			fx.burst(gem.x, gem.y, 14, Color.html("#d18cff"))
+			juice.burst(Vector2(gem.x / 2.0, gem.y / 2.0), 24, ui_color("honey"))
 			var got := 0
 			for q in gems:
 				if q.got:
@@ -260,6 +270,7 @@ func _update_pickups_and_waves() -> void:
 			tech.got = true
 			audio.sfx("tech")
 			fx.burst(tech.x, tech.y, 14, Color.html("#6ee7ff"))
+			juice.burst(Vector2(tech.x / 2.0, tech.y / 2.0), 24, BLUE)
 			var got := 0
 			for q in techs:
 				if q.got:
@@ -305,7 +316,8 @@ func _check_portal_msg() -> void:
 		say("Gemas + tecnologia = portal aberto no fim da rua! Corra pra casa, samurai.")
 		audio.sfx("portal")
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	advance_visuals(delta)
 	queue_redraw()
 
 func _draw() -> void:
@@ -315,6 +327,7 @@ func _take_shot() -> void:
 	print("SHOT: inicio")
 	# Cena de acao para screenshot: samurai em combo perto do robo, neon atras.
 	start_game()
+	transition = 1.0 # screenshot sem a abertura de folhas na frente
 	p.x = 620.0
 	p.y = 420.0
 	cam = 300.0

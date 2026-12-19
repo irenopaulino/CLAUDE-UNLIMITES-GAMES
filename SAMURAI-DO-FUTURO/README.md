@@ -5,13 +5,24 @@ coleta 5 gemas magicas e 3 pecas de tecnologia, enfrenta robos, androides
 e mercenarios, e abre o portal de volta ao seu tempo.
 
 Migracao do prototipo HTML aprovado (`samurai-do-futuro.html`), com as
-mecanicas preservadas e arte nova. Sistemas do PIXEL-ART-FRAMEWORK como
-fundamento (input nomeado, save isolado, audio por vozes, parallax/clima,
-game feel); nenhum asset/arte do framework/FROG foi usado.
+mecanicas preservadas e apresentacao reconstruida sobre o
+PIXEL-ART-FRAMEWORK (direcao Blue Lake, bioma noite): o coordenador
+estende `framework/world.gd` (atlas, parallax em 3 bandas, clima de
+vaga-lumes, gate de folhas, UI/paletas), os atlas/fontes originais
+ficam em `source_assets/` e o terreno e composto das texturas
+originais do framework casando com a colisao da fase
+(`tools/build_framework_art.py`, seguindo `docs/ART_DIRECTION.md`).
+Personagens nao existem no framework: as poses aprovadas sao assadas
+em `assets/characters.png` com sombreamento em clusters e desenhadas
+pelo `stamp()` do framework. Save via `framework/progress.gd`,
+particulas de coleta via `framework/juice.gd`.
 
 ## Rodar
 
 Abra `project.godot` no Godot 4.4.1 e aperte F5.
+Se os binarios de arte nao estiverem presentes (clone so de texto),
+regenere tudo a partir do framework: `python3 tools/build_framework_art.py`
+(ele acha `../PIXEL-ART-FRAMEWORK` no repositorio).
 QA embutido: `godot --headless --path . -- --qa-test`
 Screenshot: `godot --path . -- --shot=/caminho/shot.png`
 
@@ -27,8 +38,12 @@ Screenshot: `godot --path . -- --shot=/caminho/shot.png`
 ## Arquitetura (modular, por responsabilidade)
 
 ```
+framework/  modulos do PIXEL-ART-FRAMEWORK (world/ui/juice/progress/...)
+source_assets/ atlas do bioma noite + fontes (terreno recomposto p/ a fase)
+assets/     characters.png/.json (atlas dos personagens)
+tools/      build_framework_art.py (pipeline de arte)
 scripts/
-  core/     game.gd (estado+loop) · balance.gd (todo o tuning) · physics.gd
+  core/     game.gd (estado+loop, estende framework/world.gd) · balance.gd · physics.gd
   world/    level_data.gd (fase como dados)
   player/   movimentacao, dash, dano
   combat/   combo, chute, shuriken, projeteis, ondas
@@ -53,9 +68,11 @@ renderizado em 480x270 nativo, 1 char de pose = 1 px, nearest neighbor).
   `enemies/enemy_system.gd`, poses em `art/pixel_art.gd` (EPOSES).
 - **Novo golpe**: entrada em `Balance.ATK` (dur/active/cancel/dano/poses)
   e regra em `combat/combat_system.gd`.
-- **Arte**: poses sao mapas de pixels (38x38) com a paleta `PAL`; cenario
-  procedural em camadas em `render/renderer.gd`. Manter densidade de pixel
-  unica, sem mixels, sem AA.
+- **Arte**: seguir `docs/ART_DIRECTION.md`. Cenario = atlas do framework
+  em `source_assets/`; terreno novo se compoe com
+  `tools/build_framework_art.py` a partir das texturas originais casando
+  com a colisao. Poses (38x38, paleta `PAL`) sao assadas no atlas de
+  personagens pelo mesmo script. Densidade unica, sem mixels, sem AA.
 - **Balanceamento**: tudo em `core/balance.gd`.
 
 ## Audio
@@ -69,6 +86,8 @@ perder foco param a musica na hora (`stop_music()`).
 - Touch/gamepad sem teste em aparelho real; exportacoes (Web/Android/PC)
   precisam dos templates do Godot; console exige licenca/templates das
   fabricantes ou parceiro de porting.
-- Arte desenhada por codigo/mapas de pixels: direcao cinematografica
-  (cidade neon, chuva, parallax) dentro do teto de um prototipo solo,
-  nao arte AAA de estudio.
+- Cenario/UI/clima sao os do framework (bioma noite adaptado: torii,
+  lanternas, runas de tecnologia, grade de energia). Personagens sao
+  poses do prototipo assadas em atlas com sombreamento em clusters —
+  nao ha samurai/robo no framework, entao eles nao tem o refinamento
+  dos sprites originais do FROG.
