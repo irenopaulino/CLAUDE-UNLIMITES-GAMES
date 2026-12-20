@@ -4,21 +4,23 @@ Beat 'em up 2D em pixel art (Godot 4.4.1). Um samurai jogado no futuro
 coleta 5 gemas magicas e 3 pecas de tecnologia, enfrenta robos,
 androides e mercenarios, e abre o portal de volta ao seu tempo.
 
-Migracao do prototipo HTML aprovado, mecanicas preservadas. Arte de
-producao original no estilo aprovado pelo Ireno (kimono branco, faixa
-laranja, inimigos roboticos escuros de acento vermelho/laranja, cidade
-futurista em ruinas com torii e neon), gerada a partir das referencias
-dele e pixelizada na grade unica do jogo. Nenhum asset pronto do
-PIXEL-ART-FRAMEWORK — do framework so sistemas/codigo (`juice`,
+Migracao do prototipo HTML aprovado, mecanicas preservadas. Fundo
+procedural Blade Runner v2 aprovado pelo Ireno e integrado: cidade
+futuristica texturizada com letreiros escritos/propagandas, carros
+voadores, metro elevado, torii e pagode, em 4 camadas de parallax.
+Personagens/props ainda usam o atlas anterior ate as poses novas no
+estilo dos sprites aprovados dele ficarem prontas. Nenhum asset pronto
+do PIXEL-ART-FRAMEWORK — do framework so sistemas/codigo (`juice`,
 `progress`).
 
 ## Grade e paleta (uniformidade)
 
 - **Grade unica**: 1px de arte = 1px no viewport 480x270, tudo 1:1
   nearest, sem mixels. Heroi ~64px, mech ~74px, atlas 112x88/pose.
-- **Paleta-mestra unica**: 128 cores (`assets/PALETTE.md`,
-  `palette.gpl`, `palette.json`). Todo asset, HUD e efeito so usa
-  essas cores. Direcao completa em `docs/ART_DIRECTION.md`.
+- **Paleta do fundo**: 25 cores — as 20 dos sprites aprovados pelo
+  Ireno + 5 azuis noturnos. Neon/detalhe acima da faixa dos lutadores
+  e nevoa escura na base dos predios para preservar contraste.
+  Direcao completa em `docs/ART_DIRECTION.md`.
 - **Trocar a paleta e facil** (sem refazer desenho nenhum):
   `python3 tools/swap_palette.py assets/palette_noturna.json`
   recolore todos os PNGs de uma vez — exemplo noturno incluso pra
@@ -27,8 +29,10 @@ PIXEL-ART-FRAMEWORK — do framework so sistemas/codigo (`juice`,
 ## Rodar
 
 Abra `project.godot` no Godot 4.4.1 e aperte F5.
-Regenerar a arte: `python3 tools/build_production_art.py`
-(fontes geradas em `art_src/`, saida em `assets/`).
+Regenerar o fundo aprovado: `python3 tools/build_background_v2.py`
+(camada ceu/distante/media/frente em `assets/background_v2/`).
+Regenerar atlas/props antigos: `python3 tools/build_production_art.py`
+e depois `python3 tools/clean_sprites.py`.
 QA embutido: `godot --headless --path . -- --qa-test`
 Screenshot: `godot --path . -- --shot=/caminho/shot.png`
 
@@ -45,9 +49,9 @@ Screenshot: `godot --path . -- --shot=/caminho/shot.png`
 
 ```
 art_src/    folhas geradas a partir das referencias (fonte da arte)
-assets/     atlas 62 poses, props, fundos por area, chao, paleta, icone
+assets/     atlas, props, background_v2/ (4 camadas parallax), icone
 framework/  sistemas do PIXEL-ART-FRAMEWORK (juice, progress) — sem arte
-tools/      build_production_art.py (pipeline de arte)
+tools/      build_background_v2.py (fundo aprovado) + pipelines antigos
 scripts/
   core/     game.gd (estado+loop) · balance.gd · physics.gd
   world/    level_data.gd (fase como dados)
@@ -71,9 +75,9 @@ renderizado em 480x270 nativo).
 - **Novo inimigo/golpe**: stats em `core/balance.gd`, padrao nos
   sistemas, poses geradas na mesma grade/paleta e adicionadas ao atlas
   pelo pipeline.
-- **Arte nova**: gerar a partir das referencias/amostra aprovada,
-  pixelizar na grade unica, quantizar na paleta-mestra
-  (`docs/ART_DIRECTION.md`). Nunca asset pronto, nunca outra grade.
+- **Arte nova**: seguir a amostra aprovada e a paleta dos sprites;
+  fundo so muda com imagem aprovada antes (`docs/ART_DIRECTION.md`).
+  Nunca asset pronto, nunca outra grade.
 - **Balanceamento**: tudo em `core/balance.gd`.
 
 ## Audio
@@ -89,5 +93,5 @@ na hora (`stop_music()`).
 - Poses geradas por imagem: consistencia entre frames e boa, mas nao e
   o refinamento de um artista humano dedicado frame a frame.
 - Push no GitHub pela integracao so aceita texto: binarios de arte
-  (PNG/WebP) ficam no ZIP; `tools/build_production_art.py` regenera
-  os PNGs a partir de `art_src/` quando as fontes estao presentes.
+  (PNG/WebP) ficam no ZIP. O fundo aprovado regenera so com
+  `python3 tools/build_background_v2.py` (sem fonte externa).

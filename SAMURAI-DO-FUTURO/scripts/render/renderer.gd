@@ -1,10 +1,13 @@
 extends RefCounted
-## Arte de producao (tools/build_production_art.py): imagem gerada das
-## referencias do Ireno -> pixelizada na grade unica -> clusters limpos.
-## GRADE UNICA: 1px de arte = 1px no viewport 480x270, tudo desenhado
-## 1:1 nearest, sem mixels. PALETA-MESTRA unica de 128 cores
-## (assets/PALETTE.md): heroi, inimigos, cenario, props, HUD e efeitos
-## usam somente essas cores. Nenhum asset do PIXEL-ART-FRAMEWORK.
+## Fundo aprovado pelo Ireno (2026-12-19): procedural Blade Runner v2,
+## desenhado direto na grade nativa (tools/build_background_v2.py), em
+## 4 camadas 960x270 de parallax: ceu 0.05x, distante 0.25x, media
+## 0.55x, frente/chao 1.0x. Paleta dos sprites dele (20 cores) + 5
+## azuis. Neon/detalhe acima da faixa dos lutadores e nevoa escura na
+## base dos predios para preservar o contraste dos personagens.
+## GRADE UNICA: 1px de arte = 1px no viewport 480x270, 1:1 nearest,
+## sem mixels. Personagens/props ainda usam o atlas anterior ate as
+## poses novas no estilo dos sprites aprovados ficarem prontas.
 
 const BUTTONS := {
 	"left": [Rect2(6, 232, 34, 32), "L"],
@@ -17,23 +20,20 @@ const BUTTONS := {
 	"pause": [Rect2(452, 6, 22, 18), "II"],
 	"mute": [Rect2(426, 6, 22, 18), "SOM"],
 }
-const AREAS := {
-	"blue": [Color(0.1294, 0.1451, 0.2392), Color(0.4314, 0.9059, 1.0000)],
-	"magenta": [Color(0.2196, 0.0980, 0.3059), Color(1.0000, 0.4706, 0.8627)],
-	"red": [Color(0.3294, 0.0941, 0.1451), Color(1.0000, 0.8196, 0.4000)],
-}
-const INK := Color(0.0784, 0.0627, 0.1294)
-const CREAM := Color(0.9804, 0.9490, 0.8549)
-const ORANGE := Color(0.9098, 0.3922, 0.1176)
-const RED := Color(0.8902, 0.2471, 0.1804)
+const INK := Color("#181a1f")
+const CREAM := Color("#ece5e1")
+const ORANGE := Color("#f97606")
+const RED := Color("#d77622")
+const GROUND := Color("#3b3c3f")
+const GROUND_DARK := Color("#181a1f")
 
 var g: Node2D
 var atlas_tex: Texture2D
 var atlas: Dictionary = {}
 var font: Font
-var far_tex := {}
-var mid_tex := {}
-var ground_tex := {}
+var sky_tex: Texture2D
+var far_tex: Texture2D
+var mid_tex: Texture2D
 var fg_tex: Texture2D
 var props_tex: Texture2D
 var props: Dictionary = {}
@@ -44,32 +44,31 @@ func _init(game: Node2D) -> void:
 	atlas = JSON.parse_string(FileAccess.get_file_as_string(
 		"res://assets/samurai_atlas.json"))
 	font = ThemeDB.fallback_font
-	for area in AREAS:
-		far_tex[area] = load("res://assets/backdrop_%s_far.png" % area)
-		mid_tex[area] = load("res://assets/backdrop_%s_mid.png" % area)
-	fg_tex = load("res://assets/foreground.png")
-	for area in AREAS:
-		ground_tex[area] = load("res://assets/ground_%s.png" % area)
+	sky_tex = load("res://assets/background_v2/bg_sky.png")
+	far_tex = load("res://assets/background_v2/bg_far.png")
+	mid_tex = load("res://assets/background_v2/bg_mid.png")
+	fg_tex = load("res://assets/background_v2/bg_foreground.png")
 	props_tex = load("res://assets/props.png")
 	props = JSON.parse_string(FileAccess.get_file_as_string(
 		"res://assets/props.json"))
 
-func _area() -> String:
-	return "blue" if g.p.x < 1300.0 else ("magenta" if g.p.x < 2450.0 else "red")
-
 func draw_all() -> void:
-	var area := _area()
-	_layer(far_tex[area], 0.12)
-	_layer(mid_tex[area], 0.35)
-	var accent: Color = AREAS[area][1]
-	for i in range(26): # poeira/petalas atmosfericas originais
-		var x := fposmod(i * 137.0 - g.visual_clock * 14.0 - g.cam * 0.08, 480.0)
-		var y := fposmod(i * 69.0 + sin(g.visual_clock * 0.9 + i) * 7.0, 210.0)
-		g.draw_rect(Rect2(roundf(x), roundf(y), 2, 2), Color(accent, 0.55))
-	_draw_ground(area)
-	_draw_props(accent)
+	# Parallax aprovado: ceu quase fixo, cidade distante lenta, predios
+	# medios com letreiros/carros, frente/chao colado no mundo (1.0x).
+	_layer(sky_tex, 0.05)
+	_layer(far_tex, 0.25)
+	_layer(mid_tex, 0.55)
+	for i in range(18): # poeira atmosferica discreta, sem roubar contraste
+		var x := fposmod(i * 137.0 - g.visual_clock * 10.0 - g.cam * 0.04, 480.0)
+		var y := fposmod(i * 69.0 + sin(g.visual_clock * 0.9 + i) * 7.0, 190.0)
+		g.draw_rect(Rect2(roundf(x), roundf(y), 2, 2),
+			Color("#5d82ad", 0.35) if i % 3 else Color(ORANGE, 0.35))
+	_draw_ground()
+	_draw_props(ORANGE)
+	# Frente/chao deslocado +13px: a borda do telhado (y=222 na arte)
+	# casa com o topo do chao jogavel (470/2 = 235 na tela).
+	_layer(fg_tex, 1.0, 13.0)
 	_draw_entities()
-	_layer(fg_tex, 1.3)
 	_draw_hud()
 	if g.state == "intro":
 		_overlay("SAMURAI DO FUTURO", [
@@ -94,36 +93,35 @@ func _sx(wx: float) -> float:
 func _sy(wy: float) -> float:
 	return roundf((wy + g.shake_y) / 2.0)
 
-func _layer(tex: Texture2D, factor: float) -> void:
+func _layer(tex: Texture2D, factor: float, y_offset: float = 0.0) -> void:
 	var off := fposmod(roundf(g.cam / 2.0 * factor), 960.0)
-	g.draw_texture(tex, Vector2(-off, 0))
-	g.draw_texture(tex, Vector2(960.0 - off, 0))
+	g.draw_texture(tex, Vector2(-off, y_offset))
+	g.draw_texture(tex, Vector2(960.0 - off, y_offset))
 
-func _draw_ground(area: String) -> void:
-	var ground: Color = AREAS[area][0]
-	var edge: Color = AREAS[area][1]
+func _draw_ground() -> void:
+	# Solidos na paleta do fundo aprovado. O chao principal recebe a
+	# camada frente/chao por cima; aqui ficam plataformas e bordas.
 	for s in g.solids:
 		var r := Rect2(_sx(s.position.x), _sy(s.position.y),
 			s.size.x / 2.0, s.size.y / 2.0)
 		if r.position.x + r.size.x < 0.0 or r.position.x > 480.0:
 			continue
-		g.draw_rect(r, ground)
-		var tile: Texture2D = ground_tex[area]
-		var tx := r.position.x - fposmod(r.position.x + g.cam / 2.0, 192.0)
-		while tx < r.position.x + r.size.x:
-			var tw := minf(192.0, r.position.x + r.size.x - tx)
-			var sx0 := maxf(0.0, r.position.x - tx)
-			g.draw_texture_rect_region(tile,
-				Rect2(tx + sx0, r.position.y + 5, tw - sx0,
-					minf(32.0, r.size.y - 5.0)),
-				Rect2(sx0, 0, tw - sx0, minf(32.0, r.size.y - 5.0)))
-			tx += 192.0
+		g.draw_rect(r, GROUND)
+		g.draw_rect(Rect2(r.position.x, r.position.y + r.size.y - 3,
+			r.size.x, 3), GROUND_DARK)
+		# costuras de painel alinhadas ao mundo
+		var seam := r.position.x - fposmod(r.position.x + g.cam / 2.0, 32.0)
+		while seam < r.position.x + r.size.x:
+			if seam > r.position.x:
+				g.draw_rect(Rect2(seam, r.position.y + 5, 1,
+					maxf(0.0, r.size.y - 8.0)), GROUND_DARK)
+			seam += 32.0
 		g.draw_rect(Rect2(r.position.x, r.position.y, r.size.x, 3), CREAM)
-		g.draw_rect(Rect2(r.position.x, r.position.y + 3, r.size.x, 2), edge)
+		g.draw_rect(Rect2(r.position.x, r.position.y + 3, r.size.x, 2), ORANGE)
 		if s.size.y <= 20.0:
 			for px in [r.position.x + 8.0, r.position.x + r.size.x - 12.0]:
 				g.draw_line(Vector2(px, r.position.y + r.size.y),
-					Vector2(px + 10.0, r.position.y + r.size.y + 16.0), ground, 4.0)
+					Vector2(px + 10.0, r.position.y + r.size.y + 16.0), GROUND, 4.0)
 
 func _panel(r: Rect2, alpha: float = 0.82) -> void:
 	g.draw_rect(r, Color(INK, alpha))

@@ -1,32 +1,35 @@
 # Direcao de arte — Samurai do Futuro
 
-Arte e 60% do jogo (Ireno). Um estilo so, coerente em tudo, aprovado
-na amostra a partir das referencias dele: protagonista de kimono
-branco/creme com sombra azulada, faixa laranja, hakama azul-marinho,
-mascara e coque; inimigos roboticos escuros com acentos
-vermelho/laranja; cenario rico e atmosferico com profundidade (cidade
-futurista em ruinas, torii, neon) em tres areas — azul, magenta/roxo,
-vermelho/laranja.
+Arte e 60% do jogo (Ireno). A referencia vigente sao os sprites que
+ele fez e aprovou (samurai de kimono branco, androide, mercenario e
+robo em cinzas/branco com acento laranja) e a paleta real deles:
+20 cores + 5 azuis noturnos para ceu/profundidade.
 
-## Regras inegociaveis
+## Fundo aprovado e integrado (2026-12-19)
 
-1. **Grade unica de pixel**: 1 pixel de arte = 1 pixel no viewport
-   480x270, tudo desenhado 1:1 com nearest neighbor. Heroi ~64px de
-   altura, mech ~74px, celulas de atlas 112x88. Nenhum asset em
-   resolucao diferente esticado, sem mixels, sem antialiasing.
-2. **Paleta-mestra unica**: 128 cores em `assets/PALETTE.md`
-   (+ `palette.gpl`, `palette.json`, `master_palette.png`). Heroi,
-   inimigos, cenario, props, HUD e efeitos usam somente essas cores.
-3. **Metodo**: gerar a arte como imagem a partir das referencias e da
-   amostra aprovada -> pixelizar na grade -> limpar clusters.
-   Nada de arte por equacao/codigo, nada de asset pronto do
-   PIXEL-ART-FRAMEWORK (framework so sistemas/codigo: juice, progress).
-4. **Consistencia**: a amostra aprovada e a ancora visual de toda
-   geracao nova; um fator de escala unico por folha de poses, nenhuma
-   pose esticada individualmente.
+Procedural Blade Runner v2, desenhado direto na grade nativa — nao e
+imagem gerada reduzida nem filtro de pixel. Cidade futuristica
+texturizada: fachadas com janelas/persianas/ar-condicionado/canos/
+escadas de incendio, letreiros escritos e propagandas (RAMEN 24H,
+CYBER, SUSHI BAR, NEO KYOTO, HOTEL, UDON 24H, KAIJU COLA, TAXI),
+carros voadores, metro elevado, holofotes, chuva distante, torii,
+pagode, cabos e lanternas.
 
-## Pipeline
+Parallax em 4 camadas 960x270 para a vista 480x270:
+ceu 0.05x, distante 0.25x, media 0.55x, frente/chao 1.0x.
+Regenerar: `python3 tools/build_background_v2.py`
+(saida em `assets/background_v2/`).
 
-`python3 tools/build_production_art.py` — fontes geradas em
-`art_src/*.webp`, saida em `assets/` (atlas de 62 poses, props,
-fundos far/mid por area, foreground, tiles de chao, paleta, icone).
+Contraste e regra do cenario: neon e detalhe concentrados acima da
+faixa dos lutadores; base dos predios com nevoa azul escura; chao com
+borda clara legivel. Fundo novo so entra com imagem aprovada antes.
+
+## Regras
+
+1. **Grade unica**: 1px de arte = 1px no viewport 480x270, nearest,
+   sem mixels nem antialiasing.
+2. **Paleta unica vigente**: 25 cores (sprites aprovados + azuis).
+3. **Sem asset pronto** do PIXEL-ART-FRAMEWORK (framework = sistemas).
+4. Personagens/props ainda usam o atlas anterior; as poses novas no
+   estilo dos sprites aprovados sao o proximo passo de arte. Nao
+   apresentar o atlas antigo como arte final aprovada.
