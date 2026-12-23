@@ -8,6 +8,7 @@ const AIR_JUMP_SPEED := 250.0      # segundo pulo (o primeiro e 338)
 
 # Portal: temporario e rapido, sem direcao propria (regra do Ireno).
 const PORTAL_RANGE := 265.0        # alcance maximo do arrasto
+const PORTAL_FRAME := 0.035         # quadro do abrir/fechar (so visual)
 const PORTAL_LIFE := 0.8           # duracao padrao (Assist: 0.8/1.2/1.6)
 const ASSIST_OPTIONS := [0.8, 1.2, 1.6]
 const BLUE := Color(0.22, 0.714, 1.0)

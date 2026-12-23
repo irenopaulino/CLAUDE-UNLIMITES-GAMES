@@ -79,6 +79,12 @@ escuro, enfraquece aos poucos, com sombra na parede e no chão; fogo é
 laranja, lua é azul. Nunca mancha de cor chapada pintada atrás dos
 objetos. A luz pode criar tons fora da paleta; o desenho, não.
 
+Portais (aprovados pelo Ireno em 2026-12-23, já no jogo): oval estreito de
+ponta redonda, anel fino de 2 px e céu roxo com estrelas no meio, igual
+nos dois. Sem fogo, sem espiral, sem garras. Abrem de um ponto de luz e
+fecham numa fenda. Fonte em `arte/portal/fonte/portal.py`, que gera
+`scripts/art/portal_art.gd`.
+
 Animação reaproveita as partes do sprite aprovado; gerar por imagem não
 serve, cada frame sai diferente. Arte avança por amostra parada aprovada
 pelo Ireno antes de animar/integrar. Referência é direção, não cópia;

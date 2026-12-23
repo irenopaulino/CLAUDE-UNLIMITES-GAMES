@@ -108,8 +108,7 @@ static func sprites() -> Dictionary:
 ## --- Cenario: torre de castelo (pixel art nativa, mapas copiados do HTML) ---
 ## Arcada de arcos grandes (janela com montanhas/estrelas / portao de
 ## madeira escura com ferro), parede de blocos grandes de pedra, piso de
-## lajes claras (contraste: fundo escuro, onde pisa claro), portal limpo
-## oval concentrico. Sem musgo verde.
+## lajes claras (contraste: fundo escuro, onde pisa claro). Sem musgo verde.
 
 static func _scene_palette() -> Dictionary:
 		return {
@@ -579,49 +578,6 @@ const FLOOR_MAP := [
 	"DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
 ]
 
-const PORTAL_MAP := [
-	"",
-	"",
-	"........PPPPPP",
-	".......PPPPPPPP",
-	"......PPppppppPP",
-	".....PPppppppppPP",
-	".....PpppddddpppP",
-	"....PPpddddddddpPP",
-	"....PppddddddddppP",
-	"...PPpddddddddddpPP",
-	"...PpddddddddddddpP",
-	"...PpddddddddddddpP",
-	"..PPpddddddddddddpPP",
-	"..PpddddddddddddddpP",
-	"..PpddddddddddddddpP",
-	"..PpddddddWWddddddpP",
-	"..PpdddddWWWWdddddpP",
-	"..PpdddddWWWWdddddpP",
-	"..PpddddWWWWWWddddpP",
-	"..PpddddWWWWWWddddpP",
-	"..PpddddWWWWWWddddpP",
-	"..PpddddWWWWWWddddpP",
-	"..PpdddddWWWWdddddpP",
-	"..PpdddddWWWWdddddpP",
-	"..PpddddddWWddddddpP",
-	"..PpddddddddddddddpP",
-	"..PpddddddddddddddpP",
-	"..PPpddddddddddddpPP",
-	"...PpddddddddddddpP",
-	"...PpddddddddddddpP",
-	"...PPpddddddddddpPP",
-	"....PppddddddddppP",
-	"....PPpddddddddpPP",
-	".....PpppddddpppP",
-	".....PPppppppppPP",
-	"......PPppppppPP",
-	".......PPPPPPPP",
-	"........PPPPPP",
-	"",
-	"",
-]
-
 static func scene_sprites() -> Dictionary:
 	return {
 		"wall": _scene_texture(WALL_MAP),
@@ -629,10 +585,4 @@ static func scene_sprites() -> Dictionary:
 		"arch_gate": _scene_texture(ARCH_GATE_MAP),
 		"banner": _scene_texture(BANNER_MAP),
 		"floor": _scene_texture(FLOOR_MAP),
-		"portal_blue": _scene_texture(PORTAL_MAP, {
-			"P": Color.html("#8ce6ff"), "p": Color.html("#38b6ff"),
-			"W": Color.WHITE, "d": Color.html("#16265e")}),
-		"portal_orange": _scene_texture(PORTAL_MAP, {
-			"P": Color.html("#ffd9a0"), "p": Color.html("#ff8a29"),
-			"W": Color.WHITE, "d": Color.html("#4a1e08")}),
 	}

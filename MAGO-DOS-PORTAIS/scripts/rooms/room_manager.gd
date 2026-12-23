@@ -94,6 +94,7 @@ func _load_room(i: int) -> void:
 	g.player.death = {}
 	g.player.pose = MageAnim.new_state()
 	g.mage_effects.clear()
+	g.portal_closing.clear()
 	g.portals.blue.active = false
 	g.portals.orange.active = false
 	g.projectiles.clear()
@@ -123,6 +124,7 @@ func _reset_run() -> void:
 		"air_jump": false, "death": {},
 		"size": Vector2(15, 27),
 	}
+	g.portal_closing.clear()
 	g.portals.blue.active = false
 	g.portals.orange.active = false
 	g.portals.life = 0.0

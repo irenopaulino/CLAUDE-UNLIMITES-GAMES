@@ -41,9 +41,12 @@ func draw_world() -> void:
 	for p in g.pickups:
 		_draw_sprite("heart", p.pos, 1, 1.0)
 	if g.portals.blue.active:
-		_draw_portal_at(g.portals.blue.pos, Balance.BLUE, g.portals.blue.pulse, 1.0)
+		_draw_portal("blue")
 	if g.portals.orange.active:
-		_draw_portal_at(g.portals.orange.pos, Balance.ORANGE, g.portals.orange.pulse, 1.0)
+		_draw_portal("orange")
+	for c in g.portal_closing:
+		var closing: Array = g.portal_sprites[c.key].fecha
+		_draw_portal_frame(closing[mini(int(c.t / Balance.PORTAL_FRAME), closing.size() - 1)], c.pos, 1.0)
 	for enemy in g.enemies:
 		if not enemy.dead:
 			_draw_enemy(enemy)
@@ -194,19 +197,23 @@ func _draw_gate() -> void:
 	_draw_sprite("gem", base + Vector2(0, -96), 1, 1.1)
 
 func _draw_portal_at(pos: Vector2, color: Color, pulse_t: float, alpha: float) -> void:
-	# Portal limpo oval concentrico 26x52, sem espiral, respirando.
-	var tex: Texture2D = g.scene_sprites.portal_orange if color == Balance.ORANGE else g.scene_sprites.portal_blue
-	var breathe = roundf(sin(pulse_t * 6.0) * 1.5)
-	g.draw_texture_rect(tex,
-		Rect2(roundf(pos.x) - 13, roundf(pos.y) - 26 - breathe, 26, 52 + breathe * 2),
-		false, Color(1, 1, 1, alpha))
-	for i in range(6):
-		var a = pulse_t * 5.0 + float(i) * TAU / 6.0
-		var rr = 14.0 + sin(pulse_t * 7.0 + float(i) * 2.4) * 3.0
-		var spark = Color.WHITE if i % 3 == 0 else color
-		spark.a = alpha * (0.4 + 0.6 * absf(sin(pulse_t * 8.0 + float(i))))
-		g.draw_rect(Rect2(pos + Vector2(cos(a) * rr * 0.6 - 1.5, sin(a) * rr * 1.5 - 1.5),
-			Vector2(3, 3)), spark)
+	# Portal ja aberto (tambem usado nas previas do arrasto).
+	var key := "orange" if color == Balance.ORANGE else "blue"
+	var frames: Array = g.portal_sprites[key].idle
+	_draw_portal_frame(frames[int(pulse_t / 0.09) % frames.size()], pos, alpha)
+
+func _draw_portal(key: String) -> void:
+	# Nasce de um ponto de luz, estica e assenta; atravessa desde o 1o quadro.
+	var p: Dictionary = g.portals[key]
+	var opening: Array = g.portal_sprites[key].abre
+	var i := int(p.pulse / Balance.PORTAL_FRAME)
+	if i < opening.size():
+		_draw_portal_frame(opening[i], p.pos, 1.0)
+	else:
+		_draw_portal_at(p.pos, Balance.ORANGE if key == "orange" else Balance.BLUE, p.pulse, 1.0)
+
+func _draw_portal_frame(frame: Dictionary, pos: Vector2, alpha: float) -> void:
+	g.draw_texture(frame.tex, pos.round() + frame.offset, Color(1, 1, 1, alpha))
 
 func _draw_sprite(sprite_name: String, center: Vector2, face: int,
 		scale_factor: float, modulate: Color = Color.WHITE, scale_y: float = 1.0) -> void:

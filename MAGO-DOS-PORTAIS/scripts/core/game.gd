@@ -22,6 +22,7 @@ const Balance := preload("res://scripts/core/balance.gd")
 const InputSetup := preload("res://scripts/input/input_setup.gd")
 const PixelArt := preload("res://scripts/art/pixel_art.gd")
 const MageArt := preload("res://scripts/art/mage_art.gd")
+const PortalArt := preload("res://scripts/art/portal_art.gd")
 const MageAnim := preload("res://scripts/player/mage_anim.gd")
 const MageDeath := preload("res://scripts/player/mage_death.gd")
 const MageFx := preload("res://scripts/fx/mage_fx.gd")
@@ -64,6 +65,8 @@ var state := "title" # title | help | playing | paused | hint | roomclear | game
 var sprites: Dictionary = {}
 var scene_sprites: Dictionary = {}
 var mage_sprites: Dictionary = {}
+var portal_sprites: Dictionary = {}
+var portal_closing: Array = [] # so visual: portais que ja fecharam e ainda somem
 var audio: Node
 var save: RefCounted
 var camera: Camera2D
@@ -182,6 +185,7 @@ func _ready() -> void:
 	InputSetup.setup()
 	sprites = PixelArt.sprites()
 	mage_sprites = MageArt.sprites()
+	portal_sprites = PortalArt.sprites()
 	scene_sprites = PixelArt.scene_sprites()
 	save = SaveGame.new()
 	var saved_assist := float(save.get_value("assist", "portal_life", Balance.PORTAL_LIFE))
@@ -260,11 +264,11 @@ func _update_playing(delta: float) -> void:
 	mage_anim.tick(delta)
 	portals.blue.pulse += delta
 	portals.orange.pulse += delta
+	portal._update_closing(delta)
 	if portals.blue.active:
 		portals.life -= delta
 		if portals.life <= 0.0:
-			fx._burst(portals.blue.pos, 14, Balance.BLUE, 70.0)
-			fx._burst(portals.orange.pos, 14, Balance.ORANGE, 70.0)
+			portal._leave_closing()
 			portals.blue.active = false
 			portals.orange.active = false
 			audio.sfx("portal_close")

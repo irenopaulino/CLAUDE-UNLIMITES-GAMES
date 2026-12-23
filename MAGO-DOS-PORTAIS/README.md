@@ -158,6 +158,7 @@ scripts/
   render/   renderer.gd (desenho do mundo/torre)
   art/      pixel_art.gd (sprites em mapas de pixels, sem binários)
             mage_art.gd (quadros do mago, também em texto)
+            portal_art.gd (quadros dos portais; gerado por arte/portal/fonte/portal.py)
             mage_clips.gd (tempos e peças dos efeitos e da morte)
   audio/    synth_audio.gd (som sintetizado, seco, sem eco)
   save/     save_game.gd (recordes, ranks, Assist)

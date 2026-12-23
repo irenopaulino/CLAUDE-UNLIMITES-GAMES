@@ -73,6 +73,9 @@ func _portal_pair_points(start: Vector2, end: Vector2) -> Dictionary:
 
 func _place_pair(start: Vector2, end: Vector2) -> bool:
 	var pts = _portal_pair_points(start, end)
+	_leave_closing()
+	g.portals.blue.pulse = 0.0
+	g.portals.orange.pulse = 0.0
 	g.portals.blue.active = true
 	g.portals.orange.active = true
 	g.portals.life = g.assist_portal_life
@@ -85,17 +88,26 @@ func _place_pair(start: Vector2, end: Vector2) -> bool:
 	for e in g.enemies:
 		e.portal_inside = false
 	g.audio.sfx("portal")
-	g.fx._burst(pts.blue, 20, Balance.BLUE, 105.0)
-	g.fx._burst(pts.orange, 20, Balance.ORANGE, 105.0)
-	g.fx._ring(pts.blue, Balance.BLUE)
-	g.fx._ring(pts.orange, Balance.ORANGE)
 	g.shake = maxf(g.shake, 1.2)
 	if g.tutorial_step == 0:
 		g.tutorial_step = 1
 	return true
 
+## Deixa no lugar a animacao de fechar (nao atravessa mais nada).
+func _leave_closing() -> void:
+	for key in ["blue", "orange"]:
+		if g.portals[key].active:
+			g.portal_closing.append({"key": key, "pos": g.portals[key].pos, "t": 0.0})
+
+func _update_closing(delta: float) -> void:
+	for i in range(g.portal_closing.size() - 1, -1, -1):
+		g.portal_closing[i].t += delta
+		if g.portal_closing[i].t >= Balance.PORTAL_FRAME * 6.0:
+			g.portal_closing.remove_at(i)
+
 func _close_portals() -> void:
 	if g.portals.blue.active or g.portals.orange.active:
+		_leave_closing()
 		g.portals.blue.active = false
 		g.portals.orange.active = false
 		g.audio.sfx("portal_close")
