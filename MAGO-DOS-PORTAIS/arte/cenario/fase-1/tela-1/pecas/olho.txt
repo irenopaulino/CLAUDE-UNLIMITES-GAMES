@@ -1,0 +1,12 @@
+@ancora 5 10
+.DDDDDDDD.
+D66777777D
+.DDDDDDDD.
+DbbCCCCccD
+DbCccccCcD
+DbccYYccCD
+DbcYDDYccD
+DbcYDDYccD
+DbccYYccCD
+DbbCCCCCcD
+.DDDDDDDD.

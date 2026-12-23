@@ -1,0 +1,12 @@
+@ancora 5 10
+...DDDD...
+..DN..nD..
+..DN..nD..
+...DNND...
+..DDYDND..
+..DoDnDYD.
+.DoD.DnDYD
+.DoDDDnDoD
+.DYD.DND.D
+.DooDDnnD.
+.DDD..DDD.

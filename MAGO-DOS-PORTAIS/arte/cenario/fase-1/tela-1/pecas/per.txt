@@ -1,0 +1,6 @@
+@ancora 6 4
+..DDDDDDDD..
+.DbCCcccccD.
+DbDDCCccccCD
+DbDCDCccccCD
+.DDDDDDDDDD.

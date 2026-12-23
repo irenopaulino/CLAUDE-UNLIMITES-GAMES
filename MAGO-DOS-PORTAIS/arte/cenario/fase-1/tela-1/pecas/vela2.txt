@@ -1,0 +1,12 @@
+@ancora 3 10
+..e...
+.eYe..
+.eYe..
+..fe..
+.DccD.
+DDccDD
+DcCccD
+DCcCcD
+DbCccD
+DbCCcD
+DDDDDD

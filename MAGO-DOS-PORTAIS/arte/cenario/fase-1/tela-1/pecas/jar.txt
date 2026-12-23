@@ -1,0 +1,13 @@
+@ancora 6 11
+...DDDDDD...
+..D666777D..
+...DDDDDD...
+..DRrrSSSD..
+.DRrrrSSSSD.
+DRrrrrSSSssD
+DRrrrrrSSSsD
+DRrrrrrSSSSD
+DRRrrrrrSSSD
+DRRRrrrrSSSD
+.DRRRrrrrSD.
+..DDDDDDDD..

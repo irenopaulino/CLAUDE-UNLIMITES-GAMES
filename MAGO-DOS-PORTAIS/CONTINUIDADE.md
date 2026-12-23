@@ -70,6 +70,15 @@ jogo. Torre: pedra, janelas grandes, montanhas, estrelas, uma lua
 minguante, portões, estandartes, tochas. Calabouço: pedra escura, grade,
 corrente, teia, rachadura, caveira.
 
+Tela 1 da Fase 1 (cela do mago + sala do guarda) aprovada pelo Ireno em
+`arte/cenario/fase-1/tela-1/`: `sem-luz.png` (só cores da paleta),
+`com-luz.png` (alvo da luz, sem personagens), `previa.png` (imagem
+aprovada) e `pecas/` (móveis e objetos separados). Ainda não está no jogo.
+Luz se faz por cima de tudo, objetos e personagens juntos: ambiente
+escuro, enfraquece aos poucos, com sombra na parede e no chão; fogo é
+laranja, lua é azul. Nunca mancha de cor chapada pintada atrás dos
+objetos. A luz pode criar tons fora da paleta; o desenho, não.
+
 Animação reaproveita as partes do sprite aprovado; gerar por imagem não
 serve, cada frame sai diferente. Arte avança por amostra parada aprovada
 pelo Ireno antes de animar/integrar. Referência é direção, não cópia;
