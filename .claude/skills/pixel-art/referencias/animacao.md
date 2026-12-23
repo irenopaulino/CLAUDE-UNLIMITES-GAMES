@@ -8,8 +8,10 @@ barra, ponta do chapéu e barba.
 - Estica no impulso e na queda rápida. Achata antes de pular e ao pousar.
 - Mexe no corpo todo: copa do chapéu, casaco e barba. **Olhos, nariz e mão nunca deformam.**
 - **Braço, manga e objeto na mão também não esticam nem afinam.** Quando mudam de direção, continuam com o
-  mesmo comprimento e a mesma largura. O cajado tem 28 pixels de ponta a ponta em pé e também inclinado,
-  e a mão segura sempre no mesmo ponto. Meça com `numera` antes de mostrar.
+  mesmo comprimento e a mesma largura, e a mão segura sempre no mesmo ponto.
+- **Objeto comprido e duro (cajado, espada, lança) só fica em pé ou deitado.** Inclinado, o cabo vira escadinha
+  e parece torto. Para deitar, vire 90 graus pixel por pixel, espelhando para a luz continuar em cima.
+  Do em pé para o deitado, troque direto num quadro rápido. Compare `puxa2.txt` e `lanca.txt`.
 - Num golpe, quem dá força é a preparação e a inclinação do corpo, não um corpo comprido.
 - Para esticar: `dobra` em linhas lisas da copa e do casaco. Para achatar: `tira` nas mesmas linhas.
   Depois acerte a largura à mão, 1 ou 2 pixels de cada lado.
