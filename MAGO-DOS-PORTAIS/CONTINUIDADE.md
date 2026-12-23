@@ -55,7 +55,7 @@ desenho tecnicamente correto primeiro, estilo coerente depois, animação
 só no fim.
 
 Um estilo só em tudo: mesmo tamanho de pixel, mesma paleta-mestra
-(75 cores em 16 grupos, em `arte/paleta/`; cada grupo diz para que serve;
+(76 cores em 16 grupos, em `arte/paleta/`; cada grupo diz para que serve;
 arte nova só usa cor de lá; base/sombra/luz por material, sem degradê), mesmo contorno — em personagem, fundo, prop, HUD
 e fonte. Misturar pixel ou estilo na tela lê como colagem. Silhueta lê de
 longe; cor entra em blocos limpos, detalhe dentro da forma aprovada sem
