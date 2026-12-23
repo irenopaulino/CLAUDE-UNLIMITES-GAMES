@@ -1,6 +1,6 @@
 @ancora 10 2
 ...............rrrr..
-....c...cc..rrrRRRRr.
-.b..ccccrrrrRRRRRRRRr
-...b..ccc.rrrRRRRRRr.
+....q...qq..rrrRRRRr.
+.J..qqqqrrrrRRRRRRRRr
+...J..qqq.rrrRRRRRRr.
 ..............rrrrr..
