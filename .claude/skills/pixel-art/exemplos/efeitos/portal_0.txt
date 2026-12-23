@@ -1,6 +1,6 @@
 @ancora 7 2
 ....rrrrrr....
-..rRJJJJJJRr..
-.rRJJqqqqJJRr.
-..rRJJJJJJRr..
+..rRbbbbbbRr..
+.rRbbPPPPbbRr.
+..rRbbbbbbRr..
 ....rrrrrr....

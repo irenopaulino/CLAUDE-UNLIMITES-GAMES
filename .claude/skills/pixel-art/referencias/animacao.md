@@ -56,7 +56,7 @@ barra, ponta do chapéu e barba.
 - O que cai bate achatado, quica pouco e assenta. Não vira do avesso nem gira.
 
 ## Efeitos
-- Centro branco (`R`), depois ciano (`r`), depois azul (`q`, `J`).
+- Tiro e clarão: centro branco (`R`), borda ciano (`r`, cor da joia), rastro que termina em roxo (`c`, `b`), nunca em azul.
 - Começa grande e claro, vira anel, vira pontinhos, some. 3 ou 4 quadros.
 - Projétil é esticado na direção em que voa, com rastro que se desfaz.
 
@@ -72,7 +72,9 @@ barra, ponta do chapéu e barba.
 - Misture 2 ou 3 grandes com várias pequenas, saindo em quadros diferentes e **sem espelhar** os dois lados.
 - Não tampe o rosto. Anel e poeira ficam atrás do boneco.
 - Teste no tamanho do jogo: partícula de 1 pixel quase não aparece, só serve para o fim da vida.
-- Veja `efeitos/pancada_*.txt`, `efeitos/lasca_*.txt`, `efeitos/magia_solta_*.txt` e `efeitos/suspiro_*.txt`.
+- Carregar poder: as estrelas vêm de fora e aceleram para a joia, encolhendo. Soltar poder: o contrário.
+- Rastro de tiro: a estrela nasce atrás dele e **fica no lugar** piscando. Não corre junto.
+- Veja `efeitos/estrelas_*.txt`, `efeitos/pancada_*.txt`, `efeitos/lasca_*.txt`, `efeitos/magia_solta_*.txt` e `efeitos/suspiro_*.txt`.
 
 ## Arquivo de animação
 ```json
