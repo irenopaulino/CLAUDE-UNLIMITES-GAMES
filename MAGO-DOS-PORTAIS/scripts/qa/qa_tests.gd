@@ -68,8 +68,48 @@ func _run_qa() -> void:
 	g.rooms._check_gems_and_gate(0.016)
 	if g.gems_collected < 1:
 		failures.append("gema nao foi coletada")
+	# 5) Mira escolhe o inimigo mais proximo, nao o primeiro da lista.
+	g.rooms._load_room(0)
+	g.solids.clear()
+	g.enemies = [g.enemies_sys._enemy("goblin", Vector2(480, 232)), g.enemies_sys._enemy("goblin", Vector2(250, 232))]
+	g.player.pos = Vector2(300, 232)
+	g.camera_sys._snap_camera()
+	g.cast_cd = 0.0
+	g.combat._cast_magic()
+	if g.projectiles.is_empty() or g.projectiles[-1].vel.x >= 0.0:
+		failures.append("mira nao escolheu o inimigo mais proximo")
+	# 6) Pulo duplo: um por saida do chao.
+	g.rooms._load_room(0)
+	g.enemies.clear()
+	g.player.pos = Vector2(70, 232)
+	var jumps := 0
+	for i in range(60):
+		g.jump_queued = i in [5, 25, 35]
+		var before: float = g.player.vel.y
+		g.player_ctl._update_player(1.0 / 60.0)
+		if g.player.vel.y < before - 100.0:
+			jumps += 1
+	if jumps != 2:
+		failures.append("pulo duplo: esperava 2 pulos, foram %d" % jumps)
+	# 7) Morte por tiro com outros tiros no ar: roda a cena e volta inteiro.
+	g.rooms._load_room(0)
+	g.enemies.clear()
+	g.player.hp = 1.0
+	for i in range(3):
+		g.projectiles.append({"pos": g.player.pos + Vector2(0, -15), "vel": Vector2(60, 0), "friendly": false,
+			"damage": 8.0, "life": 2.0, "portal_cd": 0.0, "portal_inside": false,
+			"redirected": false, "color": Color.RED})
+	g.combat._update_projectiles(1.0 / 60.0)
+	if not g.mage_death.active():
+		failures.append("cena de morte nao comecou")
+	var frames := 0
+	while g.mage_death.active() and frames < 600:
+		g._update_playing(1.0 / 60.0)
+		frames += 1
+	if frames >= 600 or g.player.hp != g.player.max_hp or g.room_deaths != 1 or g.player.pos != g.checkpoint:
+		failures.append("cena de morte nao devolveu o mago ao checkpoint")
 	if failures.is_empty():
-		print("QA PASS: salas/portais (encostou-atravessou sem pulinho/projetil/devolucao/guardiao), parede e gema OK")
+		print("QA PASS: salas/portais (encostou-atravessou sem pulinho/projetil/devolucao/guardiao), parede, gema, mira, pulo duplo e morte OK")
 		g.get_tree().quit(0)
 	else:
 		for f in failures:

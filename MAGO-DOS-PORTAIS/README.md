@@ -31,7 +31,7 @@ sala tem dois tempos (uso seguro, respiro/checkpoint, teste), gemas
 guiando o caminho como bônus e **rank S/A/B/C** ao passar do portão.
 Guardiões de sala têm **escudo arcano**: só magia pelo portal, tiro
 devolvido ou queda, conforme a sala — magia direta não resolve. Morreu,
-renasce na hora no checkpoint; na 3ª morte vem dica, na 5ª dá para
+um toque ou pulo adianta a cena e ele renasce no checkpoint; na 3ª morte vem dica, na 5ª dá para
 pular a sala e voltar depois pela pausa (que também tem seletor de
 salas e o Assist).
 
@@ -63,7 +63,7 @@ atravessar (mas os tiros dele atravessam, e dá para devolver).
 | Ação | Controle |
 |---|---|
 | Mover | A/D ou setas (sem inércia) |
-| Pular | Espaço / W / seta para cima |
+| Pular (de novo no ar: pulo duplo) | Espaço / W / seta para cima |
 | Portais | **Arrastar** com o botão esquerdo (azul → laranja) |
 | Magia (mira automática) | F / J / clique direito |
 | Fechar portais | R ou toque duplo |
@@ -85,7 +85,7 @@ atravessar (mas os tiros dele atravessam, e dá para devolver).
 | Mirar | Analógico direito |
 | Abrir o par de portais | LB / RB / LT / RT (azul no mago, laranja na mira) |
 | Magia | X |
-| Pular | A |
+| Pular (de novo no ar: pulo duplo) | A |
 | Fechar portais | B |
 | Pausa / confirmar | Start / A |
 
@@ -147,15 +147,18 @@ scripts/
   portal/   portal_system.gd (par, prévia, travessia, anti-pingue-pongue)
   player/   player_controller.gd (mira, movimento, dano, respawn)
             mage_anim.gd (relógios e pose do mago, só visual)
+            mage_death.gd (cena de morte; toque ou pulo adianta)
   enemies/  enemy_system.gd (fábrica, IA, escudo arcano, queda)
   combat/   combat_system.gd (magia, projéteis, linha de visão, pickups)
   objects/  object_system.gd (ponto de extensão: caixa/interruptor/…)
   ui/       ui_system.gd (HUD, overlays, pausa/Assist, touch)
   input/    input_setup.gd (InputMap) · pointer_input.gd (arrasto/analógico)
   fx/       effects.gd (juice, combo por verbos, partículas)
+            mage_fx.gd (poeira, portal do pulo, rastro e batida da magia)
   render/   renderer.gd (desenho do mundo/torre)
   art/      pixel_art.gd (sprites em mapas de pixels, sem binários)
             mage_art.gd (quadros do mago, também em texto)
+            mage_clips.gd (tempos e peças dos efeitos e da morte)
   audio/    synth_audio.gd (som sintetizado, seco, sem eco)
   save/     save_game.gd (recordes, ranks, Assist)
   qa/       qa_tests.gd (--qa-test)

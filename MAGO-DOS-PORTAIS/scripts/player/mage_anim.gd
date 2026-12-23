@@ -22,12 +22,12 @@ func _init(game: Node2D) -> void:
 
 ## Relogios em segundos desde o ultimo evento (9 = faz tempo).
 static func new_state() -> Dictionary:
-	return {"jump": 9.0, "land": 9.0, "cast": 9.0, "hurt": 9.0,
+	return {"jump": 9.0, "air_jump": 9.0, "land": 9.0, "cast": 9.0, "hurt": 9.0,
 		"air": 0.0, "idle": 0.0, "dist": 0.0}
 
 ## Avanca os relogios; roda antes dos eventos do quadro.
 func tick(delta: float) -> void:
-	for key in ["jump", "land", "cast", "hurt"]:
+	for key in ["jump", "air_jump", "land", "cast", "hurt"]:
 		g.player.pose[key] += delta
 
 ## Le o resultado do movimento; roda depois da fisica do mago.
@@ -65,7 +65,9 @@ func pose() -> Dictionary:
 			return _pose(cast + "_c", 0, "pes_ar")
 		return _pose(cast + "_c", 0, "pes_" + step) if walking else _pose(cast)
 	if airborne:
-		if t.jump < 0.12:
+		if t.air_jump < 0.05:
+			return _pose("agacha", 6)
+		if t.air_jump < 0.17 or t.jump < 0.12:
 			return _pose("estica", -5)
 		if g.player.vel.y < -140.0:
 			return _pose("sobe", -3)

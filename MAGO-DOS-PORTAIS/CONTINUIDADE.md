@@ -34,6 +34,7 @@ caminho.
 
 - **Godot, nesta branch:** tutorial + 8 salas na torre de castelo, até o
   Guardião. Código modular em `scripts/`; ver `README.md` da pasta.
+  Já com o mago novo, pulo duplo, cena de morte e efeitos do HTML.
 - **Só em HTML de teste:** salas dos objetos novos, olho gigante (boss de
   área) e a **Fase 1 · O Calabouço** (`fase-1-calabouco.html` nesta pasta)
   — a fuga inteira, aguardando veredito do Ireno.

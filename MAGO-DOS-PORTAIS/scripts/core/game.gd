@@ -23,6 +23,8 @@ const InputSetup := preload("res://scripts/input/input_setup.gd")
 const PixelArt := preload("res://scripts/art/pixel_art.gd")
 const MageArt := preload("res://scripts/art/mage_art.gd")
 const MageAnim := preload("res://scripts/player/mage_anim.gd")
+const MageDeath := preload("res://scripts/player/mage_death.gd")
+const MageFx := preload("res://scripts/fx/mage_fx.gd")
 const SaveGame := preload("res://scripts/save/save_game.gd")
 const SynthAudio := preload("res://scripts/audio/synth_audio.gd")
 const RoomManager := preload("res://scripts/rooms/room_manager.gd")
@@ -45,6 +47,8 @@ var ui: RefCounted
 var input: RefCounted
 var player_ctl: RefCounted
 var mage_anim: RefCounted
+var mage_death: RefCounted
+var mage_fx: RefCounted
 var physics: RefCounted
 var portal: RefCounted
 var fx: RefCounted
@@ -82,6 +86,7 @@ var gems: Array = []
 var enemies: Array = []
 var projectiles: Array = []
 var particles: Array = []
+var mage_effects: Array = []  # clipes e estrelas do mago (fx/mage_fx.gd)
 var pickups: Array = []
 var objects: Array = []  # objetos interativos da sala (objects/object_system.gd)
 var floaters: Array = []
@@ -163,6 +168,8 @@ func _ready() -> void:
 	input = PointerInput.new(self)
 	player_ctl = PlayerController.new(self)
 	mage_anim = MageAnim.new(self)
+	mage_death = MageDeath.new(self)
+	mage_fx = MageFx.new(self)
 	physics = Physics.new(self)
 	portal = PortalSystem.new(self)
 	fx = Effects.new(self)
@@ -225,6 +232,9 @@ func _physics_process(delta: float) -> void:
 	ui._update_hud()
 
 func _update_playing(delta: float) -> void:
+	if mage_death.active():
+		mage_death.update(delta)
+		return
 	time_played += delta
 	room_time += delta
 	cast_cd = maxf(0.0, cast_cd - delta)
@@ -275,6 +285,9 @@ func _update_playing(delta: float) -> void:
 		return
 	enemies_sys._update_enemies(delta)
 	combat._update_projectiles(delta)
+	if mage_death.active():
+		return
+	mage_fx.update(delta)
 	combat._update_pickups(delta)
 	objects_sys.update(delta)
 	fx._update_particles(delta)

@@ -6,6 +6,7 @@ extends RefCounted
 const Balance = preload("res://scripts/core/balance.gd")
 const RoomData = preload("res://scripts/rooms/room_data.gd")
 const MageAnim = preload("res://scripts/player/mage_anim.gd")
+const MageClips = preload("res://scripts/art/mage_clips.gd")
 
 var g: Node2D
 
@@ -48,6 +49,9 @@ func draw_world() -> void:
 			_draw_enemy(enemy)
 	_draw_player()
 	for p in g.projectiles:
+		if p.friendly:
+			_draw_spell(p)
+			continue
 		g.draw_circle(p.pos, 7.0, Color(p.color, 0.28))
 		g.draw_circle(p.pos, 4.0, p.color)
 		g.draw_circle(p.pos, 2.0, Color.WHITE)
@@ -215,28 +219,70 @@ func _draw_sprite(sprite_name: String, center: Vector2, face: int,
 func _draw_player() -> void:
 	if g.state == "gameover":
 		return
+	var flip: bool = g.player.face < 0
+	_draw_mage_effects(true)
+	if g.mage_death.active():
+		_draw_death(flip)
+		_draw_mage_effects(false)
+		return
 	# Pisca enquanto invulneravel, mas so depois da pose de dano.
 	var t: Dictionary = g.player.pose
-	if g.player.invuln > 0.0 and t.hurt > MageAnim.HURT_TIME \
-			and int(g.elapsed * 14.0) % 2 == 0 and g.state == "playing":
+	var hidden: bool = g.player.invuln > 0.0 and t.hurt > MageAnim.HURT_TIME \
+			and int(g.elapsed * 14.0) % 2 == 0 and g.state == "playing"
+	if not hidden:
+		var pose: Dictionary = g.mage_anim.pose()
+		if pose.feet != "":
+			_draw_mage(pose.feet, g.player.pos, flip)
+		_draw_mage(pose.name, g.player.pos + Vector2(0, pose.dy), flip)
+		if t.cast < 0.12:
+			_draw_mage("clarao_0" if t.cast < 0.06 else "clarao_1",
+				g.player.pos + Vector2(g.player.face * 26.0, -16), flip)
+	_draw_mage_effects(false)
+
+func _draw_death(flip: bool) -> void:
+	var d: Dictionary = g.player.death
+	if d.falling:
+		_draw_mage("dano_1", g.player.pos, flip)
 		return
-	var pose: Dictionary = g.mage_anim.pose()
-	if pose.feet != "":
-		_draw_mage(pose.feet, g.player.pos)
-	_draw_mage(pose.name, g.player.pos + Vector2(0, pose.dy))
-	if t.cast < 0.12:
-		_draw_mage("clarao_0" if t.cast < 0.06 else "clarao_1",
-			g.player.pos + Vector2(g.player.face * 26.0, -16))
+	var frame: Array = MageClips.DEATH[d.frame]
+	_draw_mage_pieces(frame[4], g.player.pos, flip)
+	_draw_mage_pieces([[frame[1], frame[2], frame[3]]], g.player.pos, flip)
+	_draw_mage_pieces(frame[5], g.player.pos, flip)
+
+func _draw_mage_effects(back: bool) -> void:
+	for f in g.mage_effects:
+		if f.back == back:
+			_draw_mage_pieces(g.mage_fx.pieces(f), f.pos, f.get("flip", false))
+
+func _draw_mage_pieces(pieces: Array, at: Vector2, flip: bool) -> void:
+	for piece in pieces:
+		_draw_mage(piece[0], at + Vector2(-piece[1] if flip else piece[1], piece[2]), flip)
 
 ## Quadro do mago em escala nativa; `at` e o chao entre os pes.
-func _draw_mage(frame_name: String, at: Vector2) -> void:
+func _draw_mage(frame_name: String, at: Vector2, flip: bool) -> void:
 	var frame: Dictionary = g.mage_sprites[frame_name]
 	var origin := at.round()
-	if g.player.face < 0:
+	if flip:
 		origin.x += 1.0
-	g.draw_set_transform(origin, 0.0, Vector2(float(g.player.face), 1.0))
+	g.draw_set_transform(origin, 0.0, Vector2(-1.0 if flip else 1.0, 1.0))
 	g.draw_texture(frame.tex, frame.offset)
 	g.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+func _draw_spell(p: Dictionary) -> void:
+	if float(p.get("flown", 0.0)) < 14.0: # ainda dentro do clarao da joia
+		return
+	var dir: Vector2 = p.vel.normalized()
+	if absf(dir.y) < 0.35:
+		var flip: bool = dir.x < 0.0
+		_draw_mage_pieces(MageClips.CLIPS.bola[int(g.elapsed * 18.0) % 2][1],
+			p.pos + Vector2(5.0 if flip else -5.0, 0), flip)
+		return
+	for i in range(4, 0, -1):
+		var near := i < 3
+		var size := 3.0 if near else 2.0
+		var at: Vector2 = p.pos - dir * i * 4.0 - (Vector2.ONE if near else Vector2.ZERO)
+		g.draw_rect(Rect2(at.round(), Vector2(size, size)), Color.html("#56d4f0" if near else "#1d74a4"))
+	_draw_mage("orbe_%d" % (int(g.elapsed * 12.0) % 4), p.pos, false)
 
 func _draw_enemy(enemy: Dictionary) -> void:
 	var center: Vector2 = enemy.pos + Vector2(0, -enemy.size.y * 0.5)

@@ -4,6 +4,7 @@ extends RefCounted
 
 const VIEW := Vector2(480, 270)
 const GRAVITY := 820.0
+const AIR_JUMP_SPEED := 250.0      # segundo pulo (o primeiro e 338)
 
 # Portal: temporario e rapido, sem direcao propria (regra do Ireno).
 const PORTAL_RANGE := 265.0        # alcance maximo do arrasto

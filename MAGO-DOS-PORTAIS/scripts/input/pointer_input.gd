@@ -90,13 +90,15 @@ func _pointer_down(id: int, screen_pos: Vector2) -> void:
 		return
 	if g.state != "playing" or g.input_lock > 0.0:
 		return
+	if g.mage_death.active():
+		g.player.death.skip = true
 	if _touch_ui_hit(screen_pos):
 		# Analogico: comeca a andar; botoes cuidam de si via sinais.
 		if Rect2(g.stick.position, g.stick.size).has_point(screen_pos) and g.joy_touch_id == -99:
 			g.joy_touch_id = id
 			_update_joy(screen_pos)
 		return
-	if not g.drag.is_empty():
+	if not g.drag.is_empty() or g.mage_death.active():
 		return
 	var world = _screen_to_world(screen_pos)
 	# Comecou o arrasto em cima de um portal existente? Move so ele.

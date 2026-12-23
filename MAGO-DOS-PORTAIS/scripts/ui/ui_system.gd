@@ -124,7 +124,7 @@ func _show_title() -> void:
 	g.overlay_title.text = "MAGO DOS PORTAIS"
 	var best: int = int(g.save.get_value("recordes", "melhor_gemas", 0))
 	var wins: int = int(g.save.get_value("recordes", "vitorias", 0))
-	g.overlay_body.text = "Analógico anda · botão PULAR pula\nARRASTE = abre os dois portais\nMAGIA ataca sozinha no inimigo\nTutorial + 8 salas de desafio\nAssist portal: %ss (mude na pausa)\nRecorde: %d gemas · Vitórias: %d" % [("%.1f" % g.assist_portal_life).replace(".", ","), best, wins]
+	g.overlay_body.text = "Analógico anda · PULAR de novo no ar: pulo duplo\nARRASTE = abre os dois portais\nMAGIA ataca sozinha no inimigo\nTutorial + 8 salas de desafio\nAssist portal: %ss (mude na pausa)\nRecorde: %d gemas · Vitórias: %d" % [("%.1f" % g.assist_portal_life).replace(".", ","), best, wins]
 	_clear_overlay_buttons()
 	var play = _overlay_button("▶ JOGAR", _start_game)
 	_overlay_button("Como jogar", _show_help)

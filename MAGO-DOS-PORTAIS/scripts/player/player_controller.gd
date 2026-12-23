@@ -51,12 +51,16 @@ func _update_player(delta: float) -> void:
 		var against = signf(g.player.vel.x) != signf(axis)
 		g.player.vel.x = move_toward(g.player.vel.x, axis * 150.0, (1600.0 if against else 700.0) * delta)
 	if g.player.grounded:
+		g.player.air_jump = true
 		g.player.coyote = 0.17
 	else:
 		g.player.coyote = maxf(0.0, g.player.coyote - delta)
-	if g.jump_queued or Input.is_action_just_pressed("jump"):
+	var jump_pressed: bool = g.jump_queued or Input.is_action_just_pressed("jump")
+	g.jump_queued = false
+	if jump_pressed and g.player.air_jump and not g.player.grounded and g.player.coyote <= 0.0:
+		_air_jump()
+	elif jump_pressed:
 		g.player.jump_buffer = 0.14
-		g.jump_queued = false
 	else:
 		g.player.jump_buffer = maxf(0.0, g.player.jump_buffer - delta)
 	if g.player.jump_buffer > 0.0 and g.player.coyote > 0.0:
@@ -66,13 +70,13 @@ func _update_player(delta: float) -> void:
 		g.player.jump_buffer = 0.0
 		g.audio.sfx("jump")
 		g.player.pose.jump = 0.0
-		g.fx._burst(g.player.pos, 7, Color.html("#ccd9ff"), 55.0)
+		g.mage_fx.play("poeira", g.player.pos, false, true)
 	var was_grounded: bool = g.player.grounded
 	var fall_speed: float = g.player.vel.y
 	g.physics._move_entity(g.player, delta, true)
 	if not was_grounded and g.player.grounded and fall_speed > 190.0:
 		g.audio.sfx("land")
-		g.fx._burst(g.player.pos, 10, Color.html("#aab4e8"), 70.0)
+		g.mage_fx.play("poeira", g.player.pos, false, true)
 		g.shake = maxf(g.shake, 1.4)
 	g.portal._check_portal_for(g.player, "player")
 	if g.player.pos.y > 340.0:
@@ -90,12 +94,26 @@ func _update_player(delta: float) -> void:
 			and g.checkpoint.x < g.room_checkpoint.x:
 		g.checkpoint = g.room_checkpoint
 
+## Segundo pulo, uma vez por saida do chao.
+func _air_jump() -> void:
+	g.player.air_jump = false
+	g.player.jump_buffer = 0.0
+	g.player.vel.y = minf(g.player.vel.y, -Balance.AIR_JUMP_SPEED)
+	g.player.pose.air_jump = 0.0
+	g.player.pose.cast = 9.0
+	g.audio.sfx("jump")
+	g.audio.sfx("portal")
+	g.mage_fx.play("portal", g.player.pos, g.player.face < 0, true)
+
 func _damage_player(amount: float, knockback: Vector2) -> void:
-	if g.state != "playing" or g.player.invuln > 0.0:
+	if g.state != "playing" or g.player.invuln > 0.0 or g.mage_death.active():
 		return
 	g.player.hp -= amount
 	g.player.invuln = 1.6
 	g.player.pose.hurt = 0.0
+	g.player.pose.cast = 9.0
+	if knockback.x != 0.0: # olha para quem bateu
+		g.player.face = -1 if knockback.x > 0.0 else 1
 	g.player.knock_t = 0.18
 	g.player.vel += knockback
 	g.audio.sfx("hurt")
@@ -105,12 +123,14 @@ func _damage_player(amount: float, knockback: Vector2) -> void:
 	g.combo_verbs.clear()
 	g.shake = maxf(g.shake, 3.6)
 	g.freeze = maxf(g.freeze, 0.045)
-	g.fx._burst(g.player.pos + Vector2(0, -15), 12, Color.html("#ff7380"), 100.0)
+	if g.player.pos.y < 300.0:
+		g.mage_fx.play("lasca", g.player.pos, g.player.face < 0)
+		g.mage_fx.play("anel", g.player.pos, g.player.face < 0, true)
 	if g.player.hp <= 0.0:
-		_die_and_respawn()
+		g.mage_death.start()
 
 func _die_and_respawn() -> void:
-	# Respawn instantaneo no checkpoint da sala, mundo continua.
+	# Volta no checkpoint da sala, mundo continua (depois da cena de morte).
 	g.room_deaths += 1
 	g.freeze = 0.0
 	g.flash_a = 0.18

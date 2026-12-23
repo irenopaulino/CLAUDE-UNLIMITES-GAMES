@@ -91,6 +91,9 @@ func _load_room(i: int) -> void:
 	g.player.vel = Vector2.ZERO
 	g.player.hp = g.player.max_hp
 	g.player.invuln = 0.0
+	g.player.death = {}
+	g.player.pose = MageAnim.new_state()
+	g.mage_effects.clear()
 	g.portals.blue.active = false
 	g.portals.orange.active = false
 	g.projectiles.clear()
@@ -117,6 +120,7 @@ func _reset_run() -> void:
 		"face": 1, "grounded": false, "coyote": 0.0, "jump_buffer": 0.0,
 		"invuln": 0.0, "portal_cd": 0.0, "portal_inside": false,
 		"knock_t": 0.0, "pose": MageAnim.new_state(),
+		"air_jump": false, "death": {},
 		"size": Vector2(15, 27),
 	}
 	g.portals.blue.active = false

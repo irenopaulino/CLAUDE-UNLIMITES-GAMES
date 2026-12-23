@@ -42,8 +42,8 @@ func _cast_magic() -> void:
 				and not (g.portals.blue.active and g.portals.orange.active):
 			continue
 		var score = center.distance_to(ec) - (70.0 if signf(ec.x - center.x) == float(g.player.face) else 0.0)
-		if g.score < best:
-			best = g.score
+		if score < best:
+			best = score
 			target = ec
 			target_shield = String(enemy.get("shield", ""))
 	var dir = Vector2(float(g.player.face), -0.12)
@@ -61,7 +61,6 @@ func _cast_magic() -> void:
 		"redirected": false, "through_portal": false, "color": Color.html("#8ce6ff"),
 	})
 	g.audio.sfx("cast")
-	g.fx._burst(center + dir * 16.0, 4, Color.html("#8ce6ff"), 45.0)
 
 func _update_projectiles(delta: float) -> void:
 	for i in range(g.projectiles.size() - 1, -1, -1):
@@ -85,7 +84,8 @@ func _update_projectiles(delta: float) -> void:
 					g.fx._verb_action("atirar", "ATIROU ATRAVÉS", g.player.pos, 30)
 		var remove: bool = p.life <= 0.0
 		if not remove and g.physics._point_in_solid(p.pos, -1.0):
-			g.fx._burst(p.pos, 7, p.color, 60.0)
+			if not p.friendly:
+				g.fx._burst(p.pos, 7, p.color, 60.0)
 			remove = true
 		if not remove and (p.friendly or p.redirected):
 			for enemy in g.enemies:
@@ -112,9 +112,15 @@ func _update_projectiles(delta: float) -> void:
 			var pc: Vector2 = g.player.pos + Vector2(0, -15)
 			if p.pos.distance_to(pc) < 15.0:
 				g.player_ctl._damage_player(p.damage, p.vel.normalized() * 170.0)
+				if g.projectiles.is_empty(): # morreu: os tiros ja sumiram
+					return
 				remove = true
 		if remove:
+			if p.friendly:
+				g.mage_fx.spell_end(p)
 			g.projectiles.remove_at(i)
+		elif p.friendly:
+			g.mage_fx.trail(p, delta)
 
 func _update_pickups(delta: float) -> void:
 	var pc: Vector2 = g.player.pos + Vector2(0, -15)
