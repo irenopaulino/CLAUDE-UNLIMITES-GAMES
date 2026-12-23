@@ -114,7 +114,9 @@ limite, ritmo e pressão.
 5. `node roteiro.js 2.4` joga do começo ao fim. Sala com objeto precisa de um
    gabarito novo dentro do arquivo.
 6. `node monta.js` atualiza `fase-1-blocos.html`; `node mapas.js`, os mapas.
-7. Gente joga em blocos. Só depois entra a arte.
+7. `node exporta.js` leva para o Godot as salas dos lugares já montados; objeto
+   novo (caixa, grade, lava) precisa antes entrar em `scripts/blocks/`.
+8. Gente joga em blocos. Só depois entra a arte.
 
 ## 7. O que os testes não provam
 

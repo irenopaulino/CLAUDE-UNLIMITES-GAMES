@@ -79,6 +79,9 @@ func _update_player(delta: float) -> void:
 		g.mage_fx.play("poeira", g.player.pos, false, true)
 		g.shake = maxf(g.shake, 1.4)
 	g.portal._check_portal_for(g.player, "player")
+	if g.blocks.on():
+		g.blocks.after_player()
+		return
 	if g.player.pos.y > 340.0:
 		_damage_player(6.0, Vector2.ZERO)
 		if g.state == "playing":
@@ -108,6 +111,9 @@ func _air_jump() -> void:
 func _damage_player(amount: float, knockback: Vector2) -> void:
 	if g.state != "playing" or g.player.invuln > 0.0 or g.mage_death.active():
 		return
+	if g.blocks.on(): # todo golpe custa um coracao
+		amount = 1.0
+		g.blocks.hits += 1
 	g.player.hp -= amount
 	g.player.invuln = 1.6
 	g.player.pose.hurt = 0.0
@@ -150,6 +156,9 @@ func _die_and_respawn() -> void:
 	g.combo_verbs.clear()
 	g.camera_sys._snap_camera()
 	g.audio.sfx("die")
+	if g.blocks.on():
+		g.blocks.after_death()
+		return
 	if g.room_deaths == 3 or g.room_deaths >= 5:
 		g.hint_can_skip = g.room_deaths >= 5
 		g.ui._show_hint()

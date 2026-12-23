@@ -6,6 +6,7 @@ extends RefCounted
 
 const Clips = preload("res://scripts/art/mage_clips.gd")
 const SPEED := 1.0 / 0.72   # ritmo aprovado no HTML de teste
+const BLOCK_SPEED := 2.4    # na fase em blocos o mago volta em ate 2 s
 const SKIP_AFTER := 0.6     # antes disto o toque nao adianta a cena
 const GROUND_FRAME := 3     # quadro em que ele ja esta no chao
 const VANISH_FRAME := 9     # quadro do som de portal
@@ -55,7 +56,7 @@ func update(delta: float) -> void:
 		elif (g.player.grounded and d.t > 0.2) or d.t > 2.0:
 			d.falling = false
 		return
-	d.frame_t += delta * SPEED
+	d.frame_t += delta * (BLOCK_SPEED if g.blocks.on() else SPEED)
 	while d.frame < Clips.DEATH.size() and d.frame_t >= Clips.DEATH[d.frame][0]:
 		d.frame_t -= Clips.DEATH[d.frame][0]
 		d.frame += 1

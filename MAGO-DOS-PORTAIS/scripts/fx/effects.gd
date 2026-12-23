@@ -13,6 +13,8 @@ func _init(game: Node2D) -> void:
 
 
 func _add_score(n: int, pos: Variant, label: String = "+", verb: String = "") -> int:
+	if g.blocks.on(): # em blocos nao ha pontos nem combo
+		return 0
 	if g.combo_t <= 0.0:
 		g.combo = 0
 		g.combo_verbs.clear()
@@ -41,7 +43,7 @@ func _ring(pos: Vector2, color: Color) -> void:
 	g.rings.append({"pos": pos, "r": 8.0, "life": 0.4, "color": color})
 
 func _trick(id: String, text: String) -> void:
-	if not g.trick_flags.has(id):
+	if not g.blocks.on() and not g.trick_flags.has(id):
 		g.trick_flags[id] = true
 		g.ui._show_message(text, 2.2)
 		_add_score(25, g.player.pos, "TRUQUE +")

@@ -32,7 +32,9 @@ func _cast_magic() -> void:
 	var target = Vector2.INF
 	var target_shield = ""
 	var best = 1e9
-	for enemy in g.enemies:
+	if g.blocks.on():
+		target = g.blocks.magic_target(center)
+	for enemy in ([] if g.blocks.on() else g.enemies):
 		if enemy.dead or (enemy.kind == "boss" and not g.boss_started):
 			continue
 		var ec: Vector2 = enemy.pos + Vector2(0, -enemy.size.y * 0.5)
@@ -67,6 +69,8 @@ func _update_projectiles(delta: float) -> void:
 		var p: Dictionary = g.projectiles[i]
 		p.life -= delta
 		p.portal_cd = maxf(0.0, p.portal_cd - delta)
+		if g.blocks.on() and p.friendly and p.through_portal:
+			g.blocks.steer(p)
 		p.pos += p.vel * delta
 		var was_friendly: bool = p.friendly
 		if g.portal._check_portal_for(p, "projectile"):
@@ -82,7 +86,7 @@ func _update_projectiles(delta: float) -> void:
 				if not g.portals.verb_flags.has("atirar"):
 					g.portals.verb_flags["atirar"] = true
 					g.fx._verb_action("atirar", "ATIROU ATRAVÉS", g.player.pos, 30)
-		var remove: bool = p.life <= 0.0
+		var remove: bool = p.life <= 0.0 or (g.blocks.on() and p.friendly and g.blocks.hit_chain(p.pos))
 		if not remove and g.physics._point_in_solid(p.pos, -1.0):
 			if not p.friendly:
 				g.fx._burst(p.pos, 7, p.color, 60.0)

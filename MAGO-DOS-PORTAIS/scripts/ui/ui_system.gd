@@ -42,6 +42,12 @@ func _build_ui() -> void:
 	var hp_text = _label("Vida", 9)
 	hp_text.position = Vector2(14, 5)
 	g.hud_layer.add_child(hp_text)
+	g.hp_box = [hp_bg, g.hp_bar, hp_text]
+	g.hearts_ui = Control.new()
+	g.hearts_ui.position = Vector2(40, 5)
+	g.hearts_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	g.hearts_ui.draw.connect(func() -> void: g.block_render.draw_hearts())
+	g.hud_layer.add_child(g.hearts_ui)
 	g.hud_label = _label("", 12)
 	g.hud_label.position = Vector2(142, 5)
 	g.hud_layer.add_child(g.hud_label)
@@ -124,10 +130,12 @@ func _show_title() -> void:
 	g.overlay_title.text = "MAGO DOS PORTAIS"
 	var best: int = int(g.save.get_value("recordes", "melhor_gemas", 0))
 	var wins: int = int(g.save.get_value("recordes", "vitorias", 0))
-	g.overlay_body.text = "Analógico anda · PULAR de novo no ar: pulo duplo\nARRASTE = abre os dois portais\nMAGIA ataca sozinha no inimigo\nTutorial + 8 salas de desafio\nAssist portal: %ss (mude na pausa)\nRecorde: %d gemas · Vitórias: %d" % [("%.1f" % g.assist_portal_life).replace(".", ","), best, wins]
+	g.overlay_body.text = "Analógico anda · PULAR de novo no ar: pulo duplo\nARRASTE = abre os dois portais · MAGIA mira sozinha\nAssist portal: %ss (mude na pausa)\nTutorial + 8 salas · Recorde: %d gemas · Vitórias: %d" % [("%.1f" % g.assist_portal_life).replace(".", ","), best, wins]
 	_clear_overlay_buttons()
 	var play = _overlay_button("▶ JOGAR", _start_game)
-	_overlay_button("Como jogar", _show_help)
+	var row := _button_row()
+	_row_button(row, "Fase 1 em blocos (teste)", func() -> void: g.blocks.start(0), 180.0)
+	_row_button(row, "Como jogar", _show_help, 100.0)
 	play.grab_focus()
 
 func _show_help() -> void:
@@ -147,6 +155,13 @@ func _start_game() -> void:
 	g.input_lock = 0.25
 	g.audio.start_music()
 
+func _button_row(gap: int = 6) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", gap)
+	g.overlay_buttons.add_child(row)
+	return row
+
 func _row_button(parent: Container, text: String, action: Callable, min_w: float = 64.0) -> Button:
 	var b = Button.new()
 	b.text = text
@@ -158,6 +173,9 @@ func _row_button(parent: Container, text: String, action: Callable, min_w: float
 
 func _show_pause() -> void:
 	_set_state("paused")
+	if g.blocks.on():
+		_show_block_pause()
+		return
 	g.overlay.visible = true
 	g.overlay_title.text = "PAUSA"
 	g.overlay_body.text = "%s · Pontos: %d · Tempo: %s\nAssist: duração do portal (sem punir rank)" % [g.room_name, g.score, _format_time(g.time_played)]
@@ -184,6 +202,42 @@ func _show_pause() -> void:
 	var resume = _overlay_button("Continuar", _resume_game)
 	_overlay_button("Menu", _show_title)
 	resume.grab_focus()
+
+func _show_block_pause() -> void:
+	g.overlay.visible = true
+	g.overlay_title.text = "PAUSA"
+	g.overlay_body.text = "%s · %s · golpes %d · mortes %d" % [
+		g.room_name, _format_time(g.blocks.clock), g.blocks.hits, g.room_deaths]
+	_clear_overlay_buttons()
+	var rooms_row := _button_row(2)
+	for i in range(g.blocks.Data.ROOMS.size()):
+		_row_button(rooms_row, g.blocks.Data.ROOMS[i].cod, func() -> void:
+			g.blocks.load_room(i)
+			_resume_game(), 34.0)
+	var row := _button_row()
+	var resume := _row_button(row, "Continuar", _resume_game, 150.0)
+	_row_button(row, "Refazer a sala", func() -> void:
+		g.blocks.load_room(g.blocks.index)
+		_resume_game(), 150.0)
+	_block_result_row()
+	resume.grab_focus()
+
+func _block_result_row() -> void:
+	var row := _button_row()
+	_row_button(row, "Copiar resultado", func() -> void:
+		DisplayServer.clipboard_set("Mago dos Portais, Fase 1 em blocos\n" + g.blocks.report())
+		g.audio.sfx("gem"), 150.0)
+	_row_button(row, "Menu", _show_title, 150.0)
+
+func _show_block_end() -> void:
+	_set_state("blockend")
+	g.drag = {}
+	Engine.time_scale = 1.0
+	g.overlay.visible = true
+	g.overlay_title.text = "FIM DO TESTE: SALAS 1.1 A 2.7"
+	g.overlay_body.text = g.blocks.summary()
+	_clear_overlay_buttons()
+	_block_result_row()
 
 func _resume_game() -> void:
 	_set_state("playing")
@@ -325,10 +379,16 @@ func _update_hud() -> void:
 	var br = g.rooms._best_rank(g.room_index)
 	g.hud_label.text = "%s%s  💎 %d  Pontos %d" % [g.room_name,
 		" ★" + br if br != "" else "", g.gems_collected, g.score]
+	if g.blocks.on():
+		g.hud_label.text = "%s   %s   golpes %d" % [g.room_name, _format_time(g.blocks.clock), g.blocks.hits]
+	for c in g.hp_box:
+		c.visible = not g.blocks.on()
+	g.hearts_ui.visible = g.blocks.on()
+	g.hearts_ui.queue_redraw()
 	g.hud_label.visible = g.state not in ["title", "help"]
-	g.hp_bar.visible = g.hud_label.visible
-	g.message_label.text = g.message if g.message_time > 0.0 and g.tutorial_step >= 3 else ""
-	var show_tutorial = g.state == "playing" and g.tutorial_step < 3
+	g.hp_bar.visible = g.hud_label.visible and not g.blocks.on()
+	g.message_label.text = g.message if g.message_time > 0.0 and (g.tutorial_step >= 3 or g.blocks.on()) else ""
+	var show_tutorial = g.state == "playing" and g.tutorial_step < 3 and g.message_label.text == ""
 	g.tutorial_panel.visible = show_tutorial
 	g.tutorial_label.visible = show_tutorial
 	if show_tutorial:

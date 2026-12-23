@@ -29,6 +29,7 @@ func _best_rank(i: int) -> String:
 	return String(g.save.get_value("ranks", "rank_%d" % i, ""))
 
 func _load_room(i: int) -> void:
+	g.blocks.leave()
 	g.room_index = i
 	var hearts: Array = []
 	var room_objects: Array = []
@@ -79,6 +80,12 @@ func _load_room(i: int) -> void:
 		g.boss_started = bool(r.get("boss", false))
 		g.boss_defeated = false
 		g.tutorial_step = 3
+	_start_room_state(room_objects, hearts)
+	var br = _best_rank(i)
+	g.ui._show_message(g.room_name + ("  ·  melhor rank: " + br if br != "" else ""), 2.6)
+
+## Zera o que nao depende da sala: tempo, vida, portais, tiros, efeitos.
+func _start_room_state(room_objects: Array, hearts: Array) -> void:
 	g.room_time = 0.0
 	g.room_deaths = 0
 	g.room_gems_start = g.gems_collected
@@ -104,8 +111,6 @@ func _load_room(i: int) -> void:
 		g.pickups.append({"pos": Vector2(h[0], h[1]), "vel": Vector2.ZERO, "kind": "heart",
 			"life": 9999.0, "still": true, "portal_cd": 0.0, "portal_inside": false})
 	g.camera_sys._snap_camera()
-	var br = _best_rank(i)
-	g.ui._show_message(g.room_name + ("  ·  melhor rank: " + br if br != "" else ""), 2.6)
 
 func _gate_unlocked() -> bool:
 	if g.room_guard == "":

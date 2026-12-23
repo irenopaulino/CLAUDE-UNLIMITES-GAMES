@@ -49,10 +49,16 @@ caminho.
 
 Meta do Ireno (2026-12-23): uns 45 minutos por fase contando as mortes, e o
 jogo todo bem acima de 2h30. Base para todas as fases: `LEVEL-DESIGN-BASE.md`.
-Fase 1, com 36 salas: `FASE-1-LEVEL-DESIGN.md` (proposta, aguarda aprovação).
-Jogável em blocos: `fase-1-blocos.html`. Testes automáticos em
+Fase 1, com 36 salas: `FASE-1-LEVEL-DESIGN.md` (regras e salas 1.1 a
+2.7 aprovadas em 2026-12-23). As 36 em blocos no navegador: `fase-1-blocos.html`.
+No Godot, 1.1 a 2.7 em blocos: menu "Fase 1 em blocos (teste)", código em
+`scripts/blocks/`. As regras novas valem só ali; as salas antigas não mudaram.
+Falta: testar com pessoas, depois montar 3.1 em diante. Testes automáticos em
 `planejamento/simulador/`. Arte de cenário só depois das salas testadas.
-Bug aberto: o portal às vezes solta o mago dentro do chão e ele cai do mundo.
+
+Mudar sala: edite `salas.js`, rode `node planejamento/simulador/exporta.js` e
+confira com `godot --headless --path . -s planejamento/simulador/confere_godot.gd`
+(joga as soluções no jogo) e `bug_portal.gd` (saída do portal nunca dentro da pedra).
 
 ## Pixel art
 

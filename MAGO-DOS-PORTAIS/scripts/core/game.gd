@@ -3,6 +3,7 @@ extends Node2D
 ##
 ## Arquitetura: este arquivo guarda o ESTADO do jogo e o loop principal.
 ## Cada sistema vive no seu modulo e recebe `g` (este no) no construtor:
+##   blocks/   Fase 1 em blocos: regras novas, salas 1.1 a 2.7, sem arte
 ##   rooms/    dados das salas + carregador/rank/portao
 ##   portal/   par de portais e regras de travessia
 ##   player/   mago (mira, movimento, dano, respawn)
@@ -41,6 +42,9 @@ const CameraSystem := preload("res://scripts/core/camera_system.gd")
 const Renderer := preload("res://scripts/render/renderer.gd")
 const QaTests := preload("res://scripts/qa/qa_tests.gd")
 const ObjectSystem := preload("res://scripts/objects/object_system.gd")
+const BlockRooms := preload("res://scripts/blocks/block_rooms.gd")
+const BlockEnemies := preload("res://scripts/blocks/block_enemies.gd")
+const BlockRender := preload("res://scripts/blocks/block_render.gd")
 
 # Sistemas (instanciados no _ready)
 var rooms: RefCounted
@@ -59,9 +63,12 @@ var camera_sys: RefCounted
 var renderer: RefCounted
 var qa: RefCounted
 var objects_sys: RefCounted
+var blocks: RefCounted
+var block_enemies: RefCounted
+var block_render: RefCounted
 
 # Estado do jogo (unica fonte; sistemas leem/escrevem aqui)
-var state := "title" # title | help | playing | paused | hint | roomclear | gameover | win
+var state := "title" # title | help | playing | paused | hint | roomclear | gameover | win | blockend
 var sprites: Dictionary = {}
 var scene_sprites: Dictionary = {}
 var mage_sprites: Dictionary = {}
@@ -146,6 +153,8 @@ var jump_queued := false
 # UI
 var hud_layer: CanvasLayer
 var hp_bar: ColorRect
+var hp_box: Array = []
+var hearts_ui: Control
 var hud_label: Label
 var message_label: Label
 var tutorial_label: Label
@@ -182,6 +191,9 @@ func _ready() -> void:
 	renderer = Renderer.new(self)
 	qa = QaTests.new(self)
 	objects_sys = ObjectSystem.new(self)
+	blocks = BlockRooms.new(self)
+	block_enemies = BlockEnemies.new(self)
+	block_render = BlockRender.new(self)
 	InputSetup.setup()
 	sprites = PixelArt.sprites()
 	mage_sprites = MageArt.sprites()
@@ -207,6 +219,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	elapsed += delta
+	blocks.tick_clock(delta)
 	if message_time > 0.0:
 		message_time -= delta
 	queue_redraw()
@@ -287,7 +300,15 @@ func _update_playing(delta: float) -> void:
 	mage_anim.update(delta)
 	if state != "playing":
 		return
-	enemies_sys._update_enemies(delta)
+	if blocks.on():
+		var index: int = blocks.index
+		blocks.update(delta)
+		if blocks.index != index or state != "playing": # passou de sala
+			return
+	else:
+		enemies_sys._update_enemies(delta)
+	if mage_death.active():
+		return
 	combat._update_projectiles(delta)
 	if mage_death.active():
 		return
@@ -295,7 +316,8 @@ func _update_playing(delta: float) -> void:
 	combat._update_pickups(delta)
 	objects_sys.update(delta)
 	fx._update_particles(delta)
-	rooms._check_gems_and_gate(delta)
+	if not blocks.on():
+		rooms._check_gems_and_gate(delta)
 
 func _draw() -> void:
 	if renderer != null:

@@ -34,6 +34,11 @@ func _input(event: InputEvent) -> void:
 				g.audio.sfx("gem")
 				g.ui._show_pause()
 				return
+			if g.blocks.on():
+				if code == KEY_R:
+					g.blocks.load_room(g.blocks.index)
+					g.ui._resume_game()
+				return
 			if code >= KEY_0 and code <= KEY_8:
 				g.rooms._load_room(code - KEY_0)
 				g.ui._resume_game()
@@ -103,7 +108,10 @@ func _pointer_down(id: int, screen_pos: Vector2) -> void:
 	var world = _screen_to_world(screen_pos)
 	# Comecou o arrasto em cima de um portal existente? Move so ele.
 	var mode = "pair"
-	if g.portals.blue.active and world.distance_to(g.portals.blue.pos) <= 38.0:
+	# (na fase em blocos nao: seria um segundo portal no mesmo pulo)
+	if g.blocks.on():
+		pass
+	elif g.portals.blue.active and world.distance_to(g.portals.blue.pos) <= 38.0:
 		mode = "blue"
 	elif g.portals.orange.active and world.distance_to(g.portals.orange.pos) <= 38.0:
 		mode = "orange"

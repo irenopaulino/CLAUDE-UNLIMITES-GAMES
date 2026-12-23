@@ -47,7 +47,7 @@ func _damage_enemy(enemy: Dictionary, amount: float, knockback: Vector2) -> void
 			g.boss_defeated = true
 			g.ui._show_message("Guardião derrotado! O portão pode abrir.", 3.4)
 			g.audio.sfx("gate")
-		elif randf() < 0.7:
+		elif not g.blocks.on() and randf() < 0.7:
 			g.pickups.append({"pos": enemy.pos + Vector2(0, -18),
 				"vel": Vector2(randf_range(-35, 35), -130),
 				"kind": "heart", "life": 9.0, "portal_cd": 0.0, "portal_inside": false})

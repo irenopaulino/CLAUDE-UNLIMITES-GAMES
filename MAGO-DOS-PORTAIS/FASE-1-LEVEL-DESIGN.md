@@ -1,7 +1,7 @@
 # Fase 1 · O Calabouço — level design
 
-> Versão 2, de 2026-12-23: 31 salas no caminho e 5 desvios. Proposta, aguarda
-> aprovação do Ireno. Princípios, medidas e regras: `LEVEL-DESIGN-BASE.md`.
+> Versão 2, de 2026-12-23: 31 salas no caminho e 5 desvios. Regras aprovadas
+> pelo Ireno, com as salas 1.1 a 2.7 já em blocos no Godot. Princípios, medidas e regras: `LEVEL-DESIGN-BASE.md`.
 > Jogável em blocos: `fase-1-blocos.html`. Mapas: `planejamento/fase-1/`.
 > Dados: `planejamento/simulador/salas.js`.
 
@@ -140,6 +140,6 @@ a nota de cada sala; "Copiar resultado" manda tudo.
 ## 8. Ordem de construção
 
 1. Jogar em blocos e corrigir.
-2. Regras da base e salas 1.1 a 2.7 no Godot, ainda em blocos.
+2. Regras da base e salas 1.1 a 2.7 no Godot, ainda em blocos. **Feito.**
 3. Teste com gente de fora.
 4. O resto em blocos, novo teste, e só então a arte de cada lugar.

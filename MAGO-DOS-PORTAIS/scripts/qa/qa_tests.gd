@@ -108,8 +108,21 @@ func _run_qa() -> void:
 		frames += 1
 	if frames >= 600 or g.player.hp != g.player.max_hp or g.room_deaths != 1 or g.player.pos != g.checkpoint:
 		failures.append("cena de morte nao devolveu o mago ao checkpoint")
+	# 8) Sair do portal rente ao chao, subindo: nao pode enterrar nem cair do mundo.
+	g.rooms._load_room(0)
+	g.enemies.clear()
+	g.player.pos = Vector2(70, 150)
+	g.player.vel = Vector2(0, -200)
+	g.player.portal_cd = 0.0
+	g.portal._place_pair(Vector2(70, 134), Vector2(130, 100))
+	g.portals.blue.pos = Vector2(70, 134)
+	g.portals.orange.pos = Vector2(130, 224)
+	g.portal._check_portal_for(g.player, "player")
+	g.physics._move_entity(g.player, 1.0 / 60.0, true)
+	if g.player.pos.y > 232.0 or g.player.pos.x < 100.0:
+		failures.append("portal enterrou o mago no chao: %s" % g.player.pos)
 	if failures.is_empty():
-		print("QA PASS: salas/portais (encostou-atravessou sem pulinho/projetil/devolucao/guardiao), parede, gema, mira, pulo duplo e morte OK")
+		print("QA PASS: salas/portais (encostou-atravessou sem pulinho/projetil/devolucao/guardiao), parede, gema, mira, pulo duplo, morte e saida rente ao chao OK")
 		g.get_tree().quit(0)
 	else:
 		for f in failures:

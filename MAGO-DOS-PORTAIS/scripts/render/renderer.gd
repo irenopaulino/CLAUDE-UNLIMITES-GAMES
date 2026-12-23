@@ -27,12 +27,15 @@ func _draw_stick() -> void:
 
 func draw_world() -> void:
 	var cam_left = g.cam_x - Balance.VIEW.x * 0.5
-	_draw_background(cam_left)
-	_draw_signs()
-	_draw_warns()
-	_draw_gate()
-	for solid in g.solids:
-		_draw_solid(solid)
+	if g.blocks.on():
+		g.block_render.draw_room()
+	else:
+		_draw_background(cam_left)
+		_draw_signs()
+		_draw_warns()
+		_draw_gate()
+		for solid in g.solids:
+			_draw_solid(solid)
 	for gem in g.gems:
 		if not gem.taken:
 			var bob = sin(g.elapsed * 4.0 + gem.phase) * 3.0
@@ -49,8 +52,13 @@ func draw_world() -> void:
 		_draw_portal_frame(closing[mini(int(c.t / Balance.PORTAL_FRAME), closing.size() - 1)], c.pos, 1.0)
 	for enemy in g.enemies:
 		if not enemy.dead:
-			_draw_enemy(enemy)
+			if g.blocks.on():
+				g.block_render.draw_enemy(enemy)
+			else:
+				_draw_enemy(enemy)
 	_draw_player()
+	if g.blocks.on():
+		g.block_render.draw_charge()
 	for p in g.projectiles:
 		if p.friendly:
 			_draw_spell(p)
@@ -356,20 +364,24 @@ func _draw_drag_preview() -> void:
 			var pts = g.portal._portal_pair_points(g.drag.start, g.drag.current)
 			blue_pos = pts.blue
 			orange_pos = pts.orange
+		var refused: bool = g.blocks.on() and g.blocks.refusal(blue_pos, orange_pos) != ""
 		# Anel ao redor do dedo: destino visivel mesmo com o dedo em cima.
 		g.draw_arc(g.drag.current, 30.0, 0, TAU, 40, Color(1, 1, 1, 0.85), 2.5)
 		# Anel de alcance ao redor do mago.
 		_draw_dashed_circle(g.player.pos + Vector2(0, -16), Balance.PORTAL_RANGE,
 			Color(0.35, 0.78, 1.0, 0.28))
-		_draw_dashed_line(blue_pos, orange_pos, Color(1, 1, 1, 0.75))
-		_draw_portal_at(blue_pos, Balance.BLUE, g.elapsed, 0.75)
-		_draw_portal_at(orange_pos, Balance.ORANGE, g.elapsed, 0.9)
+		_draw_dashed_line(blue_pos, orange_pos, Color("#ff3b4e") if refused else Color(1, 1, 1, 0.75))
+		_draw_portal_at(blue_pos, Balance.BLUE, g.elapsed, 0.3 if refused else 0.75)
+		_draw_portal_at(orange_pos, Balance.ORANGE, g.elapsed, 0.3 if refused else 0.9)
 		return
 	if g.tutorial_step == 0:
 		# Dedo animado ensinando o arrasto, perto do mago.
 		var t = fposmod(g.elapsed, 1.6) / 1.6
 		var p0: Vector2 = g.player.pos + Vector2(34, -62)
 		var p1 = p0 + Vector2(92, -44)
+		if g.blocks.on(): # so o gesto, dentro da cela: a saida o jogador descobre
+			p0 = g.player.pos + Vector2(0, -14)
+			p1 = p0 + Vector2(62, -78)
 		_draw_dashed_line(p0, p1, Color(1, 1, 1, 0.8))
 		_draw_portal_at(p0, Balance.BLUE, g.elapsed, 0.55)
 		_draw_portal_at(p1, Balance.ORANGE, g.elapsed, 0.55)

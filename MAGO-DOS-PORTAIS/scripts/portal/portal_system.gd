@@ -42,6 +42,8 @@ func _assist_point(p: Vector2, other: Variant) -> Vector2:
 func _snap_target(p: Vector2) -> Vector2:
 	# Ima leve (raio curto): ajuda a acertar o ponto util sem tirar
 	# o portal de onde o dedo esta.
+	if g.blocks.on() and p.distance_to(g.player.pos + Vector2(0, -13.5)) < 36.0:
+		return g.player.pos + Vector2(0, -14) # perto do mago: abre nele
 	var best = p
 	var best_d = 30.0
 	for gem in g.gems:
@@ -73,6 +75,8 @@ func _portal_pair_points(start: Vector2, end: Vector2) -> Dictionary:
 
 func _place_pair(start: Vector2, end: Vector2) -> bool:
 	var pts = _portal_pair_points(start, end)
+	if g.blocks.on() and not g.blocks.try_open(pts.blue, pts.orange):
+		return false
 	_leave_closing()
 	g.portals.blue.pulse = 0.0
 	g.portals.orange.pulse = 0.0
@@ -155,8 +159,14 @@ func _check_portal_for(e: Dictionary, who: String) -> bool:
 						break
 				if placed != Vector2.INF:
 					break
-			e.pos = placed if placed != Vector2.INF else \
-				exit_portal.pos + Vector2(0, e.size.y * 0.5 if e.has("size") else 0.0)
+			if placed == Vector2.INF:
+				placed = exit_portal.pos + Vector2(0, e.size.y * 0.5 if is_entity else 0.0)
+			if is_entity:
+				placed = _out_of_solids(placed, e.size)
+				if not _fits(placed, e.size): # fresta menor que o corpo: so magia passa
+					e.portal_cd = 0.3
+					return false
+			e.pos = placed
 			e.portal_inside = true
 			e.vel = Vector2.ZERO if is_entity and in_speed <= 20.0 else move_dir * speed
 			e.portal_cd = 0.45
@@ -180,3 +190,26 @@ func _check_portal_for(e: Dictionary, who: String) -> bool:
 					g.fx._verb_action("virar", "VIROU O INIMIGO", e.pos, 30)
 			return true
 	return false
+
+## A saida testa so o centro do corpo; aqui pes e cabeca saem do piso e do teto.
+## Sem isto o mago nascia enterrado e a colisao o jogava para fora do mundo.
+func _out_of_solids(pos: Vector2, size: Vector2) -> Vector2:
+	for s in g.solids:
+		if not Rect2(pos.x - size.x * 0.5, pos.y - size.y, size.x, size.y).intersects(s):
+			continue
+		if pos.y - s.position.y < 22.0:
+			pos.y = s.position.y
+		elif s.end.y - (pos.y - size.y) < 22.0:
+			pos.y = s.end.y + size.y + 0.1
+		elif pos.x + size.x * 0.5 - s.position.x < 1.0: # raspao na lateral
+			pos.x = s.position.x - size.x * 0.5 - 0.1
+		elif s.end.x - (pos.x - size.x * 0.5) < 1.0:
+			pos.x = s.end.x + size.x * 0.5 + 0.1
+	return pos
+
+func _fits(pos: Vector2, size: Vector2) -> bool:
+	var body := Rect2(pos.x - size.x * 0.5 + 0.5, pos.y - size.y + 1.0, size.x - 1.0, size.y - 2.0)
+	for s in g.solids:
+		if body.intersects(s):
+			return false
+	return true
