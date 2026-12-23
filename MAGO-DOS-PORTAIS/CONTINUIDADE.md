@@ -45,6 +45,13 @@ caminho.
 - **Próximo:** veredito da Fase 1, portar o HTML para a Godot sem refazer
   do zero, escolher habilidades e estrutura.
 
+## Level design
+
+Meta do Ireno (2026-12-23): uns 45 minutos por fase contando as mortes, e o
+jogo todo bem acima de 2h30. Plano da Fase 1, com 29 salas, regras,
+balanceamento e mapas: `FASE-1-LEVEL-DESIGN.md` (proposta, aguarda aprovação).
+Arte de cenário só depois das salas testadas em blocos.
+
 ## Pixel art
 
 Arte é uns 60% do jogo. Pixel art é desenho feito pixel a pixel numa
