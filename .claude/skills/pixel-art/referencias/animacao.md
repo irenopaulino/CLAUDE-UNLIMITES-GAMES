@@ -36,6 +36,13 @@ barra, ponta do chapéu e barba.
 - O braço livre balança ao contrário do braço que segura o cajado. Cajado e mão andam juntos.
 - Barra abre quando as pernas abrem e fecha quando elas se cruzam.
 
+## Parado respirando (6 quadros, uns 1,5 s por respiração)
+- Pés, barra e o que apoia no chão (cajado e a mão dele) não saem do lugar.
+- O peito abre 1 pixel de cada lado e a cabeça sobe; depois murcha e ela desce. Dois pixels no total.
+- Segure os extremos (cheio e vazio) uns 400 ms e passe rápido pelo meio, 160 ms por quadro.
+- Ponta e aba do chapéu mudam um quadro **depois** da cabeça e no mesmo sentido dela. No sentido contrário, anula.
+- Pisca a cada duas respirações, por uns 100 ms: o olho em pé (1x2) vira um risquinho deitado (2x1).
+
 ## Efeitos
 - Centro branco (`R`), depois ciano (`r`), depois azul (`q`, `J`).
 - Começa grande e claro, vira anel, vira pontinhos, some. 3 ou 4 quadros.
@@ -47,7 +54,7 @@ barra, ponta do chapéu e barba.
  "quadros": [{"ms": 260, "pecas": [["mago/pe", 34, 136]]}]}
 ```
 Cada peça é `[arquivo sem .txt, x, y]`, e x e y dizem onde a **âncora** cai. A primeira peça fica atrás.
-Veja prontos: `exemplos/andar.json`, `exemplos/pulo_duplo.json`, `exemplos/magia.json`.
+Veja prontos: `exemplos/parado.json`, `exemplos/andar.json`, `exemplos/pulo_duplo.json`, `exemplos/magia.json`.
 
 Sempre abra `tira_de_quadros` e confira: o pé escorrega? Alguma parte some por um quadro só?
 A mão descola do objeto? Alguma peça pula de lugar?
