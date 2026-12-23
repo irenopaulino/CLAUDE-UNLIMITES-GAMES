@@ -63,9 +63,12 @@ barra, ponta do chapéu e barba.
 ## Partículas
 - Golpe, portal e pouso sem partícula ficam secos. Mas cada uma tem que vir de algum lugar: do ponto da pancada,
   da beirada do portal, do pé que bate no chão.
-- **Cor diz o que é:** dourado (`R`,`h`,`g`) é pancada, ciano (`R`,`r`,`q`) é magia, cinza (`z`,`x`) é poeira.
-- Vida de cada uma: cruz de 5, cruz de 3, tracinho, ponto, some. Nunca some grande.
-- Sai rápido e vai freando. Pancada faz arco e cai; magia sobe com rastro embaixo; poeira abre rente ao chão.
+- **Cor diz o que é:** dourado (`R`,`h`,`g`) é pancada, branco e lilás (`R`,`d`,`c`) é magia, cinza (`z`,`x`) é poeira.
+- Vida de cada uma: ponto, cruz de 3, estrela de 5 ou 7, cruz de 3, ponto, some. Nunca some grande.
+- Sai rápido e vai freando. Pancada faz arco e cai; poeira abre rente ao chão.
+- **Brilho de magia não cai:** sai rápido, freia, flutua e pisca no lugar até apagar.
+  Azul, caindo em arco e com rabinho embaixo vira **gota de água**.
+- **Portal no chão tem o meio escuro** (`P`) e a borda acesa. Meio azul liso vira poça.
 - Misture 2 ou 3 grandes com várias pequenas, saindo em quadros diferentes e **sem espelhar** os dois lados.
 - Não tampe o rosto. Anel e poeira ficam atrás do boneco.
 - Teste no tamanho do jogo: partícula de 1 pixel quase não aparece, só serve para o fim da vida.
