@@ -43,6 +43,18 @@ barra, ponta do chapéu e barba.
 - Ponta e aba do chapéu mudam um quadro **depois** da cabeça e no mesmo sentido dela. No sentido contrário, anula.
 - Pisca a cada duas respirações, por uns 100 ms: o olho em pé (1x2) vira um risquinho deitado (2x1).
 
+## Levar dano (uns 700 ms)
+1. **Clarão:** um quadro só, 70 ms, com o boneco inteiro numa cor clara e o contorno da pele. Mesma silhueta do quadro seguinte.
+2. **Tranco:** corpo no ar indo para trás, olho apertado, braço livre jogado. O chapéu sobe 2 pixels e aparece a testa.
+3. **Pouso achatado**, com o olho ainda apertado, e volta ao parado.
+
+## Morrer
+- A morte tem que contar algo do personagem. O mago vive de portais, então um portal engole ele e sobra o chapéu.
+- Ordem: dano, cansaço (segure 400 ms, é o que dá pena), some rápido, silêncio, e a última imagem parada mais de 1 s.
+- Para afundar em algo: desça o boneco e corte na linha do meio do buraco. O buraco fica atrás dele e só a
+  **beirada de cá** (`abismo_frente`) passa na frente.
+- O que cai bate achatado, quica pouco e assenta. Não vira do avesso nem gira.
+
 ## Efeitos
 - Centro branco (`R`), depois ciano (`r`), depois azul (`q`, `J`).
 - Começa grande e claro, vira anel, vira pontinhos, some. 3 ou 4 quadros.
@@ -54,7 +66,8 @@ barra, ponta do chapéu e barba.
  "quadros": [{"ms": 260, "pecas": [["mago/pe", 34, 136]]}]}
 ```
 Cada peça é `[arquivo sem .txt, x, y]`, e x e y dizem onde a **âncora** cai. A primeira peça fica atrás.
-Veja prontos: `exemplos/parado.json`, `exemplos/andar.json`, `exemplos/pulo_duplo.json`, `exemplos/magia.json`.
+Veja prontos: `exemplos/parado.json`, `exemplos/andar.json`, `exemplos/pulo_duplo.json`, `exemplos/magia.json`,
+`exemplos/dano.json`, `exemplos/morte.json`.
 
 Sempre abra `tira_de_quadros` e confira: o pé escorrega? Alguma parte some por um quadro só?
 A mão descola do objeto? Alguma peça pula de lugar?
