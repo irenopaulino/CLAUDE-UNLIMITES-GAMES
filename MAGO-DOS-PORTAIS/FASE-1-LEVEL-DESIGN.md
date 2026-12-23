@@ -1,153 +1,111 @@
 # Fase 1 · O Calabouço — level design
 
-> Plano de 2026-12-23, em papel. Ainda não está no jogo e ninguém jogou.
-> Tempos e mortes são estimativas até o teste com gente.
-> Mapas: `planejamento/fase-1/mapa-1.png` a `mapa-7.png`. Dados e conferência
-> das medidas: `planejamento/fase-1/salas.py`.
+> Versão 2, de 2026-12-23: 31 salas no caminho e 5 desvios. Proposta, aguarda
+> aprovação do Ireno. Princípios, medidas e regras: `LEVEL-DESIGN-BASE.md`.
+> Jogável em blocos: `fase-1-blocos.html`. Mapas: `planejamento/fase-1/`.
+> Dados: `planejamento/simulador/salas.js`.
 
-## 1. Meta
+## 1. Tempo
 
-- Uma fase dura **45 minutos** para quem joga pela primeira vez: uns 30 de
-  tempo limpo e uns 13 de mortes.
-- Cinco fases dão **3h45** só no caminho principal. Baús escondidos e rank
-  vêm por cima. O jogo não pode acabar em duas horas.
-- Speedrun não conta. Mede-se com 3 a 5 pessoas que nunca jogaram.
+- Meta: 45 minutos na primeira vez, contando os erros.
+- Estimativa do caminho: 45 minutos, supondo 100 s por puzzle, 50 s por
+  precisão, 60 s por combate e 4 min por chefe. Os desvios somam uns 5.
+- **É conta, não medida.** O robô, que já sabe tudo, faz as 36 salas em 6
+  minutos. O resto é a pessoa pensar e errar, e só o cronômetro mostra.
+- Se der menos, entram salas novas. Não se estica corredor.
 
-## 2. O que o mago alcança (medido com os números do jogo)
+## 2. O que o teste pegou
 
-| Movimento | Alcance |
+| Problema | Correção |
 |---|---|
-| Pulo | 122 px de largura, 67 de altura |
-| Pulo duplo | 212 de largura, 103 de altura |
-| Portal | 265 a partir do mago |
-| Queda que machuca inimigo | mais de 69 px |
-| Queda que mata goblin | uns 143 px |
+| Vários fossos "de portal" da versão 1 dava para pular (o pulo duplo cruza 240) | Vãos refeitos pela régua |
+| 4.3: morto o primeiro cultista, o segundo ficava invencível | Entrou um dardo, que nunca acaba |
+| 3.1: a caixa podia ficar presa atrás da grade | Caixa volta ao lugar |
+| 4.2: dava para acertar a alavanca sem usar a fresta | Alavanca dentro de pedra oca |
+| 2.6: a corrente estava longe demais para a magia | Corrente mais perto |
+| 3.5: o goblin saía de cima do botão | O cercado inteiro virou botão |
+| 4.1: o cultista do alto não via o mago | Foi para a beira |
+| Guardião nascia entalado na plataforma | Plataformas mais altas |
+| Quase todas as travessias com 97% de acerto | Vãos maiores, túneis, dois pares |
 
-Todo fosso cai numa destas medidas, para o jogador ler de longe:
+No jogo do Godot apareceu um **bug real**: em 6 de 132 travessias sorteadas, o
+mago saiu do portal dentro do chão e foi jogado para fora do mundo. Falta
+corrigir em `scripts/portal/portal_system.gd`.
 
-| Fosso | Resposta |
-|---|---|
-| até 100 | pulo |
-| 160 a 170 | pulo duplo |
-| 210 a 240 | portal |
-| 320 | pulo e portal no ar |
-| 480 a 500 | apoio no meio, ou dois pares no ar |
+## 3. As 36 salas
 
-## 3. Problemas encontrados no jogo de hoje
+| Sala | Tipo | O que ela pergunta |
+|---|---|---|
+| **1.1 O selo racha** | Puzzle | Como sair de uma cela sem porta? |
+| **1.2 Por cima da runa** | Puzzle | A runa corta a linha. E se eu pular antes? |
+| **1.3 Teto baixo** | Precisão | Não dá para pular aqui. E agora? |
+| **2.1 Curto, médio, longo** | Precisão | Qual movimento serve para cada fosso? |
+| **2.2 Por baixo, por cima** | Puzzle | Por onde a linha passa aqui? |
+| **2.3 Empurrão** | Combate | A magia não fere. O que fere? |
+| **2.4 Ache a runa apagada** | Puzzle | Em que altura está a brecha? |
+| **2.5 Ilhas no ar** | Precisão | Consigo mirar no meio do pulo? |
+| **2.6 O candelabro** | Puzzle | O que nesta sala pode virar chão? |
+| **2.7 Prova: a ronda** | Precisão | Tudo isso com guarda e runa piscando? |
+| **3.1 A caixa atravessa** | Puzzle | E se não for eu a atravessar? |
+| **3.2 Eu ou a caixa?** | Puzzle | Quem vai primeiro? |
+| **3.3 Que tombo** | Combate | De que altura ele precisa cair? |
+| **3.4 Caixa na cabeça** | Puzzle | Este é pesado demais para o portal. E a caixa? |
+| **3.5 O goblin no botão** | Puzzle | Não tem caixa. O que mais pesa? |
+| **3.6 Prova: a mesma caixa** | Puzzle | Dois botões e uma caixa só? |
+| **3.7 Devolva o dardo** | Armadilha | A armadilha pode trabalhar para mim? |
+| **O Guardião** | Chefe | Só o tiro dele fere ele. Como? |
+| **4.1 Laranja atrás dele** | Combate | De que lado o tiro precisa sair? |
+| **4.2 Magia pela fresta** | Puzzle | Eu não caibo ali. E a minha magia? |
+| **4.3 Fogo cruzado** | Puzzle | Atrás dele tem parede. Quem mais atira? |
+| **4.4 Corredor de dardos** | Precisão | Qual é o ritmo? |
+| **4.5 Porta com tempo** | Precisão | Dá tempo? |
+| **4.6 Prova: o posto** | Combate | Guarda, fresta e fosso, na sequência? |
+| **5.1 Dois pares no ar** | Precisão | Até onde vai o poder novo? |
+| **5.2 O fogo respira** | Precisão | Corro ou espero? |
+| **5.3 Cão na lava** | Combate | Ele é mais rápido. Onde abro o azul? |
+| **5.4 A caixa boia** | Puzzle | E se eu levar o meu próprio chão? |
+| **5.5 A lava persegue** | Precisão | Decido rápido com a lava atrás? |
+| **5.6 Prova: a fornalha** | Puzzle | Tudo junto, até a porta do chefe? |
+| **O Olho-Polvo** | Chefe | Devolvo o raio com ele sumindo? |
+| **D1 O outro lado** | Precisão | Vi o baú na 1.3. Agora eu alcanço? |
+| **D2 Três batidas** | Precisão | Consigo entrar no ritmo das runas? |
+| **D3 Um pesa, outro cai** | Puzzle | Caixa e goblin: quem fica em qual botão? |
+| **D4 Contra o relógio** | Precisão | E com o dobro do caminho? |
+| **D5 Sem chão** | Precisão | Dois pares, três ilhas, nenhum erro? |
 
-1. **O Guardião morre em 1,5 segundo** só com magia direta (testado).
-2. **O goblin morre em meio segundo** (testado). Sozinho não é desafio.
-3. **Emendar portais no ar cruza mais de 400 px** (testado) e pula a sala.
-4. **Portal atravessa qualquer parede.** Sem bloqueio, não existe labirinto.
-5. **Vida de 100 com dano de 8** aceita uns 12 golpes. Quase ninguém morre.
-
-## 4. Regras novas
-
-1. **Runa acesa corta o portal.** Se a linha entre azul e laranja cruza runa
-   acesa, a linha fica vermelha e o portal não abre. Runa apagada deixa
-   passar. Grade fechada também é de runa.
-2. **Um par de portais por salto.** Recarrega ao pisar no chão. O segundo par
-   no ar é a habilidade ganha depois do Guardião.
-3. **Vida em 4 corações.** Golpe ou armadilha tira 1. Armadilha e fosso
-   devolvem o mago ao último chão firme.
-4. **Inimigo com escudo tranca a saída.** Não dá para passar correndo.
-5. **Morreu, voltou na hora**, na entrada da sala ou no meio das longas.
-   A espera depois da morte não passa de 2 segundos.
-
-## 5. Como cada ideia é ensinada
-
-Quatro passos, a estrutura usada nos Mario 3D: aparece segura, complica,
-surpreende, vira prova. Nada de texto explicando o que a sala pode mostrar.
+## 4. Como cada ideia cresce
 
 | Ideia | Segura | Complica | Surpreende | Prova |
 |---|---|---|---|---|
-| Atravessar | 1.1 | 1.2, 1.3 | 2.5 no ar | 2.6 |
-| Runa | 1.1 | 1.2, 2.2 | 2.4 três alturas | 2.6 pisca |
-| Caixa | 3.1 | 3.2 | 3.5 vira escudo | 3.6 |
-| Derrubar | 2.2 no fosso | 3.3 | 3.4 caixa na cabeça | 3.6 |
-| Devolver tiro | 3.7 | Guardião, 4.1 | 4.3 um acerta o outro | 4.5 |
-| Alavanca | 3.7 | 4.2 | 4.5 pela fresta | 5.6 |
-| Dois pares no ar | 5.1 | 5.4 | 5.5 com a caixa | 5.6 |
+| Atravessar | 1.1 | 1.3, 2.1 | 2.5 no ar | 2.7 |
+| Runa | 1.1 | 1.2, 2.2 | 2.4 três alturas | 2.7 pisca |
+| Cenário | 2.6 candelabro | 3.7 dardo | 4.3 dardo no inimigo | 5.4 caixa boia |
+| Peso | 3.1 | 3.2 | 3.5 goblin | 3.6 |
+| Derrubar | 2.3 | 3.3 | 3.4 caixa na cabeça | 5.3 |
+| Devolver tiro | 3.7 | Guardião, 4.1 | 4.3 | 4.6, Olho-Polvo |
+| Alavanca | 2.6 | 4.2 pela fresta | 4.5 com tempo | 5.6 |
+| Dois pares | 5.1 | 5.2 | 5.5 com pressa | 5.6 |
 
-## 6. Inimigos
+**Respiros:** 2.1, 3.1, 3.7, 5.1. **Picos:** 2.7, 3.6, Guardião, 4.6, 5.6 e
+Olho-Polvo.
 
-Inimigo solto só incomoda. O desafio é onde ele está e o que tem em volta.
+## 5. Desvios e segredos
 
-| Inimigo | Entra | Papel | Como cai |
-|---|---|---|---|
-| Caveira | 1.1 | Trava o caminho | Magia; com escudo, tiro devolvido ou caixa |
-| Goblin | 2.2 | Empurra para o fosso | Magia, fosso, queda |
-| Aranha | 2.3 | Tapa o arco do pulo | Magia |
-| Morcego | 2.4 | Persegue quem hesita no ar | Magia |
-| Cultista | 3.4 | Atira de longe | Tiro devolvido ou caixa |
-| Cão infernal | 5.3 | Rápido, não dá tempo de pensar | Lava, pelo portal |
+Aparecem antes de dar para resolver, ficam fora do caminho e voltam por atalho.
 
-No máximo **um inimigo novo por sala** e **três ativos na tela**. A sala que
-estreia inimigo não estreia armadilha.
+| Desvio | Visto na | Abre com |
+|---|---|---|
+| D1 O outro lado | 1.3 | Dois pares |
+| D2 Três batidas | 2.7 | Nada, só habilidade |
+| D3 Um pesa, outro cai | 3.6 | Nada, só cabeça |
+| D4 Contra o relógio | 4.5 | Nada, só habilidade |
+| D5 Sem chão | 5.2 | Dois pares |
 
-## 7. Armadilhas
+As 5 primeiras gemas ficam no caminho (baús 1.2, 2.7, 3.6 e 2 do Guardião),
+porque a Fornalha depende da habilidade. Depois: baús 4.6 e 5.6 (vale 2) e 2 do
+Olho-Polvo. Segredos (1.3, 2.4, 3.3, 4.4, 5.3) e desvios contam à parte.
 
-Toda armadilha avisa antes e tem ritmo fixo, para o erro ser do jogador.
-
-| Armadilha | Entra | Aviso | Ritmo |
-|---|---|---|---|
-| Fosso | 1.3 | Borda clara | — |
-| Espinho | 1.3 | Sempre visível | — |
-| Runa que pisca | 2.6 | Treme antes de acender | 2 s acesa, 2 s apagada |
-| Dardo | 3.5 | Boca brilha 0,4 s | a cada 2,2 s |
-| Fogo | 4.4 | Fagulha 0,5 s | 1,6 s apagado, 1,4 s aceso |
-| Lava | 5.2 | Brilho e bolha | — |
-| Lava que sobe | 5.4 | Tremor | devagar, sempre igual |
-
-## 8. As 29 salas
-
-| Sala | O que ela pergunta | Limpo | Mortes |
-|---|---|---|---|
-| **1.1 O selo racha** | Como sair de uma cela sem porta? | 45 s | 0 |
-| **1.2 Por cima da runa** | A linha corta a runa. E se eu pular antes? | 60 s | 0 |
-| **1.3 Largo demais** | Este fosso o pulo não alcança. E agora? | 75 s | 1 |
-| **2.1 Curto, médio, longo** | Qual movimento para cada fosso? | 45 s | 0 |
-| **2.2 Por baixo e por cima** | Por onde a linha passa? | 55 s | 1 |
-| **2.3 Aranhas no fosso** | Pular agora ou limpar o caminho? | 60 s | 1 |
-| **2.4 Ache a runa apagada** | Em que altura está a brecha? | 60 s | 1 |
-| **2.5 Portal no ar** | E se eu abrir o portal durante o pulo? | 70 s | 2 |
-| **2.6 Prova: a ronda** | Consigo tudo isso com guarda e runa piscando? | 70 s | 2 |
-| **3.1 A caixa atravessa** | E se não for eu a atravessar? | 50 s | 0 |
-| **3.2 A caixa no fosso** | Levo a caixa ou vou primeiro? | 60 s | 1 |
-| **3.3 Que tombo** | A magia não fere. O que fere? | 60 s | 1 |
-| **3.4 Caixa na cabeça** | O que mais posso derrubar? | 65 s | 1 |
-| **3.5 A caixa é escudo** | Como avanço contra os dardos? | 65 s | 1 |
-| **3.6 Prova: dois botões** | Em que ordem uso as caixas? | 80 s | 2 |
-| **3.7 Devolva o dardo** | A armadilha pode trabalhar para mim? | 50 s | 0 |
-| **O Guardião** | Só o tiro dele fere ele. Como? | 110 s | 3 |
-| **4.1 Laranja atrás dele** | De que lado o tiro precisa sair? | 60 s | 1 |
-| **4.2 Magia pela fresta** | Alcanço o que não posso tocar? | 65 s | 1 |
-| **4.3 Fogo cruzado** | Consigo fazer um acertar o outro? | 65 s | 2 |
-| **4.4 Corredor de dardos** | Qual é o ritmo? | 65 s | 2 |
-| **4.5 Prova: o posto** | Guarda, fresta e fosso, em sequência | 85 s | 2 |
-| **5.1 Dois pares no ar** | Até onde vai o poder novo? | 55 s | 1 |
-| **5.2 O fogo respira** | Corro ou espero? | 55 s | 1 |
-| **5.3 Cão na lava** | Ele é mais rápido. Onde abro o azul? | 60 s | 1 |
-| **5.4 A lava sobe** | Decido o próximo salto sob pressão? | 60 s | 2 |
-| **5.5 A caixa boia** | E se eu fizer o meu próprio chão? | 70 s | 1 |
-| **5.6 Prova: a fornalha** | Tudo junto, até a porta do chefe | 100 s | 3 |
-| **O Olho-Polvo** | Devolvo o raio com ele sumindo? | 150 s | 4 |
-| **Total** | | **32,8 min** | **38** |
-
-Cada morte custa uns 20 segundos, o que leva o total a **45,5 minutos**.
-
-## 9. Ritmo da fase
-
-A dificuldade sobe em dente de serra: a prova no fim de cada lugar aperta, e a
-primeira sala do lugar seguinte alivia, sem perigo ou quase.
-
-- **Mais calmas:** 2.1, 3.1, 3.7 (respiro antes do Guardião, e já ensina o
-  que ele cobra), 5.1.
-- **Picos:** 2.6, 3.6, Guardião, 4.5, 5.6, Olho-Polvo.
-- **Pausa boa no celular:** cada lugar leva de 3 a 10 minutos. O jogo salva a
-  cada sala.
-
-## 10. Chefes
+## 6. Chefes
 
 **Guardião.** Magia direta não fere. Azul na frente do tiro, laranja atrás
 dele: o tiro sai na mesma direção e o acerta por trás. Cai com **8 tiros
@@ -162,56 +120,26 @@ devolvidos**.
 - Ele some e aparece em outro lugar. Abaixo da metade da vida, três raios por
   aparição e um sumiço falso.
 
-## 11. Gemas e segredos
 
-Só baú e chefe dão gema. A trilha de gemas da versão de hoje sai.
+No teste em blocos os dois estão simplificados: o Guardião atira 1 e depois 2
+tiros, e o Olho-Polvo solta um raio por vez, sem sumiço falso.
 
-| De onde | Gemas |
-|---|---|
-| Baús do caminho 1.2, 2.6 e 3.6 | 3 |
-| Guardião | 2 → **5: abre a habilidade** |
-| Baús 4.5 e 5.6 (este vale 2) | 3 |
-| Olho-Polvo | 2 → **10: abre outra na Fase 2** |
-| Segredos 1.3, 2.4, 3.3, 4.4 e 5.3 | 5, fora da conta do caminho |
+## 7. Como saber se deu certo
 
-A habilidade do meio da fase precisa estar garantida, porque a Fornalha
-depende dela. Por isso as 5 primeiras gemas ficam no caminho.
-
-## 12. Como saber se deu certo
-
-O jogo grava, por sala: tempo limpo, tempo real, mortes e onde morreu.
+Três a cinco pessoas que nunca jogaram. A página grava tempo, golpes, mortes e
+a nota de cada sala; "Copiar resultado" manda tudo.
 
 | Sinal | Ajuste |
 |---|---|
 | Menos da metade do tempo previsto | Falta desafio |
-| Mais que o dobro | Confusa: mostrar melhor a pergunta |
-| Mais de 5 mortes numa sala | Aliviar ou pôr checkpoint |
-| 2 pessoas erram igual no mesmo ponto | A sala explica mal, não é culpa delas |
-| Alguém passa sem usar a ideia da sala | Fechar o atalho, ou assumir como truque |
+| Mais que o dobro, ou pediu dica | Mostrar melhor a pergunta |
+| Mais de 5 mortes numa sala do caminho | Aliviar |
+| "Injusta" de duas pessoas | Refazer a sala |
+| Passou sem usar a ideia | Fechar o atalho ou assumir como truque |
 
-O modo Assist (portal de 1,2 ou 1,6 s) continua igual e não muda o rank.
+## 8. Ordem de construção
 
-## 13. Molde das outras fases
-
-Mesma conta: umas 29 salas, 5 lugares, chefe no meio e no fim, 4 ou 5 ideias.
-Cada fase reaproveita tudo o que o jogador sabe e traz de 2 a 3 ideias novas.
-Tema e lugares das fases 2 a 5: o Ireno define.
-
-## 14. O que precisa ser construído
-
-- **Já está no Godot:** pulo duplo, portais, escudos, goblin, morcego,
-  cultista, Guardião (a refazer) e modo Assist.
-- **Existe no HTML, falta portar:** caixa, botão, alavanca, grade, espinho,
-  dardo, fogo, lava, aranha, caveira, cão, Olho.
-- **Novo:** runa que corta a linha, runa que pisca, recarga no chão, corações,
-  lava que sobe, caixa que boia, gravação por sala, cronômetro.
-
-Ordem: regras da seção 4 e salas 1.1 a 2.6 em blocos, teste, depois o resto em
-blocos, teste com gente de fora, e só então a arte de cada lugar.
-
-## Referências
-
-- Estrutura em quatro passos: https://mcvuk.com/business-news/publishing/video-nintendos-level-design-secrets-in-four-steps/
-- Ensinar uma ideia por vez e testar cedo (Portal): https://gamedeveloper.com/design/analysis-of-game-concepts-and-player-learning-in-portal
-  e https://gmtk.substack.com/p/valves-secret-weapon
-- Cada sala como uma pequena história (Celeste): https://gdcvault.com/play/1024307/Level-Design-Workshop-Designing-Celeste
+1. Jogar em blocos e corrigir.
+2. Regras da base e salas 1.1 a 2.7 no Godot, ainda em blocos.
+3. Teste com gente de fora.
+4. O resto em blocos, novo teste, e só então a arte de cada lugar.

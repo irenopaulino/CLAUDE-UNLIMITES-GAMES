@@ -48,9 +48,11 @@ caminho.
 ## Level design
 
 Meta do Ireno (2026-12-23): uns 45 minutos por fase contando as mortes, e o
-jogo todo bem acima de 2h30. Plano da Fase 1, com 29 salas, regras,
-balanceamento e mapas: `FASE-1-LEVEL-DESIGN.md` (proposta, aguarda aprovação).
-Arte de cenário só depois das salas testadas em blocos.
+jogo todo bem acima de 2h30. Base para todas as fases: `LEVEL-DESIGN-BASE.md`.
+Fase 1, com 36 salas: `FASE-1-LEVEL-DESIGN.md` (proposta, aguarda aprovação).
+Jogável em blocos: `fase-1-blocos.html`. Testes automáticos em
+`planejamento/simulador/`. Arte de cenário só depois das salas testadas.
+Bug aberto: o portal às vezes solta o mago dentro do chão e ele cai do mundo.
 
 ## Pixel art
 
