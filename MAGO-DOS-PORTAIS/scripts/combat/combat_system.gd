@@ -25,7 +25,7 @@ func _cast_magic() -> void:
 	if g.cast_cd > 0.0:
 		return
 	g.cast_cd = Balance.MAGIC_COOLDOWN
-	g.player.cast_anim = 0.22
+	g.player.pose.cast = 0.0
 	if g.tutorial_step == 2:
 		g.tutorial_step = 3
 	var center: Vector2 = g.player.pos + Vector2(0, -17)

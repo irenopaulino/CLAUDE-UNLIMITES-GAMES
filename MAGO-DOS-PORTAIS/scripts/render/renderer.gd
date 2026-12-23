@@ -5,6 +5,7 @@ extends RefCounted
 
 const Balance = preload("res://scripts/core/balance.gd")
 const RoomData = preload("res://scripts/rooms/room_data.gd")
+const MageAnim = preload("res://scripts/player/mage_anim.gd")
 
 var g: Node2D
 
@@ -214,19 +215,28 @@ func _draw_sprite(sprite_name: String, center: Vector2, face: int,
 func _draw_player() -> void:
 	if g.state == "gameover":
 		return
-	if g.player.invuln > 0.0 and int(g.elapsed * 14.0) % 2 == 0 and g.state == "playing":
+	# Pisca enquanto invulneravel, mas so depois da pose de dano.
+	var t: Dictionary = g.player.pose
+	if g.player.invuln > 0.0 and t.hurt > MageAnim.HURT_TIME \
+			and int(g.elapsed * 14.0) % 2 == 0 and g.state == "playing":
 		return
-	var sprite_name = "mage_idle"
-	if g.player.cast_anim > 0.0:
-		sprite_name = "mage_cast"
-	elif not g.player.grounded or absf(g.player.vel.x) > 24.0:
-		sprite_name = "mage_run" if int(g.player.anim) % 2 == 0 else "mage_idle"
-	var sq: float = g.player.squash
-	var center: Vector2 = g.player.pos + Vector2(0, -14 + sq * 16.0)
-	_draw_sprite(sprite_name, center, g.player.face, 1.5 * (1.0 + sq * 0.7),
-		Color.WHITE, 1.0 - sq)
-	g.draw_circle(center + Vector2(g.player.face * 15.0, -13), 5.0,
-		Color(0.45, 0.95, 1.0, 0.35))
+	var pose: Dictionary = g.mage_anim.pose()
+	if pose.feet != "":
+		_draw_mage(pose.feet, g.player.pos)
+	_draw_mage(pose.name, g.player.pos + Vector2(0, pose.dy))
+	if t.cast < 0.12:
+		_draw_mage("clarao_0" if t.cast < 0.06 else "clarao_1",
+			g.player.pos + Vector2(g.player.face * 26.0, -16))
+
+## Quadro do mago em escala nativa; `at` e o chao entre os pes.
+func _draw_mage(frame_name: String, at: Vector2) -> void:
+	var frame: Dictionary = g.mage_sprites[frame_name]
+	var origin := at.round()
+	if g.player.face < 0:
+		origin.x += 1.0
+	g.draw_set_transform(origin, 0.0, Vector2(float(g.player.face), 1.0))
+	g.draw_texture(frame.tex, frame.offset)
+	g.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func _draw_enemy(enemy: Dictionary) -> void:
 	var center: Vector2 = enemy.pos + Vector2(0, -enemy.size.y * 0.5)

@@ -38,7 +38,6 @@ func _update_player(delta: float) -> void:
 		axis = 0.0
 	if axis != 0.0:
 		g.player.face = 1 if axis > 0.0 else -1
-		g.player.anim += delta * 9.0 * absf(axis)
 	# Sem inercia: apertou, anda na hora; soltou, para na hora.
 	# Excecoes: empurrao de dano e embalo de portal no ar.
 	g.player.knock_t = maxf(0.0, g.player.knock_t - delta)
@@ -66,17 +65,15 @@ func _update_player(delta: float) -> void:
 		g.player.coyote = 0.0
 		g.player.jump_buffer = 0.0
 		g.audio.sfx("jump")
-		g.player.squash = -0.22
+		g.player.pose.jump = 0.0
 		g.fx._burst(g.player.pos, 7, Color.html("#ccd9ff"), 55.0)
 	var was_grounded: bool = g.player.grounded
 	var fall_speed: float = g.player.vel.y
 	g.physics._move_entity(g.player, delta, true)
 	if not was_grounded and g.player.grounded and fall_speed > 190.0:
-		g.player.squash = 0.26
 		g.audio.sfx("land")
 		g.fx._burst(g.player.pos, 10, Color.html("#aab4e8"), 70.0)
 		g.shake = maxf(g.shake, 1.4)
-	g.player.squash = move_toward(g.player.squash, 0.0, delta * 1.6)
 	g.portal._check_portal_for(g.player, "player")
 	if g.player.pos.y > 340.0:
 		_damage_player(6.0, Vector2.ZERO)
@@ -98,6 +95,7 @@ func _damage_player(amount: float, knockback: Vector2) -> void:
 		return
 	g.player.hp -= amount
 	g.player.invuln = 1.6
+	g.player.pose.hurt = 0.0
 	g.player.knock_t = 0.18
 	g.player.vel += knockback
 	g.audio.sfx("hurt")
@@ -120,6 +118,7 @@ func _die_and_respawn() -> void:
 	g.player.pos = g.checkpoint
 	g.player.vel = Vector2.ZERO
 	g.player.invuln = 1.6
+	g.player.pose.hurt = 9.0
 	g.player.knock_t = 0.0
 	g.portals.blue.active = false
 	g.portals.orange.active = false

@@ -5,6 +5,7 @@ extends RefCounted
 
 const Balance = preload("res://scripts/core/balance.gd")
 const RoomData = preload("res://scripts/rooms/room_data.gd")
+const MageAnim = preload("res://scripts/player/mage_anim.gd")
 
 var g: Node2D
 
@@ -115,7 +116,7 @@ func _reset_run() -> void:
 		"pos": Vector2(150, 232), "vel": Vector2.ZERO, "hp": 100.0, "max_hp": 100.0,
 		"face": 1, "grounded": false, "coyote": 0.0, "jump_buffer": 0.0,
 		"invuln": 0.0, "portal_cd": 0.0, "portal_inside": false,
-		"cast_anim": 0.0, "anim": 0.0, "knock_t": 0.0, "squash": 0.0,
+		"knock_t": 0.0, "pose": MageAnim.new_state(),
 		"size": Vector2(15, 27),
 	}
 	g.portals.blue.active = false

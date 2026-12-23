@@ -21,6 +21,8 @@ extends Node2D
 const Balance := preload("res://scripts/core/balance.gd")
 const InputSetup := preload("res://scripts/input/input_setup.gd")
 const PixelArt := preload("res://scripts/art/pixel_art.gd")
+const MageArt := preload("res://scripts/art/mage_art.gd")
+const MageAnim := preload("res://scripts/player/mage_anim.gd")
 const SaveGame := preload("res://scripts/save/save_game.gd")
 const SynthAudio := preload("res://scripts/audio/synth_audio.gd")
 const RoomManager := preload("res://scripts/rooms/room_manager.gd")
@@ -42,6 +44,7 @@ var rooms: RefCounted
 var ui: RefCounted
 var input: RefCounted
 var player_ctl: RefCounted
+var mage_anim: RefCounted
 var physics: RefCounted
 var portal: RefCounted
 var fx: RefCounted
@@ -56,6 +59,7 @@ var objects_sys: RefCounted
 var state := "title" # title | help | playing | paused | hint | roomclear | gameover | win
 var sprites: Dictionary = {}
 var scene_sprites: Dictionary = {}
+var mage_sprites: Dictionary = {}
 var audio: Node
 var save: RefCounted
 var camera: Camera2D
@@ -158,6 +162,7 @@ func _ready() -> void:
 	ui = UiSystem.new(self)
 	input = PointerInput.new(self)
 	player_ctl = PlayerController.new(self)
+	mage_anim = MageAnim.new(self)
 	physics = Physics.new(self)
 	portal = PortalSystem.new(self)
 	fx = Effects.new(self)
@@ -169,6 +174,7 @@ func _ready() -> void:
 	objects_sys = ObjectSystem.new(self)
 	InputSetup.setup()
 	sprites = PixelArt.sprites()
+	mage_sprites = MageArt.sprites()
 	scene_sprites = PixelArt.scene_sprites()
 	save = SaveGame.new()
 	var saved_assist := float(save.get_value("assist", "portal_life", Balance.PORTAL_LIFE))
@@ -241,7 +247,7 @@ func _update_playing(delta: float) -> void:
 			rings.remove_at(i)
 	player.invuln = maxf(0.0, player.invuln - delta)
 	player.portal_cd = maxf(0.0, player.portal_cd - delta)
-	player.cast_anim = maxf(0.0, player.cast_anim - delta)
+	mage_anim.tick(delta)
 	portals.blue.pulse += delta
 	portals.orange.pulse += delta
 	if portals.blue.active:
@@ -264,6 +270,7 @@ func _update_playing(delta: float) -> void:
 		if Input.is_action_pressed("cast") or cast_held_mouse or cast_held_touch:
 			combat._cast_magic()
 	player_ctl._update_player(delta)
+	mage_anim.update(delta)
 	if state != "playing":
 		return
 	enemies_sys._update_enemies(delta)
