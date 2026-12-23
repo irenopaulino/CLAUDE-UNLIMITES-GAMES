@@ -7,6 +7,7 @@ const Balance = preload("res://scripts/core/balance.gd")
 const RoomData = preload("res://scripts/rooms/room_data.gd")
 
 var g: Node2D
+var touched: Dictionary = {}  # dedo -> botao que ele segura
 
 func _init(game: Node2D) -> void:
 	g = game
@@ -58,6 +59,8 @@ func _input(event: InputEvent) -> void:
 		g.touch_ui_wanted = true
 		g.ui._update_touch_visibility()
 		g.aim_mode = "touch"
+		if _touch_button(event.index, event.position, event.pressed):
+			return
 		if event.pressed:
 			_pointer_down(event.index, event.position)
 		else:
@@ -78,6 +81,31 @@ func _input(event: InputEvent) -> void:
 		else:
 			g.aim_mode = "mouse"
 			g.aim_point = _screen_to_world(event.position)
+
+## Botao do Godot so escuta mouse, e a emulacao fica desligada para o dedo nao
+## contar duas vezes. Aqui cada dedo aperta o seu botao: anda e pula junto.
+func _touch_button(id: int, at: Vector2, down: bool) -> bool:
+	if down:
+		var buttons: Array = [g.btn_jump, g.btn_cast, g.btn_pause] if g.touch_layer.visible else []
+		if g.overlay.visible:
+			buttons = g.overlay_buttons.find_children("*", "Button", true, false)
+		for b in buttons:
+			if not b.is_queued_for_deletion() and b.get_global_rect().has_point(at):
+				touched[id] = b
+				b.self_modulate = Color(1.5, 1.5, 1.5)
+				b.button_down.emit()
+				return true
+		return false
+	if not touched.has(id):
+		return false
+	var held: Variant = touched[id]
+	touched.erase(id)
+	if is_instance_valid(held) and not held.is_queued_for_deletion():
+		held.self_modulate = Color.WHITE
+		held.button_up.emit()
+		if held.is_visible_in_tree() and held.get_global_rect().has_point(at):
+			held.pressed.emit()
+	return true
 
 func _pointer_down(id: int, screen_pos: Vector2) -> void:
 	if g.state in ["title", "help", "gameover", "win"]:

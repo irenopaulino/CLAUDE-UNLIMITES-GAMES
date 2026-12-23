@@ -212,6 +212,8 @@ func _ready() -> void:
 	ui._build_ui()
 	rooms._reset_run()
 	ui._show_title()
+	if "--blocos" in OS.get_cmdline_user_args(): # versao de celular: direto na sala 1.1
+		blocks.start(0)
 	qa_mode = "--qa-test" in OS.get_cmdline_user_args()
 	if qa_mode:
 		call_deferred("_run_qa_deferred")

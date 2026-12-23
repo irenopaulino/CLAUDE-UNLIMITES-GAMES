@@ -21,7 +21,7 @@ const TUTORIAL_SOLIDS := [
 	[1748, 150, 112, 10], [1898, 192, 92, 10],
 ]
 const TUTORIAL_SIGNS := [
-	[90, 196, "Arraste = portais"], [285, 120, "Azul → Laranja: entre!"],
+	[90, 196, "Arraste = portais"], [285, 120, "Azul, depois laranja: entre!"],
 	[1010, 196, "Devolva o tiro pelo portal"], [1500, 196, "Portão = salas de desafio!"],
 ]
 const TUTORIAL_GEMS := [[170,168],[230,140],[326,128],[400,104],[464,92],[520,150],

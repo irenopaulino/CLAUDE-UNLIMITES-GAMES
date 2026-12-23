@@ -56,6 +56,10 @@ No Godot, 1.1 a 2.7 em blocos: menu "Fase 1 em blocos (teste)", código em
 Falta: testar com pessoas, depois montar 3.1 em diante. Testes automáticos em
 `planejamento/simulador/`. Arte de cenário só depois das salas testadas.
 
+Versão de celular: `bash planejamento/celular/monta.sh saida.html` gera um HTML
+único (Android e iPhone) que abre direto na 1.1. Fonte do navegador não tem
+setas nem emoji: texto do jogo só com letras e números.
+
 Mudar sala: edite `salas.js`, rode `node planejamento/simulador/exporta.js` e
 confira com `godot --headless --path . -s planejamento/simulador/confere_godot.gd`
 (joga as soluções no jogo) e `bug_portal.gd` (saída do portal nunca dentro da pedra).

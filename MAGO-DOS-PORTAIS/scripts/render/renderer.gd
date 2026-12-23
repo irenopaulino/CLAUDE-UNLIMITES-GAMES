@@ -18,9 +18,9 @@ func _draw_stick() -> void:
 	var center = g.stick.size * 0.5
 	g.stick.draw_circle(center, 32.0, Color(0.07, 0.08, 0.20, 0.22))
 	g.stick.draw_arc(center, 32.0, 0, TAU, 40, Color(1, 1, 1, 0.35), 1.5)
-	var font = ThemeDB.fallback_font
-	g.stick.draw_string(font, center + Vector2(-24, 4), "◀", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 1, 1, 0.55))
-	g.stick.draw_string(font, center + Vector2(15, 4), "▶", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 1, 1, 0.55))
+	for side in [-1.0, 1.0]:
+		g.stick.draw_colored_polygon(PackedVector2Array([center + Vector2(side * 28, 0),
+			center + Vector2(side * 20, -5), center + Vector2(side * 20, 5)]), Color(1, 1, 1, 0.55))
 	var knob = center + Vector2(g.joy_x * 17.5, 0)
 	g.stick.draw_circle(knob, 14.0, Color(0.35, 0.78, 1.0, 0.5))
 	g.stick.draw_arc(knob, 14.0, 0, TAU, 32, Color(1, 1, 1, 0.65), 1.5)

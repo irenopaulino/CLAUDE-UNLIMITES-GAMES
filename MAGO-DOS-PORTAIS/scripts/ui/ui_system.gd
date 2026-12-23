@@ -132,7 +132,7 @@ func _show_title() -> void:
 	var wins: int = int(g.save.get_value("recordes", "vitorias", 0))
 	g.overlay_body.text = "Analógico anda · PULAR de novo no ar: pulo duplo\nARRASTE = abre os dois portais · MAGIA mira sozinha\nAssist portal: %ss (mude na pausa)\nTutorial + 8 salas · Recorde: %d gemas · Vitórias: %d" % [("%.1f" % g.assist_portal_life).replace(".", ","), best, wins]
 	_clear_overlay_buttons()
-	var play = _overlay_button("▶ JOGAR", _start_game)
+	var play = _overlay_button("JOGAR", _start_game)
 	var row := _button_row()
 	_row_button(row, "Fase 1 em blocos (teste)", func() -> void: g.blocks.start(0), 180.0)
 	_row_button(row, "Como jogar", _show_help, 100.0)
@@ -144,7 +144,7 @@ func _show_help() -> void:
 	g.overlay_title.text = "COMO JOGAR"
 	g.overlay_body.text = "ARRASTE: começa o AZUL, solta o LARANJA.\nEntre no azul, saia no laranja — parado sai parado.\nEscudo arcano: só magia pelo portal, tiro\ndevolvido ou queda, conforme a sala.\nMAGIA mira sozinha, só com linha de visão."
 	_clear_overlay_buttons()
-	var play = _overlay_button("▶ JOGAR", _start_game)
+	var play = _overlay_button("JOGAR", _start_game)
 	_overlay_button("Voltar", _show_title)
 	play.grab_focus()
 
@@ -185,7 +185,7 @@ func _show_pause() -> void:
 	assist_row.add_theme_constant_override("separation", 6)
 	g.overlay_buttons.add_child(assist_row)
 	for v in [0.8, 1.2, 1.6]:
-		var label = "%s %ss" % ["●" if g.assist_portal_life == v else "○", ("%.1f" % v).replace(".", ",")]
+		var label = ("[ %ss ]" if g.assist_portal_life == v else "%ss") % ("%.1f" % v).replace(".", ",")
 		_row_button(assist_row, label, func() -> void:
 			_set_assist(v)
 			_show_pause())
@@ -225,7 +225,11 @@ func _show_block_pause() -> void:
 func _block_result_row() -> void:
 	var row := _button_row()
 	_row_button(row, "Copiar resultado", func() -> void:
-		DisplayServer.clipboard_set("Mago dos Portais, Fase 1 em blocos\n" + g.blocks.report())
+		var text: String = "Mago dos Portais, Fase 1 em blocos\n" + g.blocks.report()
+		if OS.has_feature("web") and JavaScriptBridge.get_interface("window").mostraResultado != null:
+			JavaScriptBridge.get_interface("window").mostraResultado(text)
+		else:
+			DisplayServer.clipboard_set(text)
 		g.audio.sfx("gem"), 150.0)
 	_row_button(row, "Menu", _show_title, 150.0)
 
@@ -256,12 +260,12 @@ func _show_end(won: bool) -> void:
 	if g.gems_collected > int(g.save.get_value("recordes", "melhor_gemas", 0)):
 		g.save.set_value("recordes", "melhor_gemas", g.gems_collected)
 	g.overlay.visible = true
-	g.overlay_title.text = "🏆 VOCÊ VENCEU!" if won else "💀 FIM DE JOGO"
+	g.overlay_title.text = "VOCÊ VENCEU!" if won else "FIM DE JOGO"
 	g.overlay_body.text = "%s\n\nGemas bônus: %d\nPontos: %d\nTempo: %s" % [
 		"O mago venceu as 8 salas da torre!" if won else "O mago caiu... os portais se fecharam.",
 		g.gems_collected, g.score, _format_time(g.time_played)]
 	_clear_overlay_buttons()
-	var again = _overlay_button("▶ Jogar de novo", _start_game)
+	var again = _overlay_button("Jogar de novo", _start_game)
 	_overlay_button("Menu", _show_title)
 	again.grab_focus()
 
@@ -273,7 +277,7 @@ func _show_hint() -> void:
 	g.overlay_title.text = "DICA · " + g.room_name
 	g.overlay_body.text = RoomData.ROOM_HINTS[g.room_index] + ("\n\nTravou de verdade? Pode pular sem rank\ne voltar depois pela pausa." if g.hint_can_skip else "")
 	_clear_overlay_buttons()
-	var retry = _overlay_button("▶ Tentar de novo", _resume_game)
+	var retry = _overlay_button("Tentar de novo", _resume_game)
 	if g.hint_can_skip:
 		_overlay_button("Pular sala (sem rank)", g.rooms._skip_room)
 	retry.grab_focus()
@@ -292,7 +296,7 @@ func _show_room_clear() -> void:
 		int(g.last_rank.get("gems_total", 0)), int(g.last_rank.get("max_combo", 0)),
 		"\nFaltou pro rank acima: " + " · ".join(missing) if not missing.is_empty() else ""]
 	_clear_overlay_buttons()
-	var next_btn = _overlay_button("▶ Próxima sala", g.rooms._continue_room_clear)
+	var next_btn = _overlay_button("Próxima sala", g.rooms._continue_room_clear)
 	next_btn.grab_focus()
 
 func _format_time(seconds: float) -> String:
@@ -342,9 +346,9 @@ func _build_touch_ui() -> void:
 	g.stick.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	g.stick.draw.connect(g.renderer._draw_stick)
 	g.touch_layer.add_child(g.stick)
-	g.btn_jump = _round_button("↑\nPULAR", Vector2(423, 216), Vector2(43, 43), 9)
+	g.btn_jump = _round_button("PULAR", Vector2(423, 216), Vector2(43, 43), 9)
 	g.btn_jump.button_down.connect(func() -> void: g.jump_queued = true)
-	g.btn_cast = _round_button("✦\nMAGIA", Vector2(382, 202), Vector2(36, 36), 8)
+	g.btn_cast = _round_button("MAGIA", Vector2(382, 202), Vector2(36, 36), 8)
 	g.btn_cast.button_down.connect(func() -> void: g.cast_held_touch = true)
 	g.btn_cast.button_up.connect(func() -> void: g.cast_held_touch = false)
 	g.btn_pause = _round_button("II", Vector2(10, 7), Vector2(23, 23), 9)
@@ -357,17 +361,6 @@ func _update_touch_visibility() -> void:
 	if g.touch_layer:
 		g.touch_layer.visible = g.touch_ui_wanted and g.state == "playing"
 
-func _draw_stick() -> void:
-	var center = g.stick.size * 0.5
-	g.stick.draw_circle(center, 32.0, Color(0.07, 0.08, 0.20, 0.22))
-	g.stick.draw_arc(center, 32.0, 0, TAU, 40, Color(1, 1, 1, 0.35), 1.5)
-	var font = ThemeDB.fallback_font
-	g.stick.draw_string(font, center + Vector2(-24, 4), "◀", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 1, 1, 0.55))
-	g.stick.draw_string(font, center + Vector2(15, 4), "▶", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 1, 1, 0.55))
-	var knob = center + Vector2(g.joy_x * 17.5, 0)
-	g.stick.draw_circle(knob, 14.0, Color(0.35, 0.78, 1.0, 0.5))
-	g.stick.draw_arc(knob, 14.0, 0, TAU, 32, Color(1, 1, 1, 0.65), 1.5)
-
 func _toggle_pause() -> void:
 	if g.state == "playing":
 		_show_pause()
@@ -377,8 +370,8 @@ func _toggle_pause() -> void:
 func _update_hud() -> void:
 	g.hp_bar.size.x = 120.0 * clampf(g.player.hp / g.player.max_hp, 0.0, 1.0)
 	var br = g.rooms._best_rank(g.room_index)
-	g.hud_label.text = "%s%s  💎 %d  Pontos %d" % [g.room_name,
-		" ★" + br if br != "" else "", g.gems_collected, g.score]
+	g.hud_label.text = "%s%s  Gemas %d  Pontos %d" % [g.room_name,
+		" " + br if br != "" else "", g.gems_collected, g.score]
 	if g.blocks.on():
 		g.hud_label.text = "%s   %s   golpes %d" % [g.room_name, _format_time(g.blocks.clock), g.blocks.hits]
 	for c in g.hp_box:

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Mago dos Portais</title>
+<meta name="claude:search" content="Jogo de plataforma em pixel art, em teste, para jogar no celular ou no computador. Um mago abre pares de portais arrastando o dedo, pula, solta magia e atravessa salas com runas, buracos e inimigos.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1229;color:#efe6d2;font:600 16px system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;outline:none;touch-action:none}
+.p{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0d1229;text-align:center;padding:16px;box-sizing:border-box}
+.p[hidden]{display:none}
+h1{margin:0;font-size:30px;color:#ffe659}p{margin:0;max-width:34em;line-height:1.4}
+button{font:700 18px system-ui,sans-serif;color:#efe6d2;background:#2a2f6a;border:2px solid #59c7ff;border-radius:8px;min-height:48px;padding:10px 26px}
+button:disabled{opacity:.6}
+textarea{width:min(92vw,560px);height:46vh;background:#171c40;color:#efe6d2;border:1px solid #59c7ff;border-radius:6px;font:15px monospace;padding:8px;box-sizing:border-box;user-select:text;-webkit-user-select:text;touch-action:auto}
+.l{display:flex;gap:12px}#deita{display:none}
+@media(orientation:portrait) and (pointer:coarse){#deita{display:flex}}
+</style></head><body>
+<canvas id="canvas" tabindex="-1"></canvas>
+<div class="p" id="capa"><h1>Mago dos Portais</h1><p id="diz">Carregando o jogo…</p><button id="vai" disabled>Jogar</button></div>
+<div class="p" id="res" hidden><textarea id="txt" readonly></textarea><div class="l"><button id="cop">Copiar</button><button id="fec">Fechar</button></div></div>
+<div class="p" id="deita"><h1>Deite o celular</h1><p>O jogo é jogado com a tela na horizontal.</p></div>
+<script>/*MOTOR*/</script>
+<script id="wasm" type="text/plain">/*WASM*/</script>
+<script id="pck" type="text/plain">/*PCK*/</script>
+<script>
+{
+const $=i=>document.getElementById(i), diz=t=>$('diz').textContent=t;
+const bytes=async id=>{const e=$(id),b=atob(e.textContent.trim()),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);e.remove();
+  return new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())};
+const som=/*SOM*/{};
+window.mostraResultado=t=>{$('txt').value=t;$('cop').textContent='Copiar';$('res').hidden=false};
+$('fec').onclick=()=>{$('res').hidden=true;$('canvas').focus()};
+$('cop').onclick=async()=>{try{await navigator.clipboard.writeText($('txt').value)}catch(e){$('txt').focus();$('txt').select();$('txt').setSelectionRange(0,99999);if(!document.execCommand('copy')){$('cop').textContent='Segure o texto e copie';return}}$('cop').textContent='Copiado'};
+const falha=e=>{console.error(e);diz('Não abriu neste navegador: '+(e&&e.message||e))};
+(async()=>{
+  if(!window.DecompressionStream)throw Error('navegador antigo demais. Atualize e tente de novo.');
+  const w=await bytes('wasm'),p=await bytes('pck');
+  // o motor pede os arquivos por nome; aqui eles ja estao na pagina
+  const real=window.fetch.bind(window);
+  window.fetch=(u,o)=>{const n=String(u&&u.url||u);
+    if(n.endsWith('jogo.wasm'))return Promise.resolve(new Response(w,{headers:{'content-type':'application/wasm'}}));
+    if(n.endsWith('jogo.pck'))return Promise.resolve(new Response(p));
+    return real(u,o)};
+  const add=window.AudioWorklet&&AudioWorklet.prototype.addModule;
+  if(add)AudioWorklet.prototype.addModule=function(u,o){const k=Object.keys(som).find(k=>String(u).endsWith(k));return add.call(this,k?URL.createObjectURL(new Blob([som[k]],{type:'text/javascript'})):u,o)};
+  const motor=new Engine({executable:'jogo',mainPack:'jogo.pck',canvas:$('canvas'),canvasResizePolicy:2,focusCanvas:true,args:['--','--blocos'],experimentalVK:false,unloadAfterInit:false,fileSizes:{'jogo.wasm':w.length,'jogo.pck':p.length}});
+  await motor.init('jogo');
+  diz('Dedo esquerdo anda. PULAR e MAGIA ficam à direita. Arraste na tela para abrir os portais.');
+  $('vai').disabled=false;
+  $('vai').onclick=async()=>{$('vai').disabled=true;diz('Abrindo…');
+    try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch(e){}
+    try{await motor.startGame();$('capa').hidden=true;window.pronto=1}catch(e){falha(e)}};
+})().catch(falha);
+}
+</script></body></html>
