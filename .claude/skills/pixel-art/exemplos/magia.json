@@ -1,0 +1,22 @@
+{
+ "tamanho": [190, 70], "fundo": "191d30",
+ "quadros": [
+  {"ms": 260, "pecas": [["mago/pe", 28, 64]]},
+  {"ms": 70, "pecas": [["mago/meio", 28, 67]]},
+  {"ms": 80, "pecas": [["mago/puxa", 28, 64], ["efeitos/junta_0", 47, 34]]},
+  {"ms": 80, "pecas": [["mago/puxa2", 28, 64], ["efeitos/junta_1", 47, 34]]},
+  {"ms": 80, "pecas": [["mago/puxa2", 28, 64], ["efeitos/junta_2", 47, 34]]},
+  {"ms": 80, "pecas": [["mago/puxa2", 28, 64], ["efeitos/junta_1", 47, 34]]},
+  {"ms": 60, "pecas": [["mago/lanca", 28, 64], ["efeitos/brilho_0", 57, 43]]},
+  {"ms": 60, "pecas": [["mago/lanca", 28, 64], ["efeitos/brilho_1", 57, 43], ["efeitos/bola_0", 71, 43]]},
+  {"ms": 55, "pecas": [["mago/lanca", 28, 64], ["efeitos/bola_0", 85, 43]]},
+  {"ms": 55, "pecas": [["mago/coice", 28, 64], ["efeitos/bola_1", 97, 43]]},
+  {"ms": 55, "pecas": [["mago/coice", 28, 64], ["efeitos/bola_0", 111, 43]]},
+  {"ms": 55, "pecas": [["mago/coice", 28, 64], ["efeitos/bola_1", 123, 43]]},
+  {"ms": 70, "pecas": [["mago/coice", 28, 64], ["efeitos/impacto_0", 150, 43]]},
+  {"ms": 70, "pecas": [["mago/coice", 28, 64], ["efeitos/impacto_1", 150, 43]]},
+  {"ms": 70, "pecas": [["mago/meio", 28, 67], ["efeitos/impacto_2", 150, 43]]},
+  {"ms": 70, "pecas": [["mago/meio", 28, 67], ["efeitos/impacto_3", 150, 43]]},
+  {"ms": 420, "pecas": [["mago/pe", 28, 64]]}
+ ]
+}

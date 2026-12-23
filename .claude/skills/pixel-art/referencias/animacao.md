@@ -1,0 +1,49 @@
+# Animação
+
+Cada pose é um arquivo desenhado. Aproveite a cabeça do quadro aprovado e redesenhe casaco, braços,
+barra, ponta do chapéu e barba.
+
+## Esticar e achatar (squash and stretch)
+- Volume constante: **esticou, afina; achatou, alarga**.
+- Estica no impulso e na queda rápida. Achata antes de pular e ao pousar.
+- Mexe no corpo todo: copa do chapéu, casaco e barba. **Olhos, nariz e mão nunca deformam.**
+- **Braço, manga e objeto na mão também não esticam nem afinam.** Quando mudam de direção, continuam com o
+  mesmo comprimento e a mesma largura. O cajado tem 28 pixels de ponta a ponta em pé e também inclinado,
+  e a mão segura sempre no mesmo ponto. Meça com `numera` antes de mostrar.
+- Num golpe, quem dá força é a preparação e a inclinação do corpo, não um corpo comprido.
+- Para esticar: `dobra` em linhas lisas da copa e do casaco. Para achatar: `tira` nas mesmas linhas.
+  Depois acerte a largura à mão, 1 ou 2 pixels de cada lado.
+- Compare `agacha.txt`, `pe.txt` e `estica.txt`.
+
+## Receita de um golpe ou pulo
+1. **Preparação:** vai para o lado contrário e achata. Segure 80 a 300 ms, senão o golpe não tem peso.
+2. **Ação:** um ou dois quadros rápidos, 50 a 60 ms, na pose mais exagerada.
+3. **Recuo:** volta um pouco e segura.
+4. **Descanso:** pose parada, mais longa.
+
+## Partes soltas
+- Ponta do chapéu, aba, barba e barra chegam depois do corpo e apontam para onde ele **estava**.
+  Subindo: tudo arrasta para baixo. Caindo: ponta do chapéu e barra sobem.
+- São firmes, de feltro. Inclinam mantendo a forma. Se enrola, vira minhoca.
+
+## Andar (8 quadros, 100 ms)
+- Corpo: 0, +1, 0, -1, repetido duas vezes.
+- O pé apoiado fica parado no chão. O boneco anda 4 pixels por quadro, então dentro do sprite o pé recua 4.
+- O braço livre balança ao contrário do braço que segura o cajado. Cajado e mão andam juntos.
+- Barra abre quando as pernas abrem e fecha quando elas se cruzam.
+
+## Efeitos
+- Centro branco (`R`), depois ciano (`r`), depois azul (`q`, `J`).
+- Começa grande e claro, vira anel, vira pontinhos, some. 3 ou 4 quadros.
+- Projétil é esticado na direção em que voa, com rastro que se desfaz.
+
+## Arquivo de animação
+```json
+{"tamanho": [76, 142], "fundo": "191d30",
+ "quadros": [{"ms": 260, "pecas": [["mago/pe", 34, 136]]}]}
+```
+Cada peça é `[arquivo sem .txt, x, y]`, e x e y dizem onde a **âncora** cai. A primeira peça fica atrás.
+Veja prontos: `exemplos/andar.json`, `exemplos/pulo_duplo.json`, `exemplos/magia.json`.
+
+Sempre abra `tira_de_quadros` e confira: o pé escorrega? Alguma parte some por um quadro só?
+A mão descola do objeto? Alguma peça pula de lugar?
