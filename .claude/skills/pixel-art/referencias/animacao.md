@@ -60,6 +60,17 @@ barra, ponta do chapéu e barba.
 - Começa grande e claro, vira anel, vira pontinhos, some. 3 ou 4 quadros.
 - Projétil é esticado na direção em que voa, com rastro que se desfaz.
 
+## Partículas
+- Golpe, portal e pouso sem partícula ficam secos. Mas cada uma tem que vir de algum lugar: do ponto da pancada,
+  da beirada do portal, do pé que bate no chão.
+- **Cor diz o que é:** dourado (`R`,`h`,`g`) é pancada, ciano (`R`,`r`,`q`) é magia, cinza (`z`,`x`) é poeira.
+- Vida de cada uma: cruz de 5, cruz de 3, tracinho, ponto, some. Nunca some grande.
+- Sai rápido e vai freando. Pancada faz arco e cai; magia sobe com rastro embaixo; poeira abre rente ao chão.
+- Misture 2 ou 3 grandes com várias pequenas, saindo em quadros diferentes e **sem espelhar** os dois lados.
+- Não tampe o rosto. Anel e poeira ficam atrás do boneco.
+- Teste no tamanho do jogo: partícula de 1 pixel quase não aparece, só serve para o fim da vida.
+- Veja `efeitos/pancada_*.txt`, `efeitos/lasca_*.txt`, `efeitos/magia_solta_*.txt` e `efeitos/suspiro_*.txt`.
+
 ## Arquivo de animação
 ```json
 {"tamanho": [76, 142], "fundo": "191d30",

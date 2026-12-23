@@ -1,14 +1,15 @@
 {
- "tamanho": [76, 82], "fundo": "191d30",
+ "tamanho": [86, 82], "fundo": "191d30",
  "quadros": [
-  {"ms": 420, "pecas": [["mago/parado_0", 36, 76]]},
-  {"ms": 70, "pecas": [["mago/dano_0", 36, 74]]},
-  {"ms": 70, "pecas": [["mago/dano_1", 32, 71]]},
-  {"ms": 80, "pecas": [["mago/dano_1", 28, 70]]},
-  {"ms": 70, "pecas": [["mago/dano_1", 25, 73]]},
-  {"ms": 110, "pecas": [["efeitos/poeira_0", 23, 75], ["mago/dano_2", 23, 79]]},
-  {"ms": 80, "pecas": [["efeitos/poeira_1", 23, 75], ["mago/dano_2", 23, 79]]},
-  {"ms": 90, "pecas": [["efeitos/poeira_2", 23, 75], ["mago/meio", 23, 79]]},
-  {"ms": 600, "pecas": [["mago/parado_0", 23, 76]]}
+  {"ms": 420, "pecas": [["mago/parado_0", 38, 76]]},
+  {"ms": 70, "pecas": [["mago/dano_0", 38, 74], ["efeitos/pancada_0", 53, 53]]},
+  {"ms": 70, "pecas": [["efeitos/poeira_0", 39, 75], ["efeitos/pancada_1", 54, 53], ["mago/dano_1", 34, 71], ["efeitos/lasca_0", 43, 45]]},
+  {"ms": 80, "pecas": [["efeitos/poeira_1", 39, 75], ["mago/dano_1", 30, 70], ["efeitos/lasca_1", 43, 45]]},
+  {"ms": 70, "pecas": [["efeitos/poeira_2", 39, 75], ["mago/dano_1", 27, 73], ["efeitos/lasca_2", 43, 45]]},
+  {"ms": 110, "pecas": [["efeitos/poeira_0", 25, 75], ["mago/dano_2", 25, 79], ["efeitos/lasca_3", 43, 45]]},
+  {"ms": 80, "pecas": [["efeitos/poeira_1", 25, 75], ["mago/dano_2", 25, 79], ["efeitos/lasca_4", 43, 45]]},
+  {"ms": 90, "pecas": [["efeitos/poeira_2", 25, 75], ["mago/meio", 25, 79], ["efeitos/lasca_5", 43, 45]]},
+  {"ms": 80, "pecas": [["mago/parado_0", 25, 76], ["efeitos/lasca_6", 43, 45]]},
+  {"ms": 520, "pecas": [["mago/parado_0", 25, 76]]}
  ]
 }
