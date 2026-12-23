@@ -12,6 +12,8 @@ barra, ponta do chapéu e barba.
 - **Objeto comprido e duro (cajado, espada, lança) só fica em pé ou deitado.** Inclinado, o cabo vira escadinha
   e parece torto. Para deitar, vire 90 graus pixel por pixel, espelhando para a luz continuar em cima.
   Do em pé para o deitado, troque direto num quadro rápido. Compare `puxa2.txt` e `lanca.txt`.
+- **A raiz do braço não tem contorno.** A manga sai de baixo da barba e emenda na cor do casaco. Contorno só em cima,
+  embaixo e no punho. Manga fechada dos quatro lados parece uma salsicha colada no corpo.
 - Num golpe, quem dá força é a preparação e a inclinação do corpo, não um corpo comprido.
 - Para esticar: `dobra` em linhas lisas da copa e do casaco. Para achatar: `tira` nas mesmas linhas.
   Depois acerte a largura à mão, 1 ou 2 pixels de cada lado.
