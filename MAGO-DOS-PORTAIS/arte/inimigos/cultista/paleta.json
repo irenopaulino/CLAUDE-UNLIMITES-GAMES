@@ -1,162 +1,82 @@
 {
+"L": [
+"ffcc78",
+"Bicho"
+],
 "P": [
 "3d1115",
-"cultista"
+"Vermelho de pano"
 ],
 "Q": [
 "7a1827",
-"cultista"
-],
-"a": [
-"60121d",
-"cultista"
-],
-"A": [
-"7c1828",
-"cultista"
-],
-"b": [
-"8b1c2d",
-"cultista"
-],
-"c": [
-"bd3e3c",
-"cultista"
-],
-"d": [
-"ec847c",
-"cultista"
-],
-"i": [
-"5c5cb8",
-"luz fria nas costas do chapeu"
-],
-"I": [
-"6a68c4",
-"luz fria nas costas do casaco"
-],
-"S": [
-"6c2944",
-"contorno da pele"
-],
-"s": [
-"a84450",
-"pele sombra (embaixo do chapeu e do nariz)"
-],
-"t": [
-"e08858",
-"pele meio tom"
-],
-"e": [
-"f59a80",
-"rosado (nariz, bochecha)"
-],
-"u": [
-"ffd29a",
-"pele luz"
-],
-"o": [
-"1c1024",
-"olho"
-],
-"W": [
-"5b4d84",
-"contorno da barba"
-],
-"x": [
-"e0502f",
-"cultista"
-],
-"z": [
-"ebdccf",
-"barba meio tom"
-],
-"y": [
-"fff8e6",
-"barba luz"
-],
-"L": [
-"f7b06a",
-"cultista"
-],
-"V": [
-"4f86b8",
-"contorno da barba iluminado pela joia"
-],
-"G": [
-"6a2c30",
-"contorno do ouro"
-],
-"g": [
-"c8701f",
-"ouro sombra"
-],
-"h": [
-"ffcf4a",
-"ouro luz"
-],
-"N": [
-"251736",
-"contorno da madeira"
-],
-"k": [
-"502a38",
-"madeira sombra"
-],
-"l": [
-"945634",
-"madeira media"
-],
-"m": [
-"dba04e",
-"madeira luz"
-],
-"J": [
-"1c5a92",
-"joia: fundo aceso"
-],
-"q": [
-"1d74a4",
-"joia sombra"
-],
-"r": [
-"56d4f0",
-"joia media / magia"
+"Vermelho de pano"
 ],
 "R": [
 "fff2c4",
-"cultista"
+"Fogo e perigo"
 ],
-"n": [
-"46263c",
-"contorno da bota"
-],
-"1": [
-"93502f",
-"bota da frente sombra"
-],
-"2": [
-"cc8044",
-"bota da frente media"
-],
-"3": [
-"ffcc78",
-"bota da frente luz"
-],
-"4": [
-"70435c",
-"bota de tras sombra"
-],
-"5": [
-"8c5258",
-"bota de tras media"
-],
-"6": [
-"b06c52",
-"bota de tras luz"
+"W": [
+"5b4d84",
+"Osso e pano claro"
 ],
 "X": [
 "b8aed2",
-"cultista"
+"Osso e pano claro"
+],
+"a": [
+"60121d",
+"Vermelho de pano"
+],
+"b": [
+"8b1c2d",
+"Vermelho de pano"
+],
+"c": [
+"bd3e3c",
+"Vermelho de pano"
+],
+"d": [
+"ec847c",
+"Vermelho de pano"
+],
+"g": [
+"c8701f",
+"Ouro"
+],
+"h": [
+"ffcf4a",
+"Ouro"
+],
+"i": [
+"5c5cb8",
+"Luz das costas"
+],
+"k": [
+"502a38",
+"Madeira e couro"
+],
+"l": [
+"945634",
+"Madeira e couro"
+],
+"m": [
+"dba04e",
+"Madeira e couro"
+],
+"o": [
+"1c1024",
+"Fogo e perigo"
+],
+"x": [
+"e0502f",
+"Fogo e perigo"
+],
+"y": [
+"fff8e6",
+"Osso e pano claro"
+],
+"z": [
+"ebdccf",
+"Osso e pano claro"
 ]
 }
