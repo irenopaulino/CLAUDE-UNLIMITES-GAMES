@@ -224,27 +224,182 @@ bicho gigante lê como boss, seja qual for o stat.
 
 ## 8. Arte e áudio
 
-### Arte
+### Arte — pixel art (leia antes de desenhar qualquer coisa)
 
-- **Pixel art nativa**, um estilo coerente em tudo: mesmo tamanho de
-  pixel em todos os assets (sem mixels), paleta-mestra única e enxuta
-  (trocável por palette swap sem redesenhar), fundo no mesmo estilo dos
-  personagens e contraste para ler inimigo, poder, chão e perigo.
-- Nada de vetorial com filtro pixelado, nada de imagem gerada pixelizada
-  como arte final, nada de desenhar pixel art por código/equação.
-- **Não usar assets prontos do `PIXEL-ART-FRAMEWORK`/FROG** neste jogo:
-  framework é sistema e padrão técnico, a arte é nova. O framework
-  original fica intacto.
+Arte é ~60% do jogo para o Ireno. Esta é a parte que mais gerou rejeição
+quando foi tratada como enfeite ou atalho; trate como sistema, com regra
+e portão de aprovação, igual à mecânica.
+
+#### O que é pixel art de verdade
+
+Pixel art é desenho feito **pixel a pixel numa grade pequena**, onde cada
+pixel é uma decisão: ele está ali porque forma a silhueta, separa um
+material do outro ou cria um ponto de luz. Não é uma imagem grande
+encolhida, nem um desenho vetorial com filtro, nem uma foto pixelizada.
+Numa grade de ~20px de altura, não existe "detalhe pequeno": um pixel
+errado é um olho torto, uma boca a mais, uma perna quebrada. Por isso
+pixel art boa é **forma simples e limpa primeiro** — silhueta que se lê
+de longe, blocos de cor (clusters) grandes e intencionais — e detalhe só
+depois, dentro da forma aprovada, sem sujar.
+
+Consequência prática: **desenho tecnicamente correto primeiro** (anatomia,
+proporção, perspectiva e pose certos), **estilo coerente depois** (mesma
+grade, paleta, contorno e sombra em tudo) e **animação só no fim**. Um
+personagem bonito parado que quebra ao andar, ou um estilo lindo sobre um
+desenho torto, é rejeitado do mesmo jeito.
+
+#### Grade e escala deste jogo
+
+- Resolução nativa **480×270**, nearest-neighbor, escala inteira sempre
+  que possível. Pixel é quadrado, uniforme, sem anti-aliasing nos sprites
+  e sem meio-pixel: nada de girar sprite, esticar fora da grade ou
+  desenhar em coordenada fracionada.
+- **Um tamanho de pixel em tudo** — personagem, inimigo, fundo, prop,
+  HUD, fonte e efeito. Misturar tamanhos de pixel na mesma tela (mixels)
+  é proibido e já foi cobrado várias vezes: lê como colagem de jogos
+  diferentes. Escala diferente (ex.: sprite em 2x) só se o Ireno aprovar
+  vendo na cena.
+- Referência de escala atual: o mago vive numa grade de **20×21px**
+  (chapéu, barba, manto, cajado); inimigos comuns ficam na mesma classe
+  de tamanho dele, o guarda um passo acima, e só boss é grande. Portal
+  limpo, oval concêntrico ~26×52, sem espiral/"S".
+- Fonte também é arte: tamanho na escala do jogo, nunca fonte gigante
+  destoando da grade.
+
+#### Forma, cluster e contorno
+
+- **Silhueta manda.** Antes de cor e detalhe, o personagem precisa ser
+  reconhecível só pelo contorno preto: chapéu e barba do mago, orelhas do
+  goblin, asas do morcego. Se a silhueta não lê, nenhum detalhe salva.
+- **Cluster limpo:** cor entra em blocos de pixels vizinhos com intenção
+  (uma dobra, um plano de luz, um material), não em pixels soltos
+  espalhados (ruído), nem em degradê suave de dezenas de tons. Mancha
+  aleatória e "textura" jogada por cima de forma limpa sujam o desenho —
+  foi o que derrubou o detalhamento do Cerberus: a base simples aprovada
+  piorou ao ganhar sombra/textura/brilho sem critério. Refinar é mexer
+  **dentro da silhueta aprovada**, só nos pontos pedidos.
+- **Contorno consistente:** mesmo tratamento em todos os sprites (neste
+  jogo, contorno escuro de 1px na cor mais escura da paleta, não preto
+  puro chapado em tudo). Contorno quebrado, borda branca de recorte ou
+  resquício de fundo são defeito, não estilo.
+- **Anatomia e perspectiva coerentes:** cabeça, tronco e membros em
+  proporção e no mesmo ponto de vista (perfil 2D neste jogo). Sprite de
+  frente deslizando de lado, cabeça ilegível ou perna rígida colada são
+  rejeitados mesmo com a paleta certa.
+
+#### Paleta
+
+- **Paleta-mestra única e enxuta** para o jogo inteiro (a atual tem ~23
+  cores nomeadas em `scripts/art/pixel_art.gd`: cada letra é uma cor,
+  ex. `K` contorno, `H/h` chapéu roxo e seu brilho, `S` pele, `B/b`
+  barba, `R/r` manto, `G` dourado, `C` ciano da gema/cajado). Cor nova
+  entra na paleta-mestra, não solta num sprite só.
+- Cada material tem **base + sombra + luz** no máximo, em degraus
+  visíveis — volume por bloco de luz, não por degradê. Sombra é cor
+  escolhida (mais escura e deslocada de matiz), não preto transparente
+  por cima.
+- Sprite desenhado por **índices/tons nomeados** (mapa de pixels em
+  texto), para a paleta ser trocável depois (palette swap/skin) sem
+  redesenhar. Dizer antes da produção se uma troca de cor é barata ou é
+  redesenho — recolorir silhueta não é desenhar roupa com volume.
+- Fundo usa a mesma paleta, em valor mais escuro/apagado que os
+  personagens, para eles saltarem. Se o inimigo some no fundo, o fundo
+  está errado, não o jogador.
+
+#### Leitura e contraste (jogabilidade, não gosto)
+
+- Jogador, inimigo, projétil, perigo (espinho, fogo, lava, fosso), chão
+  pisável e saída precisam se distinguir **num relance**, em movimento,
+  na tela do celular. Plataforma invisível/transparente, perigo da cor do
+  fundo e personagem atrás de botão já foram entregues e rejeitados.
+- Cor tem significado e se mantém: azul/laranja são os portais, ciano é
+  gema/magia boa, vermelho/laranja quente é perigo e dano. Não reutilizar
+  a cor do perigo como enfeite inofensivo.
+- **Um estilo só por tela.** Nada de misturar sprite pintado, vetorial,
+  foto recortada e pixel art nativa na mesma cena. Fundo em outro estilo
+  que o personagem lê como colagem, mesmo se cada peça for bonita sozinha.
+
+#### Fundo, parallax e cenário
+
+- Fundo é pixel art na mesma grade e paleta, em camadas com parallax
+  calmo: longe mais escuro e simples, perto com mais contraste, e o
+  plano jogável (chão/plataforma) recortado exato na borda de colisão —
+  o que se vê pisável é o que se pisa.
+- **Prop colocado à mão, espaçado e variado.** Repetir o mesmo prop em
+  grade (tocha, porta de cela e baú a cada tela) vira papel de parede e
+  foi rejeitado com print. Cenário se constrói por trecho: cela, corredor,
+  armadilha, puzzle, respiro, saída — cada trecho com cara própria.
+- Não vale atalho: filtro escuro sobre a fase anterior, fundo de cor
+  sólida, ou a imagem estática aprovada colada atrás do gameplay. A
+  amostra parada é referência do que construir jogável, peça por peça.
 - Arena da torre (definida pelo Ireno): torre de castelo toda de pedra,
   janelas grandes com montanhas, estrelas e **lua minguante (uma só)**,
-  portões grandes, estandartes vermelhos, tochas, piso de lajes claras.
-  Sem musgo verde. Referência enviada pelo Ireno é direção de estilo,
-  não asset para copiar; personagem original e lançável comercialmente.
-- **Portão de arte:** pesquisar referência antes de desenhar → amostra
-  parada primeiro → aprovação do Ireno → só então animar/integrar/portar.
-  Desenho tecnicamente correto primeiro, estilo coerente depois, animação
-  só no fim. Olhar o próprio resultado (screenshot) e auditar elemento a
-  elemento antes de entregar.
+  portões grandes de madeira/ferro, estandartes vermelhos, tochas, piso
+  de lajes claras. Sem musgo verde. Calabouço: pedra escura, grade com
+  cadeado, correntes, teias, rachaduras, poeira, caveiras, candelabros.
+
+#### Animação
+
+- Animação reaproveita as **mesmas partes** do sprite aprovado: idle,
+  andar/correr, pular, atacar e tomar dano mantêm silhueta, paleta e
+  proporções. Frame novo desenhado do zero a cada pose quebra a
+  identidade — é por isso que **gerar sprite por imagem não serve como
+  rota de produção**: cada frame sai diferente, sem grade, paleta nem
+  anatomia consistentes. Imagem gerada bonita não é prova de asset
+  jogável; só proponha rota de arte que entrega o personagem limpo,
+  travado na paleta, animado e provado na cena.
+- Movimento se lê no corpo inteiro: antecipação, ação e recuperação, com
+  squash/stretch discreto dentro da grade. Pose aprovada não se remove
+  ao corrigir outra coisa.
+- Morte é estado terminal também na arte: animação, colisão, dano e IA
+  param juntos; cadáver invisível que ainda machuca é bug.
+
+#### O que NÃO é pixel art neste jogo (proibido como arte final)
+
+- Vetorial/forma geométrica com filtro pixelado; imagem gerada
+  pixelizada e "limpa" por cima; foto/Pinterest recortado; desenho por
+  código/equação (círculos e retângulos empilhados fingindo personagem);
+  asset pronto do `PIXEL-ART-FRAMEWORK`/FROG em outro projeto (framework
+  é sistema e padrão técnico, a arte é nova, e o framework original fica
+  intacto); referência do Ireno copiada como asset (referência é direção
+  de estilo — personagem original, lançável comercialmente).
+
+#### Asset externo e sprite que o Ireno traz
+
+- Só quando ele traz ou escolhe. Antes de integrar: conferir **licença**
+  no arquivo (e dizer na hora se não houver), crédito pedido, tamanho da
+  célula × personagem desenhado dentro dela, animações presentes **e
+  ausentes** (versão grátis pode ser seleção limitada da paga), pixel e
+  paleta contra a cena, e ponto de vista (frente × perfil). Mostrar
+  amostra **na cena, em escala nativa, do lado do mago**, e ele julga se
+  pertence ao jogo antes de integrar.
+- Sprite/template dele entra **inteiro e como veio**: sem cortar quadro,
+  sem girar para fingir rolamento, sem reaproveitar animação de outro
+  movimento chamando de função que falta. Se falta animação, dizer antes
+  de construir — não depois que ele encontrar a função ausente.
+
+#### Processo e portão de aprovação
+
+1. **Pesquisar referência antes de desenhar** e extrair regra (grade,
+   paleta, contorno, sombra, leitura), sem copiar terreno/personagem.
+2. **Amostra parada primeiro** (idle ou fundo-chave) → aprovação do
+   Ireno → só então animar, integrar ou produzir o conjunto. Amostra
+   rejeitada se corrige cedo e barato; folha inteira rejeitada, não.
+3. Se a referência está acima do que você desenha do zero, **dizer na
+   hora do pedido, antes de construir**, nomeando o que faz e o que não
+   faz, e oferecer as rotas reais (asset pronto, gerador, banco, asset
+   trazido por ele) com custo, licença e coerência de cada uma. Nunca
+   começar serviço pago sem aprovação.
+4. **Olhar o próprio resultado antes de entregar**, lado a lado com a
+   referência e com os sprites existentes, em screenshot do jogo rodando
+   (abertura e trechos seguintes). Checklist mínimo: silhueta lê? mesmo
+   pixel em tudo? paleta única? contorno íntegro, sem borda branca?
+   anatomia/perspectiva certas? personagem/inimigo/perigo/chão se
+   distinguem do fundo? prop repetido em grade? elemento duplicado (duas
+   luas), plataforma sumida, personagem cortado ou atrás de botão? fonte
+   na escala? Se qualquer item falha, corrige antes de mandar — estudo
+   feito e screenshot tirado não substituem auditar item a item, nem
+   autorizam chamar o resultado de profissional.
 
 ### Áudio
 
