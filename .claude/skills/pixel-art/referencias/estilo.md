@@ -12,6 +12,10 @@
 ## Mão
 - Pequena, 3x2 de pele mais contorno, sem dedos. Quem segura algo fica **colada** no objeto.
 
+## Perspectiva
+- O que está mais longe da câmera é menor e mais escuro. O braço de lá (o do cajado) é mais curto e mais fino
+  que o braço de cá, e a mão de lá nunca é maior que a de cá. Compare os dois braços em `lanca.txt`.
+
 ## Contorno
 - Cor escura do próprio material, nunca preto: roxo escuro no casaco, vinho na pele, marrom no ouro.
 - Mais claro do lado que recebe luz (`Q` no lugar de `P`).
