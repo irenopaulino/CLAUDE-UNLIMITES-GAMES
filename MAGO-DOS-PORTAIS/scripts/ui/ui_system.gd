@@ -434,8 +434,6 @@ func _update_hud() -> void:
 	if show_tutorial:
 		var msgs = ["ARRASTE para criar os portais", "Entre no portal AZUL",
 			"Toque MAGIA para atacar" if g.touch_ui_wanted else "Aperte F para atacar"]
-		if g.blocks.on():
-			msgs[0] = "TOQUE onde quer sair" if g.touch_ui_wanted else "CLIQUE onde quer sair"
 		g.tutorial_label.text = msgs[g.tutorial_step]
 	var show_combo = g.combo >= 2 and g.state == "playing"
 	g.combo_label.visible = show_combo

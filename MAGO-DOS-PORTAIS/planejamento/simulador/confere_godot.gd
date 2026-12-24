@@ -269,8 +269,19 @@ func _rules() -> void:
 	_frame(200)
 	_check(g.blocks.where.has("lava atrás"), "a lava nao alcancou o mago parado")
 	_check(g.block_objects.lava_x < g.player.pos.x - 100.0, "a lava ficou colada na volta")
-	# um toque so: pula, toca do outro lado e pousa la, com folga de tempo de gente
-	for late in [12, 21, 30]:
+	# clique solto, sem arrastar, nao abre portal nem no chao nem no ar
+	_room("2.5")
+	g.enemies.clear()
+	g.player.pos = Vector2(180, 232)
+	for turn in range(2):
+		g.input._pointer_down(6, _screen(Vector2(300, 190)))
+		_frame(5)
+		g.input._pointer_up(6, _screen(Vector2(302, 191)))
+		_check(not g.portals.blue.active and not g.portals.orange.active, "clique sem arrastar abriu portal")
+		g.jump_queued = true
+		_frame(12)
+	# o jeito do Ireno: pula, comeca um pouco abaixo do mago, solta do outro lado
+	for late in [10, 18, 26]:
 		_room("2.5")
 		g.enemies.clear()
 		g.player.pos = Vector2(150, 232)
@@ -279,14 +290,15 @@ func _rules() -> void:
 			_frame()
 		g.jump_queued = true
 		_frame(late)
-		var goal := _screen(Vector2(545, 190))
-		g.input._pointer_down(6, goal)
-		_frame(5)
-		g.input._pointer_up(6, goal + Vector2(3, 2))
+		g.input._pointer_down(6, _screen(g.player.pos + Vector2(10, 35)))
+		for i in range(1, 9):
+			_frame()
+			g.input._pointer_move(6, _screen((g.player.pos + Vector2(10, 35)).lerp(Vector2(545, 190), i / 8.0)))
+		g.input._pointer_up(6, _screen(Vector2(545, 190)))
 		while not g.player.grounded and g.blocks.hits == 0:
 			_frame()
-		_check(g.blocks.hits == 0 and g.player.pos.x > 515.0, "toque %d quadros depois do pulo nao atravessou o vao (x %.0f)" % [late, g.player.pos.x])
-		print("toque %.2f s depois do pulo: pousou em x %.0f" % [late * DT, g.player.pos.x])
+		_check(g.blocks.hits == 0 and g.player.pos.x > 515.0, "arrasto %d quadros depois do pulo nao atravessou" % late)
+		print("arrasto %.2f s depois do pulo: pousou em x %.0f" % [late * DT, g.player.pos.x])
 	# no ar o arrasto e do mago, mesmo comecando longe dele e solto rapido
 	_room("2.5")
 	g.enemies.clear()

@@ -284,8 +284,6 @@ func _trap(place: String = "") -> void:
 		if place == "" and g.player.pos.x < room.buracos[i][1] + 8.0:
 			place = "vão %d" % (i + 1)
 	count_hit(place)
-	if charges == max_charges and _wide_hole(g.player.pos.x):
-		g.ui._show_message("%s do outro lado: o mago vai sozinho" % ("Pule e toque" if g.touch_ui_wanted else "Pule e clique"), 2.5)
 	held_dir = signf(Input.get_axis("move_left", "move_right") + g.joy_x)
 	held_t = HOLD_TIME if held_dir != 0.0 else 0.0
 	g.player.hp -= 1.0
@@ -303,13 +301,6 @@ func _trap(place: String = "") -> void:
 	elif not g.drag.is_empty():
 		g.drag = {}
 		Engine.time_scale = 1.0
-
-## Vao que so se passa com portal (o pulo duplo mais longo da uns 230 px).
-func _wide_hole(x: float) -> bool:
-	for h in room.buracos:
-		if x > h[0] - 8.0 and x < h[1] + 8.0:
-			return h[1] - h[0] > 240.0
-	return false
 
 func _stand_still() -> void:
 	g.player.vel = Vector2.ZERO

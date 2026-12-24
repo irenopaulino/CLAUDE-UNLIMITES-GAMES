@@ -8,7 +8,6 @@ const RoomData = preload("res://scripts/rooms/room_data.gd")
 
 var g: Node2D
 const TAP_SLOP := 14.0      # px de jogo que o dedo pode escorregar num toque
-const BUTTON_MARGIN := 12.0
 
 var touched: Dictionary = {}  # dedo -> botao que ele segura
 
@@ -149,7 +148,7 @@ func _pointer_down(id: int, screen_pos: Vector2) -> void:
 	var near: bool = g.blocks.on() and world.distance_to(g.player.pos + Vector2(0, -13.5)) < 36.0
 	g.drag = {"id": id, "start": world, "current": world, "screen": screen_pos, "pressed_at": screen_pos, "moved": false, "mode": mode,
 		"on_thing": g.blocks.on() and _on_thing(world),
-		"on_mage": near, "touched_mage": near}
+		"on_mage": near}
 
 ## Comecou em cima de caixa, inimigo ou tiro? Entao e isso que ele quer mover.
 func _on_thing(at: Vector2) -> bool:
@@ -180,18 +179,6 @@ func _pointer_move(id: int, screen_pos: Vector2) -> void:
 func _is_tap(d: Dictionary, screen_pos: Vector2) -> bool:
 	return not d.moved and d.pressed_at.distance_to(screen_pos) / g.get_canvas_transform().get_scale().x < TAP_SLOP
 
-## Um toque so: azul no mago, laranja onde tocou. No meio do pulo nao da tempo
-## de achar o mago com o dedo. Arrastar continua servindo para caixa e inimigo.
-func _tap_portal(d: Dictionary, screen_pos: Vector2) -> void:
-	if d.touched_mage:
-		g.portal._close_portals() # tocar nele mesmo fecha
-		return
-	if g.touch_layer.visible: # dedo que errou o botao por pouco nao teleporta ninguem
-		for c in [g.stick, g.btn_jump, g.btn_cast, g.btn_pause]:
-			if Rect2(c.position, c.size).grow(BUTTON_MARGIN).has_point(screen_pos):
-				return
-	g.portal._place_pair(g.player.pos + Vector2(0, -14), d.current)
-
 func _pointer_up(id: int, screen_pos: Vector2) -> void:
 	if id == g.joy_touch_id:
 		g.joy_touch_id = -99
@@ -205,9 +192,7 @@ func _pointer_up(id: int, screen_pos: Vector2) -> void:
 	if g.state != "playing":
 		return
 	d.current = _screen_to_world(screen_pos)
-	if g.blocks.on() and _is_tap(d, screen_pos):
-		_tap_portal(d, screen_pos)
-		return
+	var tapped: bool = g.blocks.on() and _is_tap(d, screen_pos) # clique solto nao abre portal
 	if d.mode != "pair":
 		if d.moved:
 			var other: Vector2 = g.portals.orange.pos if d.mode == "blue" else g.portals.blue.pos
@@ -219,7 +204,7 @@ func _pointer_up(id: int, screen_pos: Vector2) -> void:
 			g.audio.sfx("portal")
 	elif d.moved and d.start.distance_to(d.current) < 20.0:
 		g.ui._show_message("Arrasto cancelado — portais mantidos", 1.4)
-	elif d.moved or d.start.distance_to(d.current) >= 14.0:
+	elif not tapped and (d.moved or d.start.distance_to(d.current) >= 14.0):
 		g.portal._place_pair(d.start, d.current)
 	else:
 		var now = Time.get_ticks_msec()
