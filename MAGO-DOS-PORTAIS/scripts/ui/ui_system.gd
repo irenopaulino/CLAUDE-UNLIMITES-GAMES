@@ -378,7 +378,7 @@ func _build_touch_ui() -> void:
 	g.btn_pause = _round_button("II", Vector2(10, 7), Vector2(23, 23), 9)
 	g.btn_pause.modulate.a = 0.7
 	g.btn_pause.pressed.connect(_toggle_pause)
-	var wide := func(c: Control, how: float) -> void: c.set_meta("wide", [c.position.x, how])
+	var wide := func(c: Control, how: float) -> void: c.set_meta("wide", [c.position, how])
 	for c in [g.hud_label, g.message_label, g.tutorial_panel, g.tutorial_label, g.overlay]:
 		wide.call(c, 1.0)
 	for c in [g.btn_jump, g.btn_cast]:
@@ -390,19 +390,26 @@ func _build_touch_ui() -> void:
 ## quem tem tela larga ve mais sala. O resto do jogo continua em 480 x 270.
 func fit_screen() -> void:
 	var window: Window = g.get_window()
-	var aspect := Window.CONTENT_SCALE_ASPECT_KEEP_HEIGHT if g.blocks.on() else Window.CONTENT_SCALE_ASPECT_KEEP
+	var aspect := Window.CONTENT_SCALE_ASPECT_EXPAND if g.blocks.on() else Window.CONTENT_SCALE_ASPECT_KEEP
 	if window.content_scale_aspect != aspect:
 		window.content_scale_aspect = aspect
-	g.view_w = maxf(Balance.VIEW.x, g.get_viewport_rect().size.x) if g.blocks.on() else Balance.VIEW.x
-	var extra: float = (g.view_w - Balance.VIEW.x) * 0.5
-	var inset := minf(extra, 12.0) # longe da curva e da camera do aparelho
+	var screen: Vector2 = g.get_viewport_rect().size if g.blocks.on() else Balance.VIEW
+	g.view_w = maxf(screen.x, g.block_camera.VIEW_MIN) if g.blocks.on() else Balance.VIEW.x
+	var zoom: float = screen.x / g.view_w # so o mundo afasta; botoes e textos ficam do mesmo tamanho
+	g.view_h = screen.y / zoom
+	g.camera.zoom = Vector2(zoom, zoom)
+	var extra: Vector2 = screen - Balance.VIEW
+	var inset := minf(extra.x * 0.5, 12.0) # longe da curva e da camera do aparelho
 	for c in [g.hud_label, g.message_label, g.tutorial_panel, g.tutorial_label, g.overlay, g.btn_jump, g.btn_cast]:
 		var at: Array = c.get_meta("wide")
-		c.position.x = at[0] + extra * at[1] - (inset if at[1] == 2.0 else 0.0)
-	g.stick.position.x = 14.0 + inset
+		c.position.x = at[0].x + extra.x * 0.5 * at[1] - (inset if at[1] == 2.0 else 0.0)
+	g.stick.position = Vector2(14.0 + inset, 194.0 + extra.y)
+	for c in [g.btn_jump, g.btn_cast]:
+		c.position.y = c.get_meta("wide")[0].y + extra.y
+	g.overlay.position.y = g.overlay.get_meta("wide")[0].y + extra.y * 0.5
 	g.btn_pause.position.x = 10.0 + inset
 	g.hearts_ui.position.x = 40.0 + inset
-	g.flash_rect.size.x = g.view_w
+	g.flash_rect.size = screen
 
 func _update_touch_visibility() -> void:
 	if g.touch_layer:

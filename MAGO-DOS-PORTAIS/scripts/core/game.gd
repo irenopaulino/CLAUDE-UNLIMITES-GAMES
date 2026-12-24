@@ -81,7 +81,8 @@ var portal_closing: Array = [] # so visual: portais que ja fecharam e ainda some
 var audio: Node
 var save: RefCounted
 var camera: Camera2D
-var view_w := 480.0 # largura visivel; na fase em blocos a tela larga mostra mais sala
+var view_w := 480.0 # quanto do mundo aparece; na fase em blocos, mais (camera afastada)
+var view_h := 270.0
 var cam_x := 190.0
 var cam_y := 0.0
 var cam_look := 40.0

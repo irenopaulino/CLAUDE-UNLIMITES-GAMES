@@ -95,9 +95,10 @@ limite, ritmo e pressão.
 
 Volta da queda: a 40 px da beira, ignorando por 0,15 s o dedo já apertado.
 O jogador vê onde vai pisar antes de decidir: a câmera mostra o outro lado do vão.
-Câmera (`scripts/blocks/block_camera.gd`): nunca pula, desliza por mola; virar o
-corpo não a move, só andar para o outro lado; altura fixa.
-No celular o jogo ocupa a tela toda: tela mais larga vê mais sala.
+Câmera (`scripts/blocks/block_camera.gd`): mago no meio e 320 px de mundo para cada
+lado, mais que o alcance do portal (265). Por isso ela não escolhe lado: virar, no
+chão ou no ar, não a move. Desliza por mola, altura fixa, parada durante o arrasto.
+No celular o jogo ocupa a tela toda.
 
 1. Runa acesa e grade fechada cortam a linha do portal. Runa apagada, não.
 2. Um par por salto; recarrega no chão. Dois, depois do Guardião.

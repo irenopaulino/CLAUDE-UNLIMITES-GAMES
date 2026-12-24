@@ -40,7 +40,7 @@ func _cast_magic() -> void:
 		if enemy.dead or (enemy.kind == "boss" and not g.boss_started):
 			continue
 		var ec: Vector2 = enemy.pos + Vector2(0, -enemy.size.y * 0.5)
-		if absf(ec.x - g.cam_x) > 270.0 or center.distance_to(ec) > Balance.MAGIC_RANGE:
+		if absf(ec.x - g.cam_x) > g.view_w * 0.5 + 30.0 or center.distance_to(ec) > Balance.MAGIC_RANGE:
 			continue
 		if _segment_blocked(center, ec) \
 				and not (g.portals.blue.active and g.portals.orange.active):

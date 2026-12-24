@@ -31,28 +31,29 @@ func _box(c: Color, x: float, y: float, w: float, h: float) -> void:
 func draw_room() -> void:
 	var room: Dictionary = g.blocks.room
 	var w: float = g.room_width
-	_box(Color("#171122"), g.cam_x - g.view_w * 0.5 - 20, -60, g.view_w + 40, 400)
+	var bottom: float = 135.0 + g.cam_y + g.view_h * 0.5 + 20.0
+	var top: float = bottom - g.view_h - 40.0
+	_box(STONE, g.cam_x - g.view_w * 0.5 - 20, top, g.view_w + 40, bottom - top) # fora da sala e pedra
+	_box(Color("#171122"), 0, 24, w, 208)
 	for i in range(int(w / 60.0) + 1):
 		_box(Color("#1c1529") if i % 2 else Color("#1a1326"), i * 60.0, 24, minf(60.0, w - i * 60.0), 208)
 	for h in room.buracos:
+		_box(Color("#171122"), h[0], 232, h[1] - h[0], 40)
 		if h[2] == "espinho":
 			for i in range(int((h[1] - h[0]) / 10.0)):
 				var x: float = h[0] + i * 10.0
 				g.draw_colored_polygon(PackedVector2Array([Vector2(x, 262), Vector2(x + 5, 244), Vector2(x + 10, 262)]), DANGER)
-			_box(DANGER, h[0], 262, h[1] - h[0], 60)
+			_box(DANGER, h[0], 262, h[1] - h[0], bottom - 262)
 		elif h[2] == "lava":
 			var y: float = 246.0 + sin(g.elapsed * 3.0)
-			_box(LAVA, h[0], y, h[1] - h[0], 80)
+			_box(LAVA, h[0], y, h[1] - h[0], bottom - y)
 			_box(Color("#ffb347"), h[0], y, h[1] - h[0], 2)
 		else:
-			_box(Color("#05030a"), h[0], 232, h[1] - h[0], 100)
+			_box(Color("#05030a"), h[0], 232, h[1] - h[0], bottom - 232)
 	for s in g.solids:
 		g.draw_rect(s, STONE)
 		_box(EDGE, s.position.x, s.position.y, s.size.x, 2)
 	_box(EDGE, 0, 22, w, 2)
-	if g.room_width < g.view_w: # sala menor que a tela: parede dos lados
-		_box(STONE, -200, -60, 200, 400)
-		_box(STONE, w, -60, 200, 400)
 	for r in room.runa:
 		_rune(r, true)
 	for r in room.apagada:
