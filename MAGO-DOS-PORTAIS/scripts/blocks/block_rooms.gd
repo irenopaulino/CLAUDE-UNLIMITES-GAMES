@@ -15,6 +15,9 @@ const CHARGES := 1
 const BLINK := 1.2          # segundos acesa e segundos apagada
 const EDGE_GAP := 40.0      # a volta da queda fica longe da beira
 const HOLD_TIME := 0.6      # e ignora por um instante o dedo que ja estava apertando
+const EDGE_SIGHT := 150.0   # distancia da beira em que a camera adianta
+const LANDING_SIGHT := 50.0 # quanto do outro lado aparece
+const MAGE_SIDE := 190.0    # mago a no minimo 50 px da borda da tela
 const CHAIN_RADIUS := 15.0
 const MAGIC_SPEED := 360.0
 
@@ -189,6 +192,17 @@ func filter_axis(axis: float, delta: float) -> float:
 		return axis
 	held_t = held_t - delta if signf(axis) == held_dir else 0.0
 	return 0.0 if held_t > 0.0 else axis
+
+## Na beira ou no ar, a camera adianta ate o outro lado do buraco aparecer:
+## o jogador precisa ver onde pisar antes de decidir. O mago nunca sai da tela.
+func show_landing(cam: float) -> float:
+	var x: float = g.player.pos.x
+	for h in room.buracos:
+		if g.player.face > 0 and x > h[0] - EDGE_SIGHT and x < h[1]:
+			return maxf(cam, minf(h[1] + LANDING_SIGHT - 240.0, x + MAGE_SIDE))
+		if g.player.face < 0 and x < h[1] + EDGE_SIGHT and x > h[0]:
+			return minf(cam, maxf(h[0] - LANDING_SIGHT + 240.0, x - MAGE_SIDE))
+	return cam
 
 func count_hit(place: String) -> void:
 	hits += 1

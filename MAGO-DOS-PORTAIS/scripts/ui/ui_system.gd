@@ -238,7 +238,7 @@ func _show_block_end() -> void:
 	g.drag = {}
 	Engine.time_scale = 1.0
 	g.overlay.visible = true
-	g.overlay_title.text = "FIM DO TESTE: SALAS 1.1 A 2.7"
+	g.overlay_title.text = "FIM DO TESTE: 10 DE 36 SALAS"
 	g.overlay_body.text = g.blocks.summary()
 	_clear_overlay_buttons()
 	_block_result_row()

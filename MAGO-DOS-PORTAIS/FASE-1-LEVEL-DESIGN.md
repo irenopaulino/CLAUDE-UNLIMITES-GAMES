@@ -49,8 +49,13 @@ mago saiu do portal dentro do chão e foi jogado para fora do mundo. Corrigido.
 - **Quedas em cadeia:** o mago voltava a 17 px da beira e o dedo ainda no
   analógico o derrubava de novo; um tropeço comia os 4 corações em 1 s. Agora
   volta a 40 px e ignora por 0,6 s o dedo que já estava apertando.
-- **2.5:** terceiro vão de 460 para 420 px. **2.7:** espinhos do túnel de 330
-  para 290 px (o acerto previsto do médio era 62%, abaixo da régua de prova).
+- **2.7:** ele não travou por ser difícil. A câmera centralizada escondia o chão
+  depois dos espinhos e ele não sabia o que fazer. Agora, a até 150 px da beira,
+  a câmera adianta até mostrar o outro lado. Os vãos **não** foram facilitados.
+- Só não cabe na tela, parado na beira, o fim do vão de 460 px da 2.5 (aparece
+  no meio do pulo) e o da 2.6, onde o candelabro aparece.
+- **Opinião dele:** gostoso de jogar, nada injusto, "se facilitar, facilita
+  demais". Quer **mais puzzles e mais longo**.
 - **Puzzles rápidos demais:** média de 28 s, contra os 100 s da estimativa. A
   meta de 45 minutos não se sustenta com puzzles de um passo só.
 - **2.6:** a mira automática acerta a corrente sozinha e resolve o puzzle.

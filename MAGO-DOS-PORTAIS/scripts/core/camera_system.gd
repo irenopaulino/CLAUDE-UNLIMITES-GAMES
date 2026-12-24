@@ -19,7 +19,10 @@ func _base_y() -> float:
 
 func _snap_camera() -> void:
 	g.cam_look = float(g.player.face) * 40.0
-	g.cam_x = clampf(g.player.pos.x + g.cam_look, minf(240.0, g.room_width * 0.5), maxf(g.room_width - 240.0, g.room_width * 0.5))
+	var start: float = g.player.pos.x + g.cam_look
+	if g.blocks.on():
+		start = g.blocks.show_landing(start)
+	g.cam_x = clampf(start, minf(240.0, g.room_width * 0.5), maxf(g.room_width - 240.0, g.room_width * 0.5))
 	g.cam_y = _base_y() + clampf((g.player.pos.y - 232.0) * 0.35, -20.0, 8.0)
 
 func _update_camera(delta: float) -> void:
@@ -35,6 +38,8 @@ func _update_camera(delta: float) -> void:
 		target = focus - 36.0
 	elif focus < g.cam_x - 36.0:
 		target = focus + 36.0
+	if g.blocks.on():
+		target = g.blocks.show_landing(target)
 	target = clampf(target, minf(240.0, g.room_width * 0.5), maxf(g.room_width - 240.0, g.room_width * 0.5))
 	if absf(target - g.cam_x) > 230.0:
 		g.cam_x = target # teleporte: corte seco
