@@ -162,6 +162,8 @@ func _usable(file: String, at: Vector2, used: bool, middle: Vector2) -> void:
 		tint = Color(maxf(tint.r, 1.0), maxf(tint.g, 1.0), maxf(tint.b, 1.0))
 		g.draw_texture(art.rims[file], at - Vector2.ONE, Color(USE, 0.8 + 0.2 * sin(g.elapsed * 3.0)))
 	art.thing(g, file, at, 1 if used else 0, tint)
+	if not used:
+		g.juice.draw_glint(at + art.size_of(file) * Vector2(0.8, 0.2))
 
 ## Fogo do cenario: cada um comeca num quadro diferente.
 func _flame(f: Array) -> void:
@@ -298,7 +300,7 @@ func draw_shield() -> void:
 func draw_enemy(e: Dictionary) -> void:
 	if e.hidden > 0.0:
 		return
-	var at: Vector2 = e.pos
+	var at: Vector2 = e.pos + Vector2(g.juice.pushed(e), 0)
 	var frame := 0
 	match e.kind:
 		"spider":

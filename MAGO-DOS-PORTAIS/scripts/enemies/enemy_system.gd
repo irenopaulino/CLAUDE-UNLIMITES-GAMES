@@ -40,7 +40,7 @@ func _damage_enemy(enemy: Dictionary, amount: float, knockback: Vector2) -> void
 	if enemy.hp <= 0.0:
 		enemy.dead = true
 		g.fx._add_score(300 if enemy.kind == "boss" else 100, enemy.pos)
-		g.fx._ring(enemy.pos, Color.html("#d98cff"))
+		g.fx._ring(enemy.pos + Vector2(0, -enemy.size.y * 0.5), Color.html("#d98cff"))
 		g.freeze = maxf(g.freeze, 0.07)
 		g.shake = maxf(g.shake, 2.6)
 		g.audio.sfx("die")

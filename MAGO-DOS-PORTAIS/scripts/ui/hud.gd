@@ -77,6 +77,11 @@ func draw_hearts(on: Control) -> void:
 	var n := int(g.blocks.HEARTS)
 	for i in range(n):
 		on.draw_texture(skin.tex("coracao" if i < g.player.hp else "coracao-vazio"), Vector2(i * 14, 0))
+	var t: float = g.player.pose.hurt
+	var lost := int(g.player.hp)
+	if t < 0.4 and lost < n: # o que acabou de perder pisca claro e cai
+		on.draw_texture(skin.tex("coracao"), Vector2(lost * 14, roundf(-24.0 * t + 130.0 * t * t)),
+			Color(3, 3, 3) if t < 0.1 else Color.WHITE)
 	for i in range(g.blocks.max_charges):
 		var full: bool = i < g.blocks.charges
 		var at := Vector2(n * 14 + 3 + i * 9, 1)

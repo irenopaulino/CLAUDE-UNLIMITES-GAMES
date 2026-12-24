@@ -70,6 +70,10 @@ Contorno vermelho = machuca (inimigo, seteira, grelha; o espinho tem a ponta ver
 Roxo = runa que barra portal. A fase inteira usa a mesma parede, sem pilar de enfeite, e o
 cenario so usa pedra fria: quem manda nisso e `salas/fonte/unidade.py`, que vem por ultimo.
 
+Impacto (sombra do mago, recuo, clarao, onda, poeira no ar) mora em `scripts/fx/juice.gd`.
+So visual: nunca escreve em corpo, velocidade ou relogio, nada de camera lenta nem de parar
+o jogo, e nada de esticar sprite (quebra o pixel 1:1).
+
 ## Pixel art
 
 Arte é uns 60% do jogo. Pixel art é desenho feito pixel a pixel numa

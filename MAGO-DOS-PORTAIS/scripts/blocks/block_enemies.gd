@@ -230,6 +230,7 @@ func take_shot(p: Dictionary) -> bool:
 				"redirected": "Escudo arcano! Só tiro inimigo fere ele!",
 				"heavy": "Escudo arcano! E ele é pesado demais para o portal.",
 				"weight": "Escudo arcano! A magia não fere ele."}[e.shield])
+			g.juice.blocked(p.pos, e)
 		return true
 	return false
 

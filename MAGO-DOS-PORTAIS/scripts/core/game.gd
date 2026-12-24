@@ -36,6 +36,7 @@ const PlayerController := preload("res://scripts/player/player_controller.gd")
 const Physics := preload("res://scripts/core/physics.gd")
 const PortalSystem := preload("res://scripts/portal/portal_system.gd")
 const Effects := preload("res://scripts/fx/effects.gd")
+const Juice := preload("res://scripts/fx/juice.gd")
 const CombatSystem := preload("res://scripts/combat/combat_system.gd")
 const EnemySystem := preload("res://scripts/enemies/enemy_system.gd")
 const CameraSystem := preload("res://scripts/core/camera_system.gd")
@@ -59,6 +60,7 @@ var mage_fx: RefCounted
 var physics: RefCounted
 var portal: RefCounted
 var fx: RefCounted
+var juice: RefCounted
 var combat: RefCounted
 var enemies_sys: RefCounted
 var camera_sys: RefCounted
@@ -191,6 +193,7 @@ func _ready() -> void:
 	physics = Physics.new(self)
 	portal = PortalSystem.new(self)
 	fx = Effects.new(self)
+	juice = Juice.new(self)
 	combat = CombatSystem.new(self)
 	enemies_sys = EnemySystem.new(self)
 	camera_sys = CameraSystem.new(self)

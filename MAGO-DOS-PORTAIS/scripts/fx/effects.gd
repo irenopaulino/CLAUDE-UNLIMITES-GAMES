@@ -20,13 +20,14 @@ const RAMPS := {
 	"bone": [Color("#fff8e6"), Color("#ebdccf"), Color("#b8aed2")],
 	"green": [Color("#a0bb53"), Color("#6f964d"), Color("#3e723e")],
 	"fur": [Color("#b06c52"), Color("#8c5258"), Color("#70435c")],
+	"danger": [Color("#fff2c4"), Color("#e0502f"), Color("#bd3e3c")],
 	"blue": [Color("#eaffff"), Color("#8ce6ff"), Color("#38b6ff")],
 	"orange": [Color("#fff2c4"), Color("#ffd9a0"), Color("#ff8a29")],
 }
 ## Lasca que cada inimigo solta ao levar golpe.
 const HIDE := {"goblin": "green", "skeleton": "bone", "cultist": "wax", "bat": "fur", "spider": "fur",
 	"hound": "fur", "eyelet": "wax", "eye": "wax", "guardian": "iron"}
-const MAX_BITS := 120       # teto para celular e PC fraco
+const MAX_BITS := 160       # teto para celular e PC fraco
 const MAX_AMBIENT := 60     # acima disto as brasas esperam
 const EMBER_EVERY := 0.05
 const STEP_DUST := 22.0     # pixels corridos entre duas poeiras
@@ -96,6 +97,8 @@ func _ramp_for(color: Color) -> String:
 	if not ramp_cache.has(key):
 		var best := 9.0
 		for r in RAMPS:
+			if r == "danger": # so quem machuca pede esta, pelo nome
+				continue
 			for c in [RAMPS[r][0], RAMPS[r][1]]:
 				var d := absf(c.r - color.r) + absf(c.g - color.g) + absf(c.b - color.b)
 				if d < best:
@@ -104,9 +107,9 @@ func _ramp_for(color: Color) -> String:
 	return ramp_cache[key]
 
 ## Uma particula. Reaproveita as que ja sumiram para nao alocar por quadro.
-func _bit(at: Vector2, vel: Vector2, ramp: String, time: float, size: int, weight: float) -> void:
+func _bit(at: Vector2, vel: Vector2, ramp: String, time: float, size: int, weight: float) -> Dictionary:
 	if not _in_view(at.x):
-		return
+		return {}
 	var p: Dictionary
 	if g.particles.size() >= MAX_BITS:
 		p = g.particles[turn % MAX_BITS]
@@ -125,6 +128,8 @@ func _bit(at: Vector2, vel: Vector2, ramp: String, time: float, size: int, weigh
 	p.time = time
 	p.life = 1.0 # quem manda e t/time; cheio aqui = desenho opaco
 	p.weight = weight
+	p.tall = 1.0 # risco em pe: vento da queda
+	return p
 
 func _in_view(x: float) -> bool:
 	return absf(x - g.cam_x) < g.view_w * 0.5 + 24.0
@@ -154,6 +159,7 @@ func _watch(delta: float) -> void:
 	var o: RefCounted = g.block_objects
 	var fresh: bool = seen.get("index", -1) != g.blocks.index or g.room_time < float(seen.get("time", 0.0))
 	seen.time = g.room_time
+	g.juice.watch(delta, fresh)
 	if fresh:
 		_look_again(o)
 		return
