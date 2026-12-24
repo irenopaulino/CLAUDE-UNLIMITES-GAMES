@@ -257,15 +257,16 @@ def automatica(cod):
         if not(andar and andar[0]<=q[0]<andar[1]): solido(q[0],24,q[0]+q[2],188,q[0]); [p(i,y,'D') for y in range(24,188) for i in(q[0],q[0]+q[2]-1)]; [p(q[0]+1,y,'w') for y in range(24,188)]
     # o que ja tem dono: solido, buraco, plataforma, peca que se mexe
     oc=[(r[0]-6,r[1],r[0]+r[2]+6,238) if r[1]+r[3]>=232 else (r[0]-6,r[1]-4,r[0]+r[2]+6,r[1]+r[3]+4) for r in em_pe+chao_r+par]
-    oc+=[(x-6,24,x+122,y+46) for x,y in nichos]+[(h_[0]-8,FUNDO+15,h_[1]+8,H) for h_ in d['buracos']]
+    oc+=[(x-6,24,x+122,y+46) for x,y in nichos]+[(h_[0]-8,FUNDO+2,h_[1]+8,H) for h_ in d['buracos']]
     oc+=[(q[0]-4,q[1]-22,q[0]+q[2]+4,q[1]+24) for q in d['plat']]+[(x-9,24,x+21,240) for x in d['grade']]
     oc+=[(b[0]-26,b[1]-12,b[0]+26,b[1]+8) for b in d['bau']+d['segredo']]+[(x-7,24,x+21,190) for x in pil]
     oc+=[(b[0]-(b[3] if len(b)>3 else 20)-10,b[1]-30,b[0]+(b[3] if len(b)>3 else 20)+10,b[1]+24) for b in d['botao']]
     oc+=[(a[0]-20,a[1]-22,a[0]+20,a[1]+24) for a in d['alavanca']]+[(f[0]-18,120,f[0]+18,240) for f in d['fogo']]+[(k[0]-40,k[1]-14,k[0]+40,k[1]+14) for k in d['dardo']]
     oc+=[(a[3][0]-4,24,a[3][0]+a[3][2]+4,64) for a in d['alavanca'] if a[3]]+[(c[0]-16,c[1]-24,c[0]+16,c[1]+4) for c in d['caixa']]
     sx_,sy_=d['spawn']; oc.append((sx_-34,sy_-90,sx_+34,sy_+8))   # atras do mago, no comeco, parede limpa
+    oc+=[(0,130,66,240),(W-70,130,W,240)]                 # entrada e saida: nada na frente das passagens
     estado=dict(g=[],m=[],p=[],jan=0,antes=set())
-    for a,b in vaos: grandes(a,b,oc,R,d['place'],estado); decora(a,b,24,oc,R,ac,estado)
+    compoe(seg,oc,R,d['place'],ac)
     for b in baixas: TETO=b[1]+b[3]; decora(b[0],b[0]+b[2],TETO,oc,R,ac,estado); TETO=24
     if andar:
         FUNDO,LAB=106,128
@@ -298,14 +299,14 @@ def automatica(cod):
         for q in em_pe:
             if q[3]<190 and not(andar and andar[0]<=q[0]<andar[1]): a=a-q[2]-260 if a==q[0]+q[2] else a; b=b+q[2]+260 if b==q[0] else b
         fs.append((x,y,r,f,(max(0,a),ya,min(W-14,b),yb)))
-    fs.append((W-2,200,30,.8,(W-60,24,W-14,238)))
+    fs.append(LUZ_SAIDA())
     lav=[h_[:2] for h_ in d['buracos'] if h_[2]=='lava']
     termina(cod,fs,JAN,PESO,[(0,W)],lav)
 def salao(cod,rod,amb,montar):
     global LUZES,PESO,JAN,RODAPE,AMBIENTE
     comeca(cod); LUZES=[]; PESO=[]; JAN=[]; RODAPE=rod; AMBIENTE=amb; montar(random.Random(7)); fecha_kit(())
     for q in D_['plat']: plataforma(*q)
-    saida(W); termina(cod,[(x,y,r,f,(0,0,W-14,238)) for x,y,r,f in LUZES]+[(W-2,200,30,.8,(W-60,24,W-14,238))],JAN,PESO,[(0,W)])
+    saida(W); termina(cod,[(x,y,r,f,(0,0,W-14,238)) for x,y,r,f in LUZES]+[LUZ_SAIDA()],JAN,PESO,[(0,W)])
 def guardiao(R):
     """salao de honra: tudo espelhado em volta da janela"""
     vao(0,960,24,186,238,12,((0,286),(300,646),(660,946)),((40,90,30),(240,140,26),(330,150,24),(620,150,24),(720,140,26),(910,90,30)),40)
@@ -330,7 +331,7 @@ def polvo(R):
     for x in(22,176,392,540,790): 
         caixa(random.Random(x),x,112,x+20,117,FRENTE,1); poe(VELA2,x+2,102); poe(VELA2,x+12,102); acende(x+10,100,52,.85)
     for x,y in((190,210),(396,207),(716,211)): pousa(PEDRAS,x,y)
-    pousa(OSSOS,596,209); teia(3,42); teia(925,42,True); teia(316,42); musgo(20,FUNDO-1); musgo(290,FUNDO-1); musgo(650,FUNDO-1); musgo(930,FUNDO-1)
+    pousa(OSSOS,596,209); teia(3,42); teia(925,42,True); musgo(20,FUNDO-1); musgo(290,FUNDO-1); musgo(650,FUNDO-1); musgo(930,FUNDO-1)
 SALAS['G']=lambda:salao('G','painel',(.58,.58,.80),guardiao)
 SALAS['O']=lambda:salao('O','ruina',(.50,.50,.80),polvo)
 for _c in DADOS:

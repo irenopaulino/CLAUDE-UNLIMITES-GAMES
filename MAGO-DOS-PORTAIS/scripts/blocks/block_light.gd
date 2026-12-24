@@ -88,6 +88,8 @@ func refresh(room: Dictionary) -> void:
 		if g.portals[key].active:
 			_add(g.portals[key].pos, 64.0, 0.5, BLUE if key == "blue" else ORANGE, 1.2)
 			_glow(g.portals[key].pos, 34.0, 0.22, Color(0.22, 0.6, 1.0) if key == "blue" else Color(1.0, 0.5, 0.15), 1.5)
+	if not g.blocks.exit_locked(): # a saida aberta chama: respira devagar
+		_glow(Vector2(g.room_width - 34.0, 200.0), 58.0, 0.34 + 0.05 * sin(now * 2.2), GOLD, 1.2)
 	for f in g.juice.flashes: # clarao curto de impacto
 		_glow(f.pos, f.r, f.power * (1.0 - f.t / f.time), f.color)
 	for i in range(room.alavanca.size()):

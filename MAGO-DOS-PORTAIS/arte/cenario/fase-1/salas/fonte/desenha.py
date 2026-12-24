@@ -435,4 +435,5 @@ exec(open(os.path.join(AQUI,'kit.py')).read())
 exec(open(os.path.join(AQUI,'unidade.py')).read())
 pedido=sys.argv[1:] or list(SALAS)
 if not sys.argv[1:]: margem()
+if not sys.argv[1:] or 'grade' in pedido: grade_saida(); pedido=[c for c in pedido if c!='grade']
 for c in pedido: SALAS[c]()

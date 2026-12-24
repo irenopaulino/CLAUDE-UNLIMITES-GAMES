@@ -2,6 +2,7 @@ extends RefCounted
 ## Desenho da Fase 1. O fundo de cada sala e uma imagem com a luz pronta;
 ## por cima vem o que se mexe. Tudo aqui so le o estado: nada muda a jogada.
 
+const EXIT_HIGH := 82.0      # altura do vao da saida
 const BlockArt = preload("res://scripts/blocks/block_art.gd")
 const NIGHT := Color("#141830") * Color(0.6, 0.62, 0.82)      # fora da sala
 const DUSK := Color(0.81, 0.82, 0.91)
@@ -25,6 +26,8 @@ const CANDLES := {90: [[16, 6], [24, 8], [32, 5], [56, 7], [67, 6]],
 	160: [[17, 6], [28, 8], [39, 5], [57, 7], [91, 6], [103, 9], [109, 5], [125, 7], [137, 6]]}
 
 var light: Node2D
+var exit_up := 0.0          # quanto a grade da saida ja subiu
+var exit_shut := false
 var art := BlockArt.new()
 var gate_up: Array = []              # quanto cada grade ja subiu no desenho
 var drop: Array = []                 # altura desenhada de cada lustre
@@ -49,6 +52,8 @@ func draw_room() -> void:
 		art.enter(room.cod, room.pisca.size())
 		gate_up = g.block_objects.gates.map(func(o: bool) -> float: return 200.0 if o else 0.0)
 		drop = room.alavanca.map(func(_a: Array) -> float: return 44.0)
+		exit_up = 0.0 if g.blocks.exit_locked() else EXIT_HIGH
+		exit_shut = g.blocks.exit_locked()
 	var dt := clampf(g.elapsed - last, 0.0, 0.1)
 	last = g.elapsed
 	var w: float = g.room_width
@@ -81,8 +86,7 @@ func draw_room() -> void:
 	for key in ["bau", "segredo"]:
 		for b in room[key]:
 			_usable("bau", Vector2(b[0] - 13, b[1] - 18), g.blocks.found.has("%s%d" % [key, b[0]]), Vector2(b[0], b[1] - 9))
-	if g.blocks.exit_locked():
-		art.thing(g, "porta", Vector2(w - 15, 149))
+	_exit(w, dt)
 	if room.persegue > 0.0:
 		_chase(g.block_objects.lava_x)
 
@@ -176,6 +180,20 @@ func _flame(f: Array) -> void:
 				art.thing(g, "fogo-fornalha", Vector2(f[1] - 26, f[2] - 30), step % 8)
 			else:
 				art.thing(g, "fogo-lareira", Vector2(f[1] - 17, f[2] - 24), step % 8)
+
+## Grade da saida: fechada enquanto houver guarda de escudo; sobe quando o ultimo cai.
+func _exit(w: float, dt: float) -> void:
+	var shut: bool = g.blocks.exit_locked()
+	var middle := Vector2(w - 34.0, 200.0)
+	if exit_shut and not shut:
+		g.audio.sfx("grade_abre", middle)
+		g.juice.ripple(middle, USE, 0.34)
+		g.juice.flash(middle, 90.0, 0.6, USE, 0.5)
+	exit_shut = shut
+	exit_up = move_toward(exit_up, 0.0 if shut else EXIT_HIGH, SLIDE * dt)
+	if exit_up < EXIT_HIGH:
+		g.draw_texture_rect_region(art.things["passagem-grade"], Rect2(w - 52.0, 156, 36, EXIT_HIGH - exit_up),
+			Rect2(0, exit_up, 36, EXIT_HIGH - exit_up))
 
 ## Sobe para dentro do teto, puxada por corrente. A colisao ja mudou antes do desenho.
 func _gate(i: int, x: float, open: bool, dt: float) -> void:

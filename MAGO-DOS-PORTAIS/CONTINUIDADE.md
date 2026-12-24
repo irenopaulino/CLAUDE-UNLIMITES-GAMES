@@ -70,6 +70,12 @@ Contorno vermelho = machuca (inimigo, seteira, grelha; o espinho tem a ponta ver
 Roxo = runa que barra portal. A fase inteira usa a mesma parede, sem pilar de enfeite, e o
 cenario so usa pedra fria: quem manda nisso e `salas/fonte/unidade.py`, que vem por ultimo.
 
+Posicao do cenario: `compoe` em `unidade.py` divide a sala em modulos (tocha na divisa, um assunto
+no meio). Mudou algo la? Rode `python3 auditoria.py` em `salas/fonte`: tem de sair "sem erro".
+Pedra macica (teto baixo, degrau) tem miolo escuro e fiada so na borda, para nao parecer parede.
+Passagens: entrada = porta fechada e apagada; saida = arco aberto com luz dourada, com grade de
+ferro enquanto houver guarda de escudo (`_exit` em `block_render.gd`).
+
 Impacto (sombra do mago, recuo, clarao, onda, poeira no ar) mora em `scripts/fx/juice.gd`.
 So visual: nunca escreve em corpo, velocidade ou relogio, nada de camera lenta nem de parar
 o jogo, e nada de esticar sprite (quebra o pixel 1:1).

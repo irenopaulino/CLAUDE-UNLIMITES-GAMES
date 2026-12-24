@@ -1,6 +1,7 @@
 # Luz macia: a sala sai em dois arquivos, desenho sem luz e mapa de luz (1 ponto = 4x4 pixels, valor guardado em raiz: (v/255)^2*4 = quanto multiplica a cor)
 CEL=4
 fundo_m=None      # onde o desenho e parede ou piso, mesmo com cor que nao e azul: nao faz sombra
+PASSAGEM=[]
 CLIMA_X=None      # noite por trecho: [(x,(r,g,b)),...], passa de um para o outro
 BRASA=((3.0,1.85,.42),(2.1,1.0,.34))   # miolo e borda da luz do fogo
 def mapa_de_luz(fogos,janelas,sombras,frias,lavas=()):
@@ -30,6 +31,7 @@ def mapa_de_luz(fogos,janelas,sombras,frias,lavas=()):
     fora=~sala&~buraco_m; F=np.array([.60,.62,.82])
     L=np.where(fora[...,None],F+np.maximum(0,L-NOITE-.1)*.45,L)
     L=np.stack([blur(L[...,k],2.2,mode='nearest') for k in range(3)],-1); L[selo>0]=np.maximum(L[selo>0],1.0)
+    for x0,y0,x1,y1 in PASSAGEM: L[y0-4:y1,x0-2:x1+2]=1.0   # a saida tem luz propria: nem some no escuro nem estoura
     h_,w_=-(-H//CEL),-(-W//CEL); E=np.pad(L,((0,h_*CEL-H),(0,w_*CEL-W),(0,0)),'edge').reshape(h_,CEL,w_,CEL,3).mean((1,3))
     return Image.fromarray((np.sqrt(np.clip(E,0,4)/4)*255).round().astype('uint8'))
 def sem_luz():
@@ -51,7 +53,7 @@ def tocha(x,y):
     FOGOS.append(['tocha',x+7,y+13])
 def comeca(cod):
     global fundo_m,CLIMA_X,BRASA
-    fundo_m=CLIMA_X=None; BRASA=((3.0,1.85,.42),(2.1,1.0,.34)); FOGOS.clear(); _comeca(cod)
+    fundo_m=CLIMA_X=None; BRASA=((3.0,1.85,.42),(2.1,1.0,.34)); FOGOS.clear(); PASSAGEM.clear(); _comeca(cod)
 def grava_fogos(cod):
     import fcntl; trava=open(f'{SAI}/fonte/.trava','w'); fcntl.flock(trava,fcntl.LOCK_EX)   # varios geram ao mesmo tempo
     f=f'{SAI}/fogos.gd'; J=json.loads(open(f).read().split(':=',1)[1]) if os.path.exists(f) else {}

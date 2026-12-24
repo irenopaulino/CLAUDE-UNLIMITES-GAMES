@@ -31,7 +31,7 @@ var blinks: Array = []   # [apagada, acesa] de cada runa que pisca
 func _init() -> void:
 	for file in ["caixa", "bau", "alavanca", "lacre", "gancho", "flecha", "seteira", "grelha", "elo", "elo-deitado",
 			"tiro", "tiro-devolvido", "raio", "raio-devolvido", "placa-40", "placa-72", "placa-84", "placa-88",
-			"placa-112", "grade", "lustre-90", "lustre-160", "porta", "lava", "lava-corpo",
+			"placa-112", "grade", "lustre-90", "lustre-160", "passagem-grade", "lava", "lava-corpo",
 			"lava-frente", "icones", "marca-1", "marca-2", "marca-3", "marca-4", "fogo-tocha", "fogo-vela", "fogo-jato",
 			"fogo-brasa", "fogo-lareira", "fogo-fornalha"]:
 		things[file] = load(THINGS + file + ".png")
