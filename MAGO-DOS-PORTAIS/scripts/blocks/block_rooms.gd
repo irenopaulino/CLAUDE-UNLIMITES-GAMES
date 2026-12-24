@@ -18,7 +18,7 @@ const BLINK := 1.2          # segundos acesa e segundos apagada
 const EDGE_GAP := 40.0      # a volta da queda fica longe da beira
 const HOLD_TIME := 0.15     # e ignora por um instante o dedo que ja estava apertando
 const MAGIC_SPEED := 360.0
-const FALL_COUNTS := false   # cair pelo clique durante o arrasto vale como entrar; espera a decisao do Ireno
+const FALL_COUNTS := true    # cair pelo clique durante o arrasto vale como entrar: dificil por estrategia, nao por erro do jogo (Ireno, 24/12)
 
 var g: Node2D
 var index := -1             # -1 = fora da fase em blocos

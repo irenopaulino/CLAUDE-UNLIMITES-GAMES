@@ -69,8 +69,11 @@ mago saiu do portal dentro do chão e foi jogado para fora do mundo. Corrigido.
 - **2.6:** a corrente fica dentro de uma caixa de pedra; a magia só chega por
   um portal aberto lá dentro.
 - **Volta do golpe:** sem piscar. Queda 0,2 s, morte 0,6 s. A proteção dura 1 s
-  e se estende só se ele voltou em cima de um inimigo. O arrasto que começou no
-  mago acompanha o mago, então o portal pega nele logo que ele volta.
+  e se estende só se ele voltou em cima de um inimigo. A queda cancela o
+  arrasto que estava em andamento.
+- **Portal no ar (24/12):** a técnica boa é clicar no ponto futuro, no caminho da
+  queda. O portal fica onde clicou; se o mago cair por ali com o dedo ainda
+  arrastando, vale. Difícil por estratégia, nunca por erro do jogo.
 - Os desvios ainda não têm porta nas salas: entram no fim, depois do Olho-Polvo.
 - Falta ele jogar da 3.1 em diante. O tempo da fase inteira ainda não foi medido.
 
