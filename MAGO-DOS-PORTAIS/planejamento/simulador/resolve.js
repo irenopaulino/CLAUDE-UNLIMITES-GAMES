@@ -59,6 +59,7 @@ function resolve(s0, opts) {
     const s = salaCom(s0, c), g = abertas(s0, c), cfg = { grades: g, caixas: c.caixas };
     const sol = M.solidos(s, cfg), solSem = M.solidos(s, { grades: g }), cor = M.cortes(s, cfg, false), todos = e.pontos, ps = todos.filter(p => p[3] || p[6] >> 2);
     const novo = (nc, pos, txt) => {
+      const gn = abertas(s0, nc); pos = pos.filter(p => !(s0.grade || []).some((x, i) => !gn[i] && Math.abs(p[0] - x - 6) < 22)); // a grade nao fecha em cima do mago
       const k = kc(nc), ja = feitas.get(k) || []; let esp = espera.get(k); const um = new Set(), bons = [];
       if (txt.includes("direto") === false) pos = pos.filter(p => p[3] || p[6] >> 2);
       const ord = pos.filter(p => p[3]).concat(pos.filter(p => !p[3]));       // de pe primeiro

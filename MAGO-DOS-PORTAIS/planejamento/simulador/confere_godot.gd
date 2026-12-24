@@ -310,6 +310,26 @@ func _rules() -> void:
 		_frame(8)
 		g.input._pointer_up(7, _screen(Vector2(440, 120)))
 		_check(g.portals.blue.pos.distance_to(spot) < 1.0, "o azul saiu de onde foi clicado: %s, clique %s" % [g.portals.blue.pos, spot])
+	# passou da grade, puxou a caixa e errou curto: ela volta ao botao e a grade abre
+	for t in [["3.6", 520, 232, 800, 700], ["3.6B", 430, 232, 660, 560], ["3.6C", 725, 150, 910, 830], ["4.3B", 275, 176, 540, 450]]:
+		_room(t[0])
+		if t[0] == "3.6C":
+			g.block_objects.levers[0] = INF
+			g.blocks.rebuild_solids()
+		g.block_objects.boxes[0].pos = Vector2(t[1], t[2])
+		_frame(5)
+		_check(g.block_objects.gates[0], t[0] + ": a caixa no botao nao abriu a grade")
+		g.player.pos = Vector2(t[3], 232)
+		_frame(2)
+		_check(g.portal._place_pair(g.block_objects.boxes[0].pos + Vector2(0, -10), Vector2(t[4], 200)), t[0] + ": portal recusado")
+		var closed := false
+		for step in 90:
+			if step == 40: # sai de baixo da grade, que nunca fecha em cima dele
+				g.player.pos.x = maxf(g.player.pos.x, t[3] + 50.0)
+			_frame(1)
+			closed = closed or not g.block_objects.gates[0]
+		_check(closed, t[0] + ": a grade nem fechou, o teste nao vale")
+		_check(g.block_objects.gates[0], t[0] + ": arremesso curto prendeu o mago, caixa em %s" % g.block_objects.boxes[0].pos)
 	# 3.5: o goblin que serve de peso aguenta cair do teto e abre a grade
 	for height in [40, 60, 80, 100]:
 		_room("3.5")

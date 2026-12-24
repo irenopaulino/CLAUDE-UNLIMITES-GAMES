@@ -89,6 +89,10 @@ Difícil de pensar, fácil de executar. Usam duas combinações das regras atuai
 Sala com mais de uma grade mostra bolinhas: a mesma quantidade no botão (ou
 alavanca) e na grade que ele abre.
 
+**Arremesso curto não prende (24/12):** se o mago passou da grade, puxou a caixa
+do botão e ela caiu do lado de lá, a caixa volta ao botão. Vale para goblin e
+cultista de peso, em todas as salas.
+
 ## 3. As 50 salas
 
 | Sala | Tipo | O que ela pergunta |

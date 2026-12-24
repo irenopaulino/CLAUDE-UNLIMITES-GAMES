@@ -71,6 +71,7 @@ func player_on_box() -> bool:
 func update(delta: float) -> void:
 	_boxes(delta)
 	_gates(delta)
+	_back_to_button()
 	_darts(delta)
 
 func _boxes(delta: float) -> void:
@@ -143,6 +144,30 @@ func _gates(delta: float) -> void:
 		g.audio.sfx("gate" if open[i] else "land")
 	if changed:
 		g.blocks.rebuild_solids()
+
+## Arremesso curto nao prende o mago: ele passou da grade, puxou o peso do botao
+## e o peso caiu do lado de la, com a grade fechada. O peso volta ao botao.
+func _back_to_button() -> void:
+	var room: Dictionary = g.blocks.room
+	var weights: Array = boxes + g.enemies.filter(func(e: Dictionary) -> bool: return not e.dead and e.shield == "weight")
+	for w in weights:
+		for b in room.botao:
+			var reach: float = b[3] if b.size() > 3 else 20.0
+			if w.grounded and absf(w.pos.x - b[0]) < reach and absf(w.pos.y - b[1]) < 8.0:
+				w.rest = {"pos": w.pos, "gate": int(b[2])}
+				break
+		if not w.has("rest") or not w.grounded or w.pos.distance_to(w.rest.pos) < 1.0:
+			continue
+		var x: float = room.grade[w.rest.gate] + 6.0
+		var side := signf(w.rest.pos.x - x)
+		if (w.pos.x - x) * side < 0.0 or ((g.player.pos.x - x) * side > 22.0):
+			w.erase("rest") # passou junto com o mago, ou o mago esta do lado do botao
+		elif not gates[w.rest.gate]:
+			w.pos = w.rest.pos
+			w.vel = Vector2.ZERO
+			w.portal_inside = false
+			g.ui._show_message("Caiu do lado errado: voltou ao botão.", 1.8)
+			g.fx._burst(w.pos + Vector2(0, -10), 10, Color.html("#a8743c"), 70.0)
 
 func _darts(delta: float) -> void:
 	for d in g.blocks.room.dardo:

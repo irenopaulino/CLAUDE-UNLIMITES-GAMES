@@ -397,6 +397,13 @@ button:active{background:#4b3a72}
       }
       abre.forEach((a, i) => { if (a !== this.abertas[i]) { if (!a && Math.abs(mx - s.grade[i] - 6) < 22) return; this.abertas[i] = a; this.ev.push(a ? "abre" : "fecha"); } });
       this.solidos();
+      // arremesso curto com o mago do outro lado da grade fechada: o peso volta ao botao (como no Godot)
+      for (const w of this.caixas.concat(this.quem.filter(e => e.vivo && e.esc === "peso"))) {
+        for (const b of s.botao || []) if (w.chao && Math.abs(w.x - b[0]) < (b[3] || 20) && Math.abs(w.y - b[1]) < 8) { w.pouso = [w.x, w.y, b[2]]; break; }
+        if (!w.pouso || !w.chao || dist(w.x, w.y, w.pouso[0], w.pouso[1]) < 1) continue;
+        const gx = s.grade[w.pouso[2]] + 6, lado = Math.sign(w.pouso[0] - gx);
+        if ((w.x - gx) * lado < 0 || (mx - gx) * lado > 22) w.pouso = null; else if (!this.abertas[w.pouso[2]]) { w.x = w.pouso[0]; w.y = w.pouso[1]; w.vx = w.vy = 0; this.ev.push("caixavolta"); }
+      }
       // dardos
       (s.dardo || []).forEach(d => { if (this.t % d[3] < DT) { this.tiros.push({ x: d[0] + d[2] * 10, y: d[1], vx: 240 * d[2], vy: 0, v: 5, dardo: 1 }); } });
       // magia
