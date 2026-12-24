@@ -73,9 +73,12 @@ func _update_projectiles(delta: float) -> void:
 		p.portal_cd = maxf(0.0, p.portal_cd - delta)
 		if g.blocks.on() and p.friendly and p.through_portal:
 			g.blocks.steer(p)
+		var last: Vector2 = p.pos
 		p.pos += p.vel * delta
+		var hit_wall: bool = g.blocks.on() and g.blocks.wall_between(last, p.pos)
 		var was_friendly: bool = p.friendly
 		if g.portal._check_portal_for(p, "projectile"):
+			hit_wall = false
 			p.through_portal = true
 			if not was_friendly and not p.redirected:
 				p.redirected = true
@@ -89,8 +92,8 @@ func _update_projectiles(delta: float) -> void:
 				if not g.portals.verb_flags.has("atirar"):
 					g.portals.verb_flags["atirar"] = true
 					g.fx._verb_action("atirar", "ATIROU ATRAVÉS", g.player.pos, 30)
-		var remove: bool = p.life <= 0.0 or (g.blocks.on() and g.block_objects.hit_lever(p))
-		if not remove and g.physics._point_in_solid(p.pos, -1.0):
+		var remove: bool = p.life <= 0.0 or (g.blocks.on() and not hit_wall and g.block_objects.hit_lever(p))
+		if not remove and (hit_wall or g.physics._point_in_solid(p.pos, -1.0)):
 			if not p.friendly:
 				g.fx._burst(p.pos, 7, p.color, 60.0)
 			remove = true

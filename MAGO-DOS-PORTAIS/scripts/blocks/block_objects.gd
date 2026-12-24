@@ -55,6 +55,13 @@ func lend_boxes() -> void:
 			g.solids.append(Rect2(b.pos.x - 10, b.pos.y - 20, 20, 20))
 			lent += 1
 
+## Abriu o portal em si mesmo de pe na caixa: vai ele, a caixa espera. So vai junto se mirou nela.
+func leave_box(door: Vector2) -> void:
+	for b in boxes:
+		if absf(g.player.pos.y - b.pos.y + 20.0) < 4.0 and absf(g.player.pos.x - b.pos.x) < 18.0 \
+				and door.distance_to(g.player.pos + Vector2(0, -13.5)) < door.distance_to(b.pos + Vector2(0, -10)):
+			b.portal_inside = true
+
 ## Saiu do portal na caixa: nasce em cima dela, nunca dentro. E a caixa da saida fica
 ## onde esta: quem viaja e o mago, ela nao troca de lugar com ele.
 func onto_box(at: Vector2, door: Vector2) -> Vector2:
@@ -157,6 +164,18 @@ func _gates(delta: float) -> void:
 		g.audio.sfx("grade_abre" if open[i] else "grade_fecha", Vector2(room.grade[i], 130))
 	if changed:
 		g.blocks.rebuild_solids()
+		_clear_gates()
+
+## A grade fechou em cima de caixa ou bicho: empurra para o lado do mago, nunca prende no meio.
+func _clear_gates() -> void:
+	for i in range(gates.size()):
+		if gates[i]:
+			continue
+		var bars := gate_rect(g.blocks.room.grade[i])
+		for b in boxes + g.enemies:
+			if g.physics._entity_rect(b).intersects(bars):
+				var side := 1.0 if g.player.pos.x > bars.get_center().x else -1.0
+				b.pos.x = bars.get_center().x + side * (6.1 + b.size.x * 0.5)
 
 ## Arremesso curto nao prende o mago: ele passou da grade, puxou o peso do botao
 ## e o peso caiu do lado de la, com a grade fechada. O peso volta ao botao.
@@ -198,7 +217,8 @@ func hit_lever(p: Dictionary) -> bool:
 	for i in range(levers.size()):
 		var a: Array = room.alavanca[i]
 		if levers[i] <= 0.0 and p.pos.distance_to(Vector2(a[0], a[1])) < LEVER_RADIUS \
-				and p.friendly != (a[4] == "lacre"):
+				and p.friendly != (a[4] == "lacre") \
+				and not g.blocks.sight_blocked(p.pos, Vector2(a[0], a[1])): # parede no meio: nao alcanca
 			pull(i)
 			return true
 	return false

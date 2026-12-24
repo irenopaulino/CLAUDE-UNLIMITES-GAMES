@@ -28,6 +28,7 @@ const CANDLES := {90: [[16, 6], [24, 8], [32, 5], [56, 7], [67, 6]],
 var light: Node2D
 var exit_up := 0.0          # quanto a grade da saida ja subiu
 var exit_shut := false
+var room_t := 0.0
 var art := BlockArt.new()
 var gate_up: Array = []              # quanto cada grade ja subiu no desenho
 var drop: Array = []                 # altura desenhada de cada lustre
@@ -48,7 +49,9 @@ func _tick(fps: float, count: int) -> int:
 
 func draw_room() -> void:
 	var room: Dictionary = g.blocks.room
-	if art.room_code != room.cod:
+	var again: bool = g.room_time < room_t # refez a mesma sala: grade, ponte e saida ja nascem no lugar
+	room_t = g.room_time
+	if art.room_code != room.cod or again:
 		art.enter(room.cod, room.pisca.size())
 		gate_up = g.block_objects.gates.map(func(o: bool) -> float: return 200.0 if o else 0.0)
 		drop = room.alavanca.map(func(_a: Array) -> float: return 44.0)

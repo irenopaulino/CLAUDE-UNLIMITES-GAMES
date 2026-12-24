@@ -63,7 +63,8 @@ Mudar sala: edite `salas.js`, rode `node planejamento/simulador/exporta.js` e
 confira com `godot --headless --path . -s planejamento/simulador/confere_godot.gd`
 (joga as soluções no jogo), `grava.js` + `joga_godot.gd` (repete os puzzles
 inteiros no jogo) `bug_portal.gd` (saída do portal nunca dentro da pedra) e `bug_caixa.gd` (o mago nunca
-vaza pela caixa). Alavanca que mexe em algo fora da tela: a câmera vai mostrar e volta (`look` em `block_camera.gd`).
+vaza pela caixa). `varredura.gd` procura bug novo
+(`PARTE=regras` e `PARTE=jogo VEZ=0 VEZES=3 RODADAS=3`, uma VEZ por processo). Alavanca que mexe em algo fora da tela: a câmera vai mostrar e volta (`look` em `block_camera.gd`).
 
 Contorno dourado = da para usar (caixa, bau, alavanca, lacre, gancho, placa). Sai do
 proprio desenho (`_rim` em `block_art.gd`) e apaga depois de usado. Cenario nunca usa.

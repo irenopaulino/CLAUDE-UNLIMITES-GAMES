@@ -116,6 +116,7 @@ func enter_clicked() -> void:
 	var at: Vector2 = g.player.pos
 	if g.blocks.line_cut(at + Vector2(0, -13.5), g.portals.blue.pos):
 		return # a grade ou a runa empurrou o azul para o lado de la: nao leva o mago
+	g.block_objects.leave_box(g.portals.blue.pos)
 	g.player.pos = g.portals.blue.pos + Vector2(0, g.player.size.y * 0.5)
 	if not _check_portal_for(g.player, "player"):
 		g.player.pos = at
@@ -193,6 +194,8 @@ func _check_portal_for(e: Dictionary, who: String) -> bool:
 				if not _fits(placed, e.size): # fresta menor que o corpo: so magia passa
 					e.portal_cd = 0.3
 					return false
+			if who == "player" and key == "blue" and g.blocks.on():
+				g.block_objects.leave_box(entry.pos)
 			e.pos = placed
 			e.portal_inside = true
 			e.vel = Vector2.ZERO if is_entity and in_speed <= 20.0 else move_dir * speed

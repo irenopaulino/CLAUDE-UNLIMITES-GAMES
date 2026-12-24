@@ -183,6 +183,13 @@ func sight_blocked(a: Vector2, b: Vector2) -> bool:
 			return true
 	return false
 
+## O passo de um tiro: pega ate a emenda entre dois blocos, por onde ele escapava.
+func wall_between(a: Vector2, b: Vector2) -> bool:
+	for s in g.solids:
+		if _crosses(a, b, s.grow(-0.25)):
+			return true
+	return false
+
 func try_open(blue: Vector2, orange: Vector2) -> bool:
 	var why := refusal(blue, orange)
 	if why != "":

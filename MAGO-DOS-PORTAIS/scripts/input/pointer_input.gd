@@ -137,6 +137,9 @@ func _pointer_down(id: int, screen_pos: Vector2) -> void:
 		return
 	if not g.drag.is_empty() or g.mage_death.active():
 		return
+	if g.blocks.on() and g.block_camera.looking(): # o dedo caiu na vista da ponte, longe do mago: so traz a camera
+		g.block_camera.stop_looking()
+		return
 	var world = _screen_to_world(screen_pos)
 	# Comecou o arrasto em cima de um portal existente? Move so ele.
 	var mode = "pair"
