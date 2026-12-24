@@ -269,6 +269,24 @@ func _rules() -> void:
 	_frame(200)
 	_check(g.blocks.where.has("lava atrás"), "a lava nao alcancou o mago parado")
 	_check(g.block_objects.lava_x < g.player.pos.x - 100.0, "a lava ficou colada na volta")
+	# um toque so: pula, toca do outro lado e pousa la, com folga de tempo de gente
+	for late in [12, 21, 30]:
+		_room("2.5")
+		g.enemies.clear()
+		g.player.pos = Vector2(150, 232)
+		g.joy_x = 1.0
+		while g.player.pos.x < 205.0:
+			_frame()
+		g.jump_queued = true
+		_frame(late)
+		var goal := _screen(Vector2(545, 190))
+		g.input._pointer_down(6, goal)
+		_frame(5)
+		g.input._pointer_up(6, goal + Vector2(3, 2))
+		while not g.player.grounded and g.blocks.hits == 0:
+			_frame()
+		_check(g.blocks.hits == 0 and g.player.pos.x > 515.0, "toque %d quadros depois do pulo nao atravessou o vao (x %.0f)" % [late, g.player.pos.x])
+		print("toque %.2f s depois do pulo: pousou em x %.0f" % [late * DT, g.player.pos.x])
 	# nada de camera lenta nem pausa: mirando ou apanhando, o tempo corre igual
 	_room("2.5")
 	g.enemies.clear()

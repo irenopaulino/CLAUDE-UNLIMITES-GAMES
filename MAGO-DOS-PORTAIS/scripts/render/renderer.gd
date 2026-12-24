@@ -357,7 +357,7 @@ func _draw_dashed_line(a: Vector2, b: Vector2, color: Color) -> void:
 			g.draw_line(p0, p1, color, 2.0)
 
 func _draw_drag_preview() -> void:
-	if not g.drag.is_empty():
+	if not g.drag.is_empty() and (g.drag.moved or not g.blocks.on()):
 		var blue_pos: Vector2
 		var orange_pos: Vector2
 		if g.drag.mode != "pair":
@@ -391,6 +391,8 @@ func _draw_drag_preview() -> void:
 		_draw_portal_at(p0, Balance.BLUE, g.elapsed, 0.55)
 		_draw_portal_at(p1, Balance.ORANGE, g.elapsed, 0.55)
 		var hand = p0.lerp(p1, t)
+		if g.blocks.on(): # em blocos e um toque so, no destino
+			hand = p1 + Vector2(0, 14.0 * absf(cos(t * PI)))
 		g.draw_circle(hand, 9.0, Color.WHITE)
 		g.draw_circle(hand, 5.0, Color.html("#59c7ff"))
 	if g.tutorial_step == 1 and g.portals.blue.active:

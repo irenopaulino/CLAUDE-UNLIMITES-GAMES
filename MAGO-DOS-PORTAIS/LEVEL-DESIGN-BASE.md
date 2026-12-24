@@ -16,7 +16,7 @@ São relatos, críticas e poucos estudos: servem de direção, não de prova.
 | Ficar perdido e voltar por corredor vazio [5][6] | Desvio aparece antes de dar para alcançar e volta por atalho |
 | Salto brusco de dificuldade [7] | Uma novidade por sala; depois da prova vem alívio |
 | Perseguição sem checkpoint e difícil de ler (Ori) [8] | Cada ilha da perseguição é checkpoint, sempre na mesma direção |
-| Botão virtual impreciso [9] | Ímã no portal, folga no pulo. Sem câmera lenta (decisão do Ireno, 2026-12-24) |
+| Botão virtual impreciso [9] | Ímã no portal, folga no pulo. Sem câmera lenta (decisão do Ireno, 2026-12-24); por isso um toque só abre o par: azul no mago, laranja no toque. Arrastar serve para caixa, inimigo e tiro |
 
 | O que prende | Como usamos |
 |---|---|

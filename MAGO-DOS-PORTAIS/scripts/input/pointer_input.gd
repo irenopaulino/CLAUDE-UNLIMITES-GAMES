@@ -7,6 +7,9 @@ const Balance = preload("res://scripts/core/balance.gd")
 const RoomData = preload("res://scripts/rooms/room_data.gd")
 
 var g: Node2D
+const TAP_SLOP := 14.0      # px de jogo que o dedo pode escorregar num toque
+const BUTTON_MARGIN := 12.0
+
 var touched: Dictionary = {}  # dedo -> botao que ele segura
 
 func _init(game: Node2D) -> void:
@@ -143,7 +146,7 @@ func _pointer_down(id: int, screen_pos: Vector2) -> void:
 		mode = "blue"
 	elif g.portals.orange.active and world.distance_to(g.portals.orange.pos) <= 38.0:
 		mode = "orange"
-	g.drag = {"id": id, "start": world, "current": world, "screen": screen_pos, "moved": false, "mode": mode,
+	g.drag = {"id": id, "start": world, "current": world, "screen": screen_pos, "pressed_at": screen_pos, "moved": false, "mode": mode,
 		"on_mage": g.blocks.on() and world.distance_to(g.player.pos + Vector2(0, -13.5)) < 36.0}
 
 func _pointer_move(id: int, screen_pos: Vector2) -> void:
@@ -152,8 +155,27 @@ func _pointer_move(id: int, screen_pos: Vector2) -> void:
 	if not g.drag.is_empty() and int(g.drag.id) == id:
 		g.drag.screen = screen_pos
 		g.drag.current = _screen_to_world(screen_pos)
-		if g.drag.start.distance_to(g.drag.current) > 9.0:
+		var walked: float = g.drag.start.distance_to(g.drag.current)
+		if g.blocks.on():
+			walked = 0.0 if _is_tap(g.drag, screen_pos) else TAP_SLOP
+		if walked > 9.0:
 			g.drag.moved = true
+
+## Toque ou clique sem arrastar. Medido na tela: a camera andando nao conta.
+func _is_tap(d: Dictionary, screen_pos: Vector2) -> bool:
+	return not d.moved and d.pressed_at.distance_to(screen_pos) / g.get_canvas_transform().get_scale().x < TAP_SLOP
+
+## Um toque so: azul no mago, laranja onde tocou. No meio do pulo nao da tempo
+## de achar o mago com o dedo. Arrastar continua servindo para caixa e inimigo.
+func _tap_portal(d: Dictionary, screen_pos: Vector2) -> void:
+	if d.on_mage:
+		g.portal._close_portals() # tocar nele mesmo fecha
+		return
+	if g.touch_layer.visible: # dedo que errou o botao por pouco nao teleporta ninguem
+		for c in [g.stick, g.btn_jump, g.btn_cast, g.btn_pause]:
+			if Rect2(c.position, c.size).grow(BUTTON_MARGIN).has_point(screen_pos):
+				return
+	g.portal._place_pair(g.player.pos + Vector2(0, -14), d.current)
 
 func _pointer_up(id: int, screen_pos: Vector2) -> void:
 	if id == g.joy_touch_id:
@@ -168,6 +190,9 @@ func _pointer_up(id: int, screen_pos: Vector2) -> void:
 	if g.state != "playing":
 		return
 	d.current = _screen_to_world(screen_pos)
+	if g.blocks.on() and _is_tap(d, screen_pos):
+		_tap_portal(d, screen_pos)
+		return
 	if d.mode != "pair":
 		if d.moved:
 			var other: Vector2 = g.portals.orange.pos if d.mode == "blue" else g.portals.blue.pos
