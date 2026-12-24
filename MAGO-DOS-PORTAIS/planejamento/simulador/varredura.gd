@@ -125,7 +125,8 @@ func _glance() -> void:
 	g.block_objects.pull(0)
 	_frame(90)
 	var seen: float = g.cam_x
-	if absf(seen - 1300.0) > 120.0:
+	var fall: Array = g.blocks.room.alavanca[0][3]
+	if absf(seen - (fall[0] + fall[2] * 0.5)) > 120.0:
 		_bug("a camera nao mostrou a ponte", str(seen))
 	g.input._pointer_down(5, Vector2(240, 150))
 	if not g.drag.is_empty() and absf(g.drag.start.x - g.player.pos.x) > 330.0:

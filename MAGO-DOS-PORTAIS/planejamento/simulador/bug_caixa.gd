@@ -84,6 +84,8 @@ func _jumps() -> int:
 					if r == 2:
 						lost.append("%d/%d/%d" % [gap, wait, side])
 		tried += touched
+		if touched == 0: # nao testou nada: nao pode dizer OK
+			bad += 1
 		bad += lost.size()
 		print("%s: encostou %d, caiu na lava %d   %s" % [how, touched, lost.size(), " ".join(lost.slice(0, 12))])
 	return bad
@@ -92,7 +94,8 @@ func _jumps() -> int:
 func _jump(how: String, gap: float, wait: int, side: float) -> int:
 	var b: Dictionary = g.block_objects.boxes[0]
 	var p: Dictionary = g.player
-	var shore := 400.0 if side > 0.0 else 1760.0
+	var lava: Array = g.blocks.room.buracos[0]
+	var shore: float = lava[0] if side > 0.0 else lava[1]
 	b.pos = Vector2(shore + side * gap, 246)
 	b.vel = Vector2.ZERO
 	b.floating = true

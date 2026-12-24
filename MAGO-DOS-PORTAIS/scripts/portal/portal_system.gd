@@ -62,6 +62,10 @@ func _snap_target(p: Vector2) -> Vector2:
 			if p.distance_to(c) < best_d:
 				best_d = p.distance_to(c)
 				best = c
+	if g.blocks.on(): # fresta da alavanca: baixa demais para acertar no dedo, entao ela puxa
+		var slit: Vector2 = g.block_objects.slit_near(p)
+		if slit != Vector2.INF:
+			return slit
 	for solid in g.solids:
 		if g.blocks.on() and g.physics._point_in_solid(Vector2(p.x, solid.position.y - 20.0), 7.0):
 			continue # em blocos o ima nao puxa para dentro da parede

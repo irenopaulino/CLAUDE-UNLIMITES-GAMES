@@ -66,6 +66,9 @@ inteiros no jogo) `bug_portal.gd` (saída do portal nunca dentro da pedra) e `bu
 vaza pela caixa). Caixa boiando segura o mago: encostou caindo,
 fica em cima; andando, para na beira (`hold_on_raft` em `block_objects.gd`). `varredura.gd` procura bug novo
 (`PARTE=regras` e `PARTE=jogo VEZ=0 VEZES=3 RODADAS=3`, uma VEZ por processo). Alavanca que mexe em algo fora da tela: a câmera vai mostrar e volta (`look` em `block_camera.gd`).
+Na travessia da lava o pouso tem de caber na tela de onde se pula, com UM portal:
+5.4B e 5.4C encurtaram por isso. A fresta da alavanca puxa a mira (`slit_near`).
+`simulador/passa_54b.gd` joga a 5.4B por toques com erro de gente (ERRO=3: 68/80).
 
 Contorno dourado = da para usar (caixa, bau, alavanca, lacre, gancho, placa). Sai do
 proprio desenho (`_rim` em `block_art.gd`) e apaga depois de usado. Cenario nunca usa.

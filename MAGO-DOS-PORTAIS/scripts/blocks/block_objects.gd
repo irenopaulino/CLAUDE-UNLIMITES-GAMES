@@ -254,6 +254,19 @@ func hit_lever(p: Dictionary) -> bool:
 			return true
 	return false
 
+## Lugar do portal dentro da caixa de pedra da alavanca, se o dedo parou nela ou bem perto.
+func slit_near(p: Vector2) -> Vector2:
+	var room: Dictionary = g.blocks.room
+	for i in range(levers.size()):
+		var a: Array = room.alavanca[i]
+		if levers[i] > 0.0 or a[4] == "lacre" or absf(p.y - a[1]) > 34.0 or p.x < a[0] - 100.0 or p.x > a[0] + 24.0:
+			continue
+		var at := Vector2(clampf(p.x, a[0] - 60.0, a[0] - 26.0), a[1])
+		if g.physics._point_in_solid(at + Vector2(0, 16)) and g.physics._point_in_solid(at - Vector2(0, 16)) \
+				and not g.physics._point_in_solid(at, 7.0) and not g.blocks.sight_blocked(at, Vector2(a[0], a[1])):
+			return at
+	return Vector2.INF
+
 func pull(i: int) -> void:
 	var room: Dictionary = g.blocks.room
 	var a: Array = room.alavanca[i]

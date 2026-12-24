@@ -92,10 +92,10 @@
     { buracos: [[520, 690, "lava"], [880, 1050, "lava"]], plat: [[1140, 84, 70]], quem: [["cão", 380, C, "queda"], ["cão", 800, C, "queda"]], segredo: [[1175, 84]], cargas: 2 });
   s(6, "5.4", "A caixa boia", "P", 1600, "E se eu levar o meu próprio chão?", ["portal", "caixa"],
     { buracos: [[400, 1480, "lava"]], caixa: [[300, C], [350, C]], cargas: 2 });
-  s(6, "5.4B", "Meia ponte", "P", 1900, "A caixa só leva até a metade. E o resto?", ["portal", "caixa", "alavanca", "fresta"],
-    { dica: "Suba na caixa! De cima dela dá para ver a alavanca.", buracos: [[400, 1760, "lava"]], caixa: [[330, C]], parede: [[700, 24, 108, 46], ...caixote(700, 70)], alavanca: [[788, 91, -1, [1220, 200, 160], "corrente"]], cargas: 2 });
-  s(6, "5.4C", "Volta pela caixa", "P", 1920, "Passei. E como a caixa passa?", ["portal", "caixa", "alavanca", "fresta"],
-    { caixa: [[150, C]], botao: [[300, C, 0]], grade: [620], parede: caixote(740, 53), alavanca: [[828, 74, 0, null, "magia"]], buracos: [[960, 1780, "lava"]], cargas: 2 });
+  s(6, "5.4B", "Meia ponte", "P", 1350, "A caixa só leva até a metade. E o resto?", ["portal", "caixa", "alavanca", "fresta"],
+    { dica: "Suba na caixa! De cima dela dá para ver a alavanca.", buracos: [[400, 1200, "lava"]], caixa: [[330, C]], parede: [[700, 24, 108, 46], ...caixote(700, 70)], alavanca: [[788, 91, -1, [790, 200, 160], "corrente"]], cargas: 2 });
+  s(6, "5.4C", "Volta pela caixa", "P", 1620, "Passei. E como a caixa passa?", ["portal", "caixa", "alavanca", "fresta"],
+    { caixa: [[150, C]], botao: [[300, C, 0]], grade: [620], parede: caixote(740, 53), alavanca: [[828, 74, 0, null, "magia"]], buracos: [[960, 1470, "lava"]], cargas: 2 });
   s(6, "5.5", "A lava persegue", "E", 2540, "Decido rápido com a lava atrás?", ["portal"],
     { buracos: [[400, 860, "lava"], [1080, 1700, "lava"], [1960, 2380, "lava"]], runa: [[970, 24, 24, 126], [1820, 110, 24, 122]], apagada: [[970, 150, 24, 82]], parede: [[1920, 24, 500, 150]], persegue: 105, cargas: 2 });
   s(6, "5.6", "Prova: a fornalha", "P", 2040, "Tudo junto, até a porta do chefe?", ["portal", "caixa", "alavanca", "inimigo"],

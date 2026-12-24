@@ -16,6 +16,8 @@ const gauss = s => { let a = 0; for (let i = 0; i < 6; i++) a += rnd(); return (
 // salas em que a jogada cria o chao: aqui o chao ja esta no lugar
 const CAIXAS = {}, PRONTA = {
   "2.6": { buracos: [[340, 670, "espinho"], [760, 1090, "espinho"]] },
+  "5.4B": { buracos: [[400, 585, "lava"], [615, 790, "lava"], [950, 1200, "lava"]] },
+  "5.4C": { buracos: [[960, 1175, "lava"], [1205, 1470, "lava"]] },
   "5.4": { buracos: [[400, 735, "lava"], [765, 1105, "lava"], [1135, 1480, "lava"]] }
 };
 function trechos(s) {   // pedacos de chao separados por fosso ou parede
