@@ -437,7 +437,7 @@ button:active{background:#4b3a72}
         if (e.chao || e.pcd <= 0 && Math.abs(e.vx) < 100) e.vx = 0;
         if (anda && e.chao) { const s = Math.sign(dx), px = e.x + s * (e.l / 2 + 8); if (this.sol.some(r => px > r.x && px < r.x + r.l && Math.abs(r.y - e.y) < 6)) e.vx = s * e.v * (e.chefe && e.hp <= 2 ? 1.6 : 1); }
         const vy = e.vy; M.move(e, this.sol, this.s.larg);
-        if (e.chao && vy > MORTE_QUEDA && !e.chefe && e.esc !== "pesado") { this.mata(e); return; }
+        if (e.chao && vy > MORTE_QUEDA && !e.chefe && e.esc !== "pesado" && e.esc !== "peso") { this.mata(e); return; }
         if (e.y > C + 20 && (e.y > 335 || (this.s.buracos || []).some(b => b[2] !== "fosso" && e.x > b[0] && e.x < b[1]))) { this.mata(e); return; }
         if (e.esc !== "pesado" && !e.chefe) this.cruza(e);
         if (e.chefe && e.hp <= 5 && e.chao && this.t % 3 < DT) e.vy = -330;

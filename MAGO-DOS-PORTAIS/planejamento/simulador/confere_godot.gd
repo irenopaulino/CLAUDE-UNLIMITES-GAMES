@@ -310,6 +310,14 @@ func _rules() -> void:
 		_frame(8)
 		g.input._pointer_up(7, _screen(Vector2(440, 120)))
 		_check(g.portals.blue.pos.distance_to(spot) < 1.0, "o azul saiu de onde foi clicado: %s, clique %s" % [g.portals.blue.pos, spot])
+	# 3.5: o goblin que serve de peso aguenta cair do teto e abre a grade
+	for height in [40, 60, 80, 100]:
+		_room("3.5")
+		g.player.pos = Vector2(430, 120)
+		g.enemies[0].pos = Vector2(470, 120)
+		_check(g.portal._place_pair(Vector2(470, 108), Vector2(635, height)), "3.5: portal recusado")
+		_frame(90)
+		_check(g.block_objects.gates[0], "3.5: goblin solto de y %d nao abriu a grade" % height)
 	# nada de camera lenta nem pausa: mirando ou apanhando, o tempo corre igual
 	_room("2.5")
 	g.enemies.clear()

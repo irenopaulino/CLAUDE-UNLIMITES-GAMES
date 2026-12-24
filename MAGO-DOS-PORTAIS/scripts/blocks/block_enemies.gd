@@ -116,7 +116,7 @@ func _walk(e: Dictionary, player: Vector2, delta: float) -> bool:
 			e.vel.x = signf(dx) * e.speed * (1.6 if is_boss(e) and e.hp <= 2.0 else 1.0)
 	elif e.portal_cd <= 0.0 and absf(e.vel.x) < 100.0:
 		e.vel.x = 0.0
-	if g.physics._move_entity(e, delta, true) > DEADLY_FALL and e.shield != "heavy" and not is_boss(e):
+	if g.physics._move_entity(e, delta, true) > DEADLY_FALL and not e.shield in ["heavy", "weight"] and not is_boss(e):
 		kill(e)
 	elif e.pos.y > 335.0 or (e.pos.y > 252.0 and g.blocks.over_hole(e.pos.x, 0.0, "espinho")) \
 			or (e.pos.y > 252.0 and g.blocks.over_hole(e.pos.x, 0.0, "lava")):
@@ -150,6 +150,7 @@ func kill(e: Dictionary) -> void:
 		e.pos = e.home
 		e.vel = Vector2.ZERO
 		e.portal_inside = false
+		g.ui._show_message("O goblin voltou para o lugar dele.", 1.8)
 		return
 	g.enemies_sys._damage_enemy(e, 9999.0, Vector2.ZERO)
 
