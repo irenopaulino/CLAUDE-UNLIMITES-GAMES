@@ -71,7 +71,7 @@
       M.sai(v, para[0], para[1], this.sol, proj); if (proj && !this.vista(para[0], para[1], v.x, v.y)) { v.x = para[0]; v.y = para[1]; }
       if (!proj) {
         for (const r of this.sol) { if (!(v.x - v.l / 2 < r.x + r.l && v.x + v.l / 2 > r.x && v.y > r.y && v.y - v.a < r.y + r.a)) continue; if (v.y - r.y < 22) v.y = r.y; else if (r.y + r.a - (v.y - v.a) < 22) v.y = r.y + r.a + v.a + 0.1; }
-        if (e === this.m && !M.cabe(v, this.sol)) { e.pcd = 0.3; this.ev.push("naocabe"); return false; }
+        if (!M.cabe(v, this.sol)) { e.pcd = 0.3; this.ev.push("naocabe"); return false; }
       }
       e.x = v.x; e.y = v.y; e.vx = v.vx; e.vy = v.vy; e.pcd = M.PCD; e.dentro = true; if (!proj) e.chao = false; this.ev.push("travessia"); return true;
     }

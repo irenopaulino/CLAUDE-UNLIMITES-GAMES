@@ -13,7 +13,7 @@ function abertas(s, c) {            // grades abertas por alavanca, caixa ou ini
   (s.alavanca || []).forEach((a, i) => { if (c.alav[i] && a[2] != null && a[2] >= 0) g[a[2]] = 1; });
   for (const b of s.botao || []) {
     if (c.caixas.some(k => Math.abs(k[0] - b[0]) < (b[3] || 20) && Math.abs(k[1] - b[1]) < 8)) g[b[2]] = 1;
-    if ((s.quem || []).some((q, i) => q[3] === "peso" && c.quem[i][2] && Math.abs(c.quem[i][0] - b[0]) < (b[3] || 24) && Math.abs(c.quem[i][1] - b[1]) < 8)) g[b[2]] = 1;
+    if ((s.quem || []).some((q, i) => q[3] === "peso" && c.quem[i][2] && parado(s, q, c.quem[i], b) && Math.abs(c.quem[i][0] - b[0]) < (b[3] || 24) && Math.abs(c.quem[i][1] - b[1]) < 8)) g[b[2]] = 1;
   }
   return g;
 }
@@ -22,6 +22,10 @@ function salaCom(s, c) {            // chandelier caido vira chao
   (s.alavanca || []).forEach((a, i) => { if (c.alav[i] && a[3]) plat.push(a[3]); });
   return Object.assign({}, s, { plat });
 }
+// goblin solto no chao anda atras do mago e sai do botao; em cima de plataforma, ou cercado, ele fica
+const parado = (s, q, k, b) => q[0] !== "goblin" || k[1] < M.CHAO - 2 || (b[3] || 0) > 50;
+// o corpo cabe onde o portal abriu? (fresta: cabe a caixa, nao o goblin)
+function coube(x, y, sol, l = 16, a = 24) { const v = { x, y: y + a / 2, l, a }; for (const r of sol) if (x - l / 2 < r.x + r.l && x + l / 2 > r.x && v.y > r.y && v.y - a < r.y + r.a) { if (v.y - r.y < 22) v.y = r.y; else if (r.y + r.a - (v.y - a) < 22) v.y = r.y + r.a + a + 0.1; } return M.cabe(v, sol); }
 const naLava = (s, k) => k[1] > M.CHAO + 5;
 function cai(s, sol, x, y, meia, lava) { // onde para algo solto em (x,y)
   let topo = 1e9; for (const r of sol) if (x + meia > r.x && x - meia < r.x + r.l && r.y >= y - 2) topo = Math.min(topo, r.y);
@@ -83,7 +87,7 @@ function resolve(s0, opts) {
           if (!f) continue; nc.caixas[i] = f;
           (s0.quem || []).forEach((q, j) => { if (nc.quem[j][2] && (q[3] === "pesado" || q[3] === "queda") && Math.abs(nc.quem[j][0] - ax) < 18 && nc.quem[j][1] > ay && nc.quem[j][1] - 24 - ay >= 38 && nc.quem[j][1] <= f[1] + 1) nc.quem[j][2] = 0; });
           novo(nc, pos, `caixa ${i + 1} para ${Math.round(f[0])},${Math.round(f[1])}`);
-        } else if (s0.quem[i][3] === "peso") { if (!f || alto >= MATA_QUEDA) continue; nc.quem[i] = [f[0], f[1], 1]; novo(nc, pos, `${s0.quem[i][0]} para ${Math.round(f[0])},${Math.round(f[1])}`); }
+        } else if (s0.quem[i][3] === "peso") { if (!f || !coube(ax, ay, solSem)) continue; nc.quem[i] = [f[0], f[1], 1]; novo(nc, pos, `${s0.quem[i][0]} para ${Math.round(f[0])},${Math.round(f[1])}`); }
         else if (!f || alto >= MATA_QUEDA) { nc.quem[i][2] = 0; novo(nc, pos, `derruba ${s0.quem[i][0]} em ${ax},${ay}`); }
       }
     }
@@ -104,6 +108,13 @@ function resolve(s0, opts) {
           if (ok) break; }
         if (ok) break;
       }
+      // lacre: tiro de inimigo, pego no ar e solto na direcao em que ele ja vinha
+      if (!ok && a[4] === "lacre" && !o.semTiro) (s0.quem || []).forEach((q, w) => {
+        if (!c.quem[w][2] || q[0] !== "cultista" && q[0] !== "caveira") return; const wx = c.quem[w][0], wy = c.quem[w][1] - 14, bons = [];
+        for (const p of ps) { const px = p[0], py = p[1] - 15, d = dist(px, py, wx, wy); if (d < 70 || d > 330 || !vista(wx, wy, px, py, sol)) continue; const ux = (px - wx) / d, uy = (py - wy) / d, bx = px - ux * 30, by = py - uy * 30;
+          for (const k of [40, 55, 70]) { const ox = lx - ux * k, oy = ly - uy * k; if (oy < 24 || oy > 226 || M.dentro(ox, oy, sol, 7) || dist(px, py, ox, oy) > R - 5 || dist(bx, by, ox, oy) < 40 || !vista(ox, oy, lx - ux * 14, ly - uy * 14, sol) || !M.linhaLivre(bx, by, ox, oy, cor)) continue; bons.push(p); break; } }
+        if (bons.length && !ok) ok = [bons, `tiro do ${q[0]} no lacre ${i + 1}`];
+      });
       if (ok) { const nc = JSON.parse(JSON.stringify(c)); nc.alav[i] = 1; novo(nc, ok[0], ok[1]); }
     });
     // tiro devolvido: o dele mesmo ou o de outro atirador

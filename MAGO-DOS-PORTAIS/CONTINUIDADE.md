@@ -49,7 +49,7 @@ caminho.
 
 Meta do Ireno (2026-12-23): uns 45 minutos por fase contando as mortes, e o
 jogo todo bem acima de 2h30. Base para todas as fases: `LEVEL-DESIGN-BASE.md`.
-Fase 1, com 44 salas: `FASE-1-LEVEL-DESIGN.md`. A fase inteira está no Godot em
+Fase 1, com 50 salas: `FASE-1-LEVEL-DESIGN.md`. A fase inteira está no Godot em
 blocos (2026-12-24): menu "Fase 1 em blocos (teste)", código em `scripts/blocks/`.
 As regras novas valem só ali; as salas antigas não mudaram. Também no navegador:
 `fase-1-blocos.html`. Falta: o Ireno jogar da 3.1 em diante, testar com pessoas

@@ -128,6 +128,8 @@ func _objects(room: Dictionary) -> void:
 		_box(MAGIC if down else BRASS, b[0] - reach, b[1] - (2 if down else 5), reach * 2.0, 2 if down else 5)
 	for i in range(room.alavanca.size()):
 		_lever(room.alavanca[i], o.levers[i], room.tempo)
+	if room.grade.size() > 1: # mais de uma grade: bolinhas iguais ligam botao, alavanca e grade
+		_pairs(room, o)
 	for f in room.fogo:
 		_box(FRAME, f[0] - 12, 228, 24, 4)
 		if o.fire_on(f):
@@ -146,6 +148,27 @@ func _objects(room: Dictionary) -> void:
 	if room.persegue > 0.0:
 		_box(LAVA, o.lava_x - 900, 24, 900, 246)
 		_box(Color("#ffb347"), o.lava_x - 3, 24, 3, 246)
+
+## Quem abre o que: a grade 1 tem uma bolinha, a 2 tem duas... e o botao dela tambem.
+func _pairs(room: Dictionary, o: RefCounted) -> void:
+	for i in range(room.grade.size()):
+		_pips(room.grade[i] + 6.0, 52.0, i + 1, o.gates[i])
+	var used := {}
+	for b in room.botao: # um botao de duas grades mostra as duas marcas, lado a lado
+		var spot := Vector2(b[0], b[1] + (16.0 if b[1] < 230 else 9.0))
+		var twins: Array = room.botao.filter(func(k: Array) -> bool: return k[0] == b[0] and k[1] == b[1])
+		var place: int = used.get(spot, 0)
+		used[spot] = place + 1
+		_pips(spot.x + (place - (twins.size() - 1) * 0.5) * 34.0, spot.y, int(b[2]) + 1, o.gates[int(b[2])])
+	for a in room.alavanca:
+		if a[2] >= 0:
+			_pips(a[0], a[1] + 28.0, int(a[2]) + 1, o.gates[int(a[2])])
+
+func _pips(x: float, y: float, count: int, open: bool) -> void:
+	var w := count * 6.0 + 2.0
+	_box(FRAME, x - w * 0.5 - 1.0, y - 5.0, w + 2.0, 10)
+	for k in range(count):
+		_box(MAGIC if open else BONE, x - w * 0.5 + 2.0 + k * 6.0, y - 2.0, 4, 4)
 
 func _lever(a: Array, left: float, time: float) -> void:
 	if a[4] == "corrente":

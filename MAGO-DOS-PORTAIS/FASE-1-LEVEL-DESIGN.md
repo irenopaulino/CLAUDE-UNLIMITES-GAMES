@@ -77,7 +77,19 @@ mago saiu do portal dentro do chão e foi jogado para fora do mundo. Corrigido.
 - Os desvios ainda não têm porta nas salas: entram no fim, depois do Olho-Polvo.
 - Falta ele jogar da 3.1 em diante. O tempo da fase inteira ainda não foi medido.
 
-## 3. As 44 salas
+### Puzzles parrudos (24/12, a pedido dele)
+
+Seis salas de 4 a 8 jogadas, sem mecânica nova: 3.5B, 3.6C, 4.3B, 5.4C, D6 e D7.
+Difícil de pensar, fácil de executar. Usam duas combinações das regras atuais:
+
+- **Fresta de pedra:** nela cabe a caixa, não cabe o goblin nem o mago.
+- **Cultista com escudo de peso:** não morre, atira, aperta botão e pode ser
+  carregado pelo portal. O tiro sai na direção em que entrou.
+
+Sala com mais de uma grade mostra bolinhas: a mesma quantidade no botão (ou
+alavanca) e na grade que ele abre.
+
+## 3. As 50 salas
 
 | Sala | Tipo | O que ela pergunta |
 |---|---|---|
@@ -100,14 +112,17 @@ mago saiu do portal dentro do chão e foi jogado para fora do mundo. Corrigido.
 | **3.4 Caixa na cabeça** | Puzzle | Este é pesado demais para o portal. E a caixa? |
 | **3.4B Duas serventias** | Puzzle | Uma caixa só. Quantos problemas ela resolve? |
 | **3.5 O goblin no botão** | Puzzle | Não tem caixa. O que mais pesa? |
+| **3.5B Troca de guarda** | Puzzle | A caixa abre a porta. E quem segura a porta? |
 | **3.6 Prova: a mesma caixa** | Puzzle | Dois botões e uma caixa só? |
 | **3.6B Duas caixas, três portas** | Puzzle | Qual caixa fica e qual vem comigo? |
+| **3.6C O botão no ar** | Puzzle | O botão existe. E o chão dele? |
 | **3.7 Devolva o dardo** | Armadilha | A armadilha pode trabalhar para mim? |
 | **O Guardião** | Chefe | Só o tiro dele fere ele. Como? |
 | **4.1 Laranja atrás dele** | Combate | De que lado o tiro precisa sair? |
 | **4.2 Magia pela fresta** | Puzzle | Eu não caibo ali. E a minha magia? |
 | **4.2B A caixa presa** | Puzzle | Como solto a caixa sem entrar lá? |
 | **4.3 Fogo cruzado** | Puzzle | Atrás dele tem parede. Quem mais atira? |
+| **4.3B O tiro emprestado** | Puzzle | O tiro sai na direção em que entrou. E se o atirador mudar de lugar? |
 | **4.4 Corredor de dardos** | Precisão | Qual é o ritmo? |
 | **4.5 Porta com tempo** | Precisão | Dá tempo? |
 | **4.5B Segura a porta** | Puzzle | A porta fecha rápido. Quem pode ficar segurando? |
@@ -117,6 +132,7 @@ mago saiu do portal dentro do chão e foi jogado para fora do mundo. Corrigido.
 | **5.3 Cão na lava** | Combate | Ele é mais rápido. Onde abro o azul? |
 | **5.4 A caixa boia** | Puzzle | E se eu levar o meu próprio chão? |
 | **5.4B Meia ponte** | Puzzle | A caixa só leva até a metade. E o resto? |
+| **5.4C Volta pela caixa** | Puzzle | Passei. E como a caixa passa? |
 | **5.5 A lava persegue** | Precisão | Decido rápido com a lava atrás? |
 | **5.6 Prova: a fornalha** | Puzzle | Tudo junto, até a porta do chefe? |
 | **O Olho-Polvo** | Chefe | Devolvo o raio com ele sumindo? |
@@ -125,6 +141,8 @@ mago saiu do portal dentro do chão e foi jogado para fora do mundo. Corrigido.
 | **D3 Um pesa, outro cai** | Puzzle | Caixa e goblin: quem fica em qual botão? |
 | **D4 Contra o relógio** | Precisão | E com o dobro do caminho? |
 | **D5 Sem chão** | Precisão | Dois pares, três ilhas, nenhum erro? |
+| **D6 A sala grande** | Puzzle | Quem fica, quem vai e quem atira? |
+| **D7 Um vigia, três serviços** | Puzzle | Ele atira, ele pesa. O que mais ele faz? |
 
 ## 4. Como cada ideia cresce
 

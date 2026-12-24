@@ -186,10 +186,14 @@ button:active{background:#4b3a72}
     { runa: [[760, 110, 24, 122]], caixa: [[300, C]], botao: [[920, C, 0]], grade: [1120], quem: [["caveira", 560, C, "pesado"]] });
   s(3, "3.5", "O goblin no botão", "P", 1400, "Não tem caixa. O que mais pesa?", ["portal", "inimigo"],
     { plat: [[420, 120, 70]], runa: [[560, 108, 20, 124], [690, 108, 20, 124]], botao: [[635, C, 0, 56]], grade: [960], quem: [["goblin", 300, C, "peso"]] });
+  s(3, "3.5B", "Troca de guarda", "P", 1240, "A caixa abre a porta. E quem segura a porta?", ["portal", "caixa", "inimigo"],
+    { plat: [[250, 176, 90], [560, 176, 70], [690, 176, 70]], parede: caixote(830, 89), caixa: [[150, C]], botao: [[295, 176, 0, 42], [295, 176, 2, 42], [725, 176, 0, 36], [884, 121, 1, 44]], grade: [440, 1050, 1090], quem: [["goblin", 595, 176, "peso"]] });
   s(3, "3.6", "Prova: a mesma caixa", "P", 1500, "Dois botões e uma caixa só?", ["portal", "caixa"],
     { runa: [[380, 120, 24, 112]], caixa: [[280, C]], botao: [[520, C, 0], [1120, C, 1]], grade: [760, 1260], buracos: [[900, 1020, "espinho"]], bau: [[1440, C]] });
   s(3, "3.6B", "Duas caixas, três portas", "P", 1760, "Qual caixa fica e qual vem comigo?", ["portal", "caixa"],
     { runa: [[840, 120, 24, 112]], caixa: [[230, C], [290, C]], botao: [[430, C, 0], [960, C, 1], [1330, C, 2]], grade: [620, 1140, 1500], bau: [[1700, C]] });
+  s(3, "3.6C", "O botão no ar", "P", 1360, "O botão existe. E o chão dele?", ["portal", "caixa", "alavanca", "fresta"],
+    { parede: caixote(400, 53), alavanca: [[488, 74, -1, [680, 150, 90], "corrente"]], caixa: [[180, C]], botao: [[725, 150, 0, 42]], grade: [880], quem: [["caveira", 1120, C, "pesado"]] });
   s(3, "3.7", "Devolva o dardo", "D", 1060, "A armadilha pode trabalhar para mim?", ["portal", "alavanca"],
     { parede: [[640, 130, 24, 102]], dardo: [[640, 200, -1, 2.2]], alavanca: [[760, 200, 0, null, "lacre"]], grade: [900] });
   s(4, "G", "O Guardião", "C", 960, "Só o tiro dele fere ele. Como?", ["portal", "tiro"],
@@ -203,6 +207,8 @@ button:active{background:#4b3a72}
     { parede: caixote(470, 53), alavanca: [[558, 74, 0, null, "magia"]], caixa: [[840, C]], runa: [[980, 110, 24, 122]], botao: [[1120, C, 1]], grade: [720, 1300] });
   s(5, "4.3", "Fogo cruzado", "P", 1240, "Atrás dele tem parede. Quem mais atira?", ["portal", "tiro", "dardo"],
     { parede: [[300, 150, 24, 82], [900, 150, 24, 82]], dardo: [[1240, 90, -1, 2.2]], quem: [["cultista", 346, C, "tiro"], ["cultista", 640, C, "tiro"]] });
+  s(5, "4.3B", "O tiro emprestado", "P", 1420, "O tiro sai na direção em que entrou. E se o atirador mudar de lugar?", ["portal", "caixa", "tiro", "inimigo"],
+    { plat: [[230, 176, 90], [650, 176, 70]], parede: [...caixote(330, 53), ...caixote(1040, 89)], caixa: [[130, C]], botao: [[275, 176, 0, 42], [685, 176, 0, 36], [1094, 121, 2, 44]], alavanca: [[418, 74, 1, null, "lacre"]], grade: [520, 800, 1260], quem: [["cultista", 600, C, "peso"]] });
   s(5, "4.4", "Corredor de dardos", "E", 1660, "Qual é o ritmo?", ["portal"],
     { parede: [[300, 24, 1060, 138]], buracos: [[420, 740, "espinho"], [920, 1220, "espinho"]], fogo: [[830, 1.6, 1.4, 0]], dardo: [[1450, 205, -1, 3]], plat: [[1470, 84, 70]], segredo: [[1505, 84]] });
   s(5, "4.5", "Porta com tempo", "E", 1400, "Dá tempo?", ["portal", "alavanca"],
@@ -222,6 +228,8 @@ button:active{background:#4b3a72}
     { buracos: [[400, 1480, "lava"]], caixa: [[300, C], [350, C]], cargas: 2 });
   s(6, "5.4B", "Meia ponte", "P", 1900, "A caixa só leva até a metade. E o resto?", ["portal", "caixa", "alavanca", "fresta"],
     { dica: "Suba na caixa! De cima dela dá para ver a alavanca.", buracos: [[400, 1760, "lava"]], caixa: [[330, C]], parede: [[700, 24, 108, 46], ...caixote(700, 70)], alavanca: [[788, 91, -1, [1220, 200, 160], "corrente"]], cargas: 2 });
+  s(6, "5.4C", "Volta pela caixa", "P", 1920, "Passei. E como a caixa passa?", ["portal", "caixa", "alavanca", "fresta"],
+    { caixa: [[150, C]], botao: [[300, C, 0]], grade: [620], parede: caixote(740, 53), alavanca: [[828, 74, 0, null, "magia"]], buracos: [[960, 1780, "lava"]], cargas: 2 });
   s(6, "5.5", "A lava persegue", "E", 2540, "Decido rápido com a lava atrás?", ["portal"],
     { buracos: [[400, 860, "lava"], [1080, 1700, "lava"], [1960, 2380, "lava"]], runa: [[970, 24, 24, 126], [1820, 110, 24, 122]], apagada: [[970, 150, 24, 82]], parede: [[1920, 24, 500, 150]], persegue: 105, cargas: 2 });
   s(6, "5.6", "Prova: a fornalha", "P", 2040, "Tudo junto, até a porta do chefe?", ["portal", "caixa", "alavanca", "inimigo"],
@@ -239,6 +247,11 @@ button:active{background:#4b3a72}
     { runa: [[330, 24, 16, 70], [900, 24, 24, 126]], apagada: [[900, 150, 24, 82]], alavanca: [[400, 56, 0, null, "magia"]], buracos: [[480, 800, "espinho"], [1040, 1240, "espinho"]], grade: [1420], tempo: 6, bau: [[1640, C]] });
   s(8, "D5", "Sem chão", "E", 2200, "Dois pares, três ilhas, nenhum erro?", ["portal", "dois"],
     { buracos: [[240, 890, "lava"], [950, 1590, "lava"], [1640, 2060, "lava"]], runa: [[1260, 24, 24, 110]], cargas: 2, bau: [[2150, C]] });
+  s(8, "D6", "A sala grande", "P", 1960, "Quem fica, quem vai e quem atira?", ["portal", "caixa", "tiro", "inimigo"],
+    { plat: [[250, 176, 90], [540, 176, 70], [630, 176, 70], [1300, 176, 70]], parede: [...caixote(960, 89), ...caixote(1010, 143)], caixa: [[150, C]], botao: [[295, 176, 0, 42], [295, 176, 3, 42], [575, 176, 0, 36], [1014, 121, 1, 44], [1335, 176, 1, 36]],
+      alavanca: [[1098, 164, 2, null, "lacre"]], grade: [470, 1170, 1720, 1760], quem: [["goblin", 665, 176, "peso"], ["caveira", 900, C, "pesado"], ["cultista", 1480, C, "peso"]], bau: [[1890, C]] });
+  s(8, "D7", "Um vigia, três serviços", "P", 1560, "Ele atira, ele pesa. O que mais ele faz?", ["portal", "tiro", "inimigo"],
+    { parede: [...caixote(110, 53), ...caixote(860, 53)], alavanca: [[198, 74, 0, null, "lacre"], [880, 74, 1, null, "lacre"]], plat: [[1200, 176, 70]], botao: [[1235, 176, 2, 36]], grade: [640, 1080, 1400], quem: [["cultista", 540, C, "peso"]], bau: [[1500, C]] });
   return S;
 });
 </script><script>// O jogo em blocos: regras, bichos, armadilhas. Sem desenho nenhum aqui.
@@ -314,7 +327,7 @@ button:active{background:#4b3a72}
       M.sai(v, para[0], para[1], this.sol, proj); if (proj && !this.vista(para[0], para[1], v.x, v.y)) { v.x = para[0]; v.y = para[1]; }
       if (!proj) {
         for (const r of this.sol) { if (!(v.x - v.l / 2 < r.x + r.l && v.x + v.l / 2 > r.x && v.y > r.y && v.y - v.a < r.y + r.a)) continue; if (v.y - r.y < 22) v.y = r.y; else if (r.y + r.a - (v.y - v.a) < 22) v.y = r.y + r.a + v.a + 0.1; }
-        if (e === this.m && !M.cabe(v, this.sol)) { e.pcd = 0.3; this.ev.push("naocabe"); return false; }
+        if (!M.cabe(v, this.sol)) { e.pcd = 0.3; this.ev.push("naocabe"); return false; }
       }
       e.x = v.x; e.y = v.y; e.vx = v.vx; e.vy = v.vy; e.pcd = M.PCD; e.dentro = true; if (!proj) e.chao = false; this.ev.push("travessia"); return true;
     }
