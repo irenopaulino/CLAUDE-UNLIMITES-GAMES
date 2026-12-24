@@ -237,9 +237,11 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	input_lock = maxf(0.0, input_lock - delta)
 	if freeze > 0.0:
-		freeze -= delta
+		freeze -= delta / Engine.time_scale # a pausa do golpe nao estica na camera lenta
 		return
 	if state == "playing":
+		if not mage_death.active():
+			input.pace(delta)
 		_update_playing(delta)
 	elif state in ["title", "help", "win", "gameover"]:
 		fx._update_particles(delta)
