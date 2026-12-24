@@ -345,4 +345,4 @@ func _send_home(b: Dictionary) -> void:
 	g.fx._burst(b.home + Vector2(0, -10), 10, Color.html("#a8743c"), 70.0)
 
 func back_off(x: float) -> void:
-	lava_x = minf(lava_x, x - 260.0)
+	lava_x = minf(lava_x, x - 400.0) # quase 4 s para olhar e decidir

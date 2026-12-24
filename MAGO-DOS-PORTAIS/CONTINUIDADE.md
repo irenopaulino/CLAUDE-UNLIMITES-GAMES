@@ -73,6 +73,8 @@ Pegar no ar (V31): fase 5, D1 e D5 dao TRES portais no ar; as outras, um. Subir 
 (`_climb`), a camera corre atras dele mesmo com o dedo arrastando (`chase`) e o toque vale onde ele
 apareceu ha 0,17 s (`SEEN`, `CATCH`). E para ser possivel com treino, nao facil: `simulador/pega_no_ar.gd`
 mede 3 seguidas em 94% treinado, 46% medio, 0% iniciante. Nao afrouxar.
+Vao novo ou mudado passa por `simulador/mao_de_gente.gd` (um polegar anda, o outro arrasta e pula, so mira no
+que esta na tela): treinado tem de passar e medio nao pode dar perto de 0%. A lava da 5.5 volta 400 px atras.
 
 Contorno dourado = da para usar (caixa, bau, alavanca, lacre, gancho, placa). Sai do
 proprio desenho (`_rim` em `block_art.gd`) e apaga depois de usado. Cenario nunca usa.

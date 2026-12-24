@@ -82,7 +82,7 @@
   s(5, "4.5B", "Segura a porta", "P", 1400, "A porta fecha rápido. Quem pode ficar segurando?", ["portal", "caixa", "alavanca"],
     { caixa: [[260, C]], alavanca: [[430, 90, 0, null, "magia"], [760, 90, 0, null, "magia"]], botao: [[860, C, 1]], grade: [600, 1060], tempo: 5, quem: [["goblin", 1180, C, ""]] });
   s(5, "4.6", "Prova: o posto", "R", 1700, "Guarda, fresta e fosso, na sequência?", ["portal", "tiro", "alavanca"],
-    { buracos: [[1130, 1590, "espinho"]], runa: [[640, 24, 24, 106], [640, 176, 24, 56]], alavanca: [[760, 152, 0, null, "magia"]], grade: [880], quem: [["caveira", 460, C, "tiro"], ["goblin", 1000, C, ""], ["goblin", 1080, C, ""]], bau: [[1650, C]] });
+    { buracos: [[1130, 1560, "espinho"]], runa: [[640, 24, 24, 106], [640, 176, 24, 56]], alavanca: [[760, 152, 0, null, "magia"]], grade: [880], quem: [["caveira", 460, C, "tiro"], ["goblin", 1000, C, ""], ["goblin", 1080, C, ""]], bau: [[1650, C]] });
   // ---------------------------------------------------------------- 5 Fornalha
   s(6, "5.1", "Três pares no ar", "E", 1200, "Até onde vai o poder novo?", ["portal", "dois"],
     { buracos: [[220, 820, "fosso"]], cargas: 3 });
@@ -97,9 +97,9 @@
   s(6, "5.4C", "Volta pela caixa", "P", 1620, "Passei. E como a caixa passa?", ["portal", "caixa", "alavanca", "fresta"],
     { caixa: [[150, C]], botao: [[300, C, 0]], grade: [620], parede: caixote(740, 53), alavanca: [[828, 74, 0, null, "magia"]], buracos: [[960, 1470, "lava"]], cargas: 3 });
   s(6, "5.5", "A lava persegue", "E", 2540, "Decido rápido com a lava atrás?", ["portal"],
-    { buracos: [[400, 860, "lava"], [1080, 1700, "lava"], [1960, 2380, "lava"]], runa: [[970, 24, 24, 126], [1820, 110, 24, 122]], apagada: [[970, 150, 24, 82]], parede: [[1920, 24, 500, 150]], persegue: 105, cargas: 3 });
+    { buracos: [[400, 860, "lava"], [1080, 1700, "lava"], [1960, 2380, "lava"]], runa: [[970, 24, 24, 126], [1820, 110, 24, 122]], apagada: [[970, 150, 24, 82]], parede: [[1920, 24, 500, 110]], persegue: 105, cargas: 3 });
   s(6, "5.6", "Prova: a fornalha", "P", 2040, "Tudo junto, até a porta do chefe?", ["portal", "caixa", "alavanca", "inimigo"],
-    { runa: [[380, 120, 24, 112], [900, 90, 24, 142]], caixa: [[280, C]], botao: [[520, C, 0]], alavanca: [[1010, 60, 1, null, "magia"]], grade: [680, 1120], buracos: [[1240, 1890, "lava"]], quem: [["cão", 1040, C, "queda"]], bau: [[1980, C]], cargas: 3 });
+    { runa: [[380, 120, 24, 112], [900, 90, 24, 142]], caixa: [[280, C]], botao: [[520, C, 0]], alavanca: [[1010, 60, 1, null, "magia"]], grade: [680, 1120], buracos: [[1240, 1830, "lava"]], quem: [["cão", 1040, C, "queda"]], bau: [[1980, C]], cargas: 3 });
   s(7, "O", "O Olho-Polvo", "C", 960, "Devolvo o raio com ele sumindo?", ["portal", "tiro"],
     { plat: [[150, 182, 92], [434, 140, 92], [720, 182, 92]], quem: [["OLHO-POLVO", 700, 110, "tiro"], ["olhinho", 600, 70, ""], ["olhinho", 790, 60, ""], ["olhinho", 620, 150, ""]], cargas: 3 });
   // ---------------------------------------------------------------- desvios
@@ -112,7 +112,7 @@
   s(8, "D4", "Contra o relógio", "E", 1700, "E com o dobro do caminho?", ["portal", "alavanca"],
     { runa: [[330, 24, 16, 70], [900, 24, 24, 126]], apagada: [[900, 150, 24, 82]], alavanca: [[400, 56, 0, null, "magia"]], buracos: [[480, 800, "espinho"], [1040, 1240, "espinho"]], grade: [1420], tempo: 6, bau: [[1640, C]] });
   s(8, "D5", "Sem chão", "E", 2200, "Três pares, três ilhas, nenhum erro?", ["portal", "dois"],
-    { buracos: [[240, 890, "lava"], [950, 1590, "lava"], [1640, 2060, "lava"]], runa: [[1260, 24, 24, 110]], cargas: 3, bau: [[2150, C]] });
+    { buracos: [[240, 860, "lava"], [980, 1520, "lava"], [1640, 2060, "lava"]], runa: [[1260, 24, 24, 110]], cargas: 3, bau: [[2150, C]] });
   s(8, "D6", "A sala grande", "P", 1960, "Quem fica, quem vai e quem atira?", ["portal", "caixa", "tiro", "inimigo"],
     { plat: [[250, 176, 90], [540, 176, 70], [630, 176, 70], [1300, 176, 70]], parede: [...caixote(960, 89), ...caixote(1010, 143)], caixa: [[150, C]], botao: [[295, 176, 0, 42], [295, 176, 3, 42], [575, 176, 0, 36], [1014, 121, 1, 44], [1335, 176, 1, 36]],
       alavanca: [[1098, 164, 2, null, "lacre"]], grade: [470, 1170, 1720, 1760], quem: [["goblin", 665, 176, "peso"], ["caveira", 900, C, "pesado"], ["cultista", 1480, C, "peso"]], bau: [[1890, C]] });
