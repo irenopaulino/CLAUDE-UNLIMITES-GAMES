@@ -146,8 +146,23 @@ func _pointer_down(id: int, screen_pos: Vector2) -> void:
 		mode = "blue"
 	elif g.portals.orange.active and world.distance_to(g.portals.orange.pos) <= 38.0:
 		mode = "orange"
+	var near: bool = g.blocks.on() and world.distance_to(g.player.pos + Vector2(0, -13.5)) < 36.0
 	g.drag = {"id": id, "start": world, "current": world, "screen": screen_pos, "pressed_at": screen_pos, "moved": false, "mode": mode,
-		"on_mage": g.blocks.on() and world.distance_to(g.player.pos + Vector2(0, -13.5)) < 36.0}
+		"on_thing": g.blocks.on() and _on_thing(world),
+		"on_mage": near, "touched_mage": near}
+
+## Comecou em cima de caixa, inimigo ou tiro? Entao e isso que ele quer mover.
+func _on_thing(at: Vector2) -> bool:
+	for b in g.block_objects.boxes:
+		if at.distance_to(b.pos + Vector2(0, -10)) < 24.0:
+			return true
+	for e in g.enemies:
+		if not e.dead and at.distance_to(e.pos + Vector2(0, -e.size.y * 0.5)) < maxf(24.0, e.size.y * 0.6):
+			return true
+	for s in g.projectiles:
+		if at.distance_to(s.pos) < 30.0:
+			return true
+	return false
 
 func _pointer_move(id: int, screen_pos: Vector2) -> void:
 	if id == g.joy_touch_id:
@@ -168,7 +183,7 @@ func _is_tap(d: Dictionary, screen_pos: Vector2) -> bool:
 ## Um toque so: azul no mago, laranja onde tocou. No meio do pulo nao da tempo
 ## de achar o mago com o dedo. Arrastar continua servindo para caixa e inimigo.
 func _tap_portal(d: Dictionary, screen_pos: Vector2) -> void:
-	if d.on_mage:
+	if d.touched_mage:
 		g.portal._close_portals() # tocar nele mesmo fecha
 		return
 	if g.touch_layer.visible: # dedo que errou o botao por pouco nao teleporta ninguem

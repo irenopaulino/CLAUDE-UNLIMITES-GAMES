@@ -192,6 +192,8 @@ func after_player(delta: float) -> void:
 	var p: Dictionary = g.player
 	if g.drag.has("screen"): # a tela andou: o laranja continua debaixo do dedo
 		g.drag.current = g.input._screen_to_world(g.drag.screen)
+	if not p.grounded and g.drag.has("on_thing") and not g.drag.on_thing:
+		g.drag.on_mage = true # no ar ninguem acerta o mago com o dedo: o arrasto e dele
 	if g.drag.get("on_mage", false): # o azul acompanha o mago: caindo, ele sempre abre nele
 		g.drag.start = p.pos + Vector2(0, -14)
 	if p.grounded and (airborne or not g.portals.blue.active): # pousou, recarregou

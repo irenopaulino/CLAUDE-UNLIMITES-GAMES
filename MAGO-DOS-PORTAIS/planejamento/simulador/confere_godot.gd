@@ -287,6 +287,21 @@ func _rules() -> void:
 			_frame()
 		_check(g.blocks.hits == 0 and g.player.pos.x > 515.0, "toque %d quadros depois do pulo nao atravessou o vao (x %.0f)" % [late, g.player.pos.x])
 		print("toque %.2f s depois do pulo: pousou em x %.0f" % [late * DT, g.player.pos.x])
+	# no ar o arrasto e do mago, mesmo comecando longe dele e solto rapido
+	_room("2.5")
+	g.enemies.clear()
+	g.player.pos = Vector2(200, 232)
+	g.joy_x = 1.0
+	g.jump_queued = true
+	_frame(12)
+	g.input._pointer_down(7, _screen(g.player.pos + Vector2(90, 40)))
+	_frame(3)
+	g.input._pointer_move(7, _screen(Vector2(545, 190)))
+	_frame(3)
+	g.input._pointer_up(7, _screen(Vector2(545, 190)))
+	while not g.player.grounded and g.blocks.hits == 0:
+		_frame()
+	_check(g.blocks.hits == 0 and g.player.pos.x > 515.0, "arrasto comecado longe do mago, no ar, nao levou ele")
 	# nada de camera lenta nem pausa: mirando ou apanhando, o tempo corre igual
 	_room("2.5")
 	g.enemies.clear()
