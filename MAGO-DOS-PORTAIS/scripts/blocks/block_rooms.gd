@@ -13,6 +13,8 @@ const CEILING := 24.0
 const HEARTS := 4.0
 const CHARGES := 1
 const BLINK := 1.2          # segundos acesa e segundos apagada
+const EDGE_GAP := 40.0      # a volta da queda fica longe da beira
+const HOLD_TIME := 0.6      # e ignora por um instante o dedo que ja estava apertando
 const CHAIN_RADIUS := 15.0
 const MAGIC_SPEED := 360.0
 
@@ -25,6 +27,9 @@ var clock := 0.0            # tempo real na sala, contando mira lenta e mortes
 var chain_down := false
 var found: Dictionary = {}  # baus e segredos ja pegos na sala
 var locked_msg := 0.0
+var held_dir := 0.0
+var held_t := 0.0
+var where: Dictionary = {}  # golpes por lugar: "vao 1", "inimigo"
 
 func _init(game: Node2D) -> void:
 	g = game
@@ -67,6 +72,8 @@ func load_room(i: int) -> void:
 	hits = 0
 	clock = 0.0
 	chain_down = false
+	held_t = 0.0
+	where = {}
 	found = {}
 	g.solids = _solids()
 	g.enemies.clear()
@@ -157,7 +164,35 @@ func after_player() -> void:
 		return
 	if p.grounded and p.invuln < 1.0 and not g.portals.blue.active and p.pos.y <= FLOOR \
 			and not (p.pos.y > FLOOR - 2.0 and over_hole(p.pos.x, 16.0)):
-		g.checkpoint = p.pos
+		g.checkpoint = _away_from_edge(p.pos)
+
+## Voltar colado na beira com o dedo no analogico derrubava de novo na hora:
+## um tropeco comia os 4 coracoes em 1 s. Em ilha estreita, volta no meio.
+func _away_from_edge(pos: Vector2) -> Vector2:
+	if pos.y < FLOOR - 2.0:
+		return pos
+	var left := -INF
+	var right := INF
+	for h in room.buracos:
+		if h[1] <= pos.x:
+			left = maxf(left, h[1])
+		elif h[0] >= pos.x:
+			right = minf(right, h[0])
+	var x: float = (left + right) * 0.5 if right - left < EDGE_GAP * 2.0 \
+		else clampf(pos.x, left + EDGE_GAP, right - EDGE_GAP)
+	var safe := Vector2(x, pos.y)
+	return safe if g.portal._fits(safe, g.player.size) else pos
+
+## Direcao do jogador, sem o dedo que ficou apertado desde antes da queda.
+func filter_axis(axis: float, delta: float) -> float:
+	if held_t <= 0.0:
+		return axis
+	held_t = held_t - delta if signf(axis) == held_dir else 0.0
+	return 0.0 if held_t > 0.0 else axis
+
+func count_hit(place: String) -> void:
+	hits += 1
+	where[place] = where.get(place, 0) + 1
 
 func over_hole(x: float, slack: float, kind: String = "") -> bool:
 	for h in room.buracos:
@@ -196,7 +231,12 @@ func exit_locked() -> bool:
 
 ## Espinho ou fosso: custa 1 coracao, mesmo piscando, e volta ao chao firme.
 func _trap() -> void:
-	hits += 1
+	for i in range(room.buracos.size()):
+		if g.player.pos.x < room.buracos[i][1] + 8.0:
+			count_hit("vão %d" % (i + 1))
+			break
+	held_dir = signf(Input.get_axis("move_left", "move_right") + g.joy_x)
+	held_t = HOLD_TIME if held_dir != 0.0 else 0.0
 	g.player.hp -= 1.0
 	g.audio.sfx("hurt")
 	g.flash_a = 0.34
@@ -292,7 +332,7 @@ func tick_clock(delta: float) -> void:
 		clock += delta / Engine.time_scale
 
 func _finish() -> void:
-	g.save.set_value("blocos", room.cod, {"tempo": clock, "golpes": hits,
+	g.save.set_value("blocos", room.cod, {"tempo": clock, "golpes": hits, "onde": where,
 		"mortes": g.room_deaths, "achados": found.size(),
 		"total": room.bau.size() + room.segredo.size()})
 	g.audio.sfx("gate")
@@ -326,7 +366,12 @@ func report() -> String:
 			lines.append("%s  —" % Data.ROOMS[i].cod)
 			continue
 		total += r.tempo
-		lines.append("%s  %s  golpes %d  mortes %d%s" % [Data.ROOMS[i].cod, g.ui._format_time(r.tempo),
-			r.golpes, r.mortes, "  baú/segredo %d de %d" % [r.achados, r.total] if r.total > 0 else ""])
+		var places := ""
+		for k in r.get("onde", {}):
+			places += ", %s: %d" % [k, r.onde[k]]
+		if places != "":
+			places = " (%s)" % places.trim_prefix(", ")
+		lines.append("%s  %s  golpes %d%s  mortes %d%s" % [Data.ROOMS[i].cod, g.ui._format_time(r.tempo),
+			r.golpes, places, r.mortes, "  baú/segredo %d de %d" % [r.achados, r.total] if r.total > 0 else ""])
 	lines.append("Total  %s" % g.ui._format_time(total))
 	return "\n".join(lines)

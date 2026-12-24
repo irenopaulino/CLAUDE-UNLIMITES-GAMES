@@ -129,6 +129,22 @@ func _rules() -> void:
 		f += 1
 	print("morte por tiro ate voltar: %.2f s" % (f * DT))
 	_check(f > 10 and f * DT <= 2.0, "cena de morte passou de 2 s")
+	# volta longe da beira, e o dedo que ficou apertado nao derruba de novo na hora
+	_room("2.5")
+	g.enemies.clear()
+	g.joy_x = 1.0
+	while g.blocks.hits == 0:
+		_frame()
+	_check(g.player.pos.x == 180.0, "voltou colado na beira: %s" % g.player.pos.x)
+	_frame(35)
+	_check(g.player.pos.x == 180.0, "o dedo preso levou o mago de volta")
+	g.joy_x = 0.0
+	_frame()
+	g.joy_x = 1.0
+	_frame()
+	_check(g.player.vel.x > 0.0, "soltou e apertou, mas nao andou")
+	_check(g.blocks.where == {"vão 1": 1}, "lugar do golpe errado: %s" % g.blocks.where)
+	g.joy_x = 0.0
 	# escudo tranca a saida; magia nao fere; queda alta e fosso matam
 	_room("2.3")
 	var i23: int = g.blocks.index

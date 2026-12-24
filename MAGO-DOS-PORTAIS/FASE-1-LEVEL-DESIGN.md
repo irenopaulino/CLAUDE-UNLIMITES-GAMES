@@ -29,8 +29,33 @@
 | Quase todas as travessias com 97% de acerto | Vãos maiores, túneis, dois pares |
 
 No jogo do Godot apareceu um **bug real**: em 6 de 132 travessias sorteadas, o
-mago saiu do portal dentro do chão e foi jogado para fora do mundo. Falta
-corrigir em `scripts/portal/portal_system.gd`.
+mago saiu do portal dentro do chão e foi jogado para fora do mundo. Corrigido.
+
+### Primeiro teste no celular (Ireno, 2026-12-23)
+
+| Sala | Tempo | Golpes | Mortes |
+|---|---|---|---|
+| 1.1 | 0:14 | 1 | 0 |
+| 1.2 | 0:22 | 0 | 0 |
+| 1.3 | 0:24 | 1 | 0 |
+| 2.1 | 0:33 | 6 | 1 |
+| 2.2 | 0:47 | 3 | 0 |
+| 2.3 | 0:39 | 4 | 1 |
+| 2.4 | 0:44 | 0 | 0 |
+| 2.5 | 1:24 | 30 | 7 |
+| 2.6 | 0:15 | 2 | 0 |
+| 2.7 | 5:00 | 72 | 18 |
+
+- **Quedas em cadeia:** o mago voltava a 17 px da beira e o dedo ainda no
+  analógico o derrubava de novo; um tropeço comia os 4 corações em 1 s. Agora
+  volta a 40 px e ignora por 0,6 s o dedo que já estava apertando.
+- **2.5:** terceiro vão de 460 para 420 px. **2.7:** espinhos do túnel de 330
+  para 290 px (o acerto previsto do médio era 62%, abaixo da régua de prova).
+- **Puzzles rápidos demais:** média de 28 s, contra os 100 s da estimativa. A
+  meta de 45 minutos não se sustenta com puzzles de um passo só.
+- **2.6:** a mira automática acerta a corrente sozinha e resolve o puzzle.
+- Os números antigos de golpes não servem de régua por causa da cadeia. O
+  resultado copiado agora diz onde foi cada golpe.
 
 ## 3. As 36 salas
 

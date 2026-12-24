@@ -93,6 +93,8 @@ limite, ritmo e pressão.
 
 ## 5. Regras que todo objeto segue
 
+Volta da queda: a 40 px da beira, ignorando por 0,6 s o dedo já apertado.
+
 1. Runa acesa e grade fechada cortam a linha do portal. Runa apagada, não.
 2. Um par por salto; recarrega no chão. Dois, depois do Guardião.
 3. Quatro corações. Fosso, espinho e lava devolvem ao último chão firme.

@@ -83,14 +83,21 @@
         this.mortes++; this.cor = CORACOES; const i = this.s.ini || [40, C]; this.firme = { x: i[0], y: i[1] }; this.tiros = []; this.ev.push("morte");
         this.quem = this.quem.map((e, k) => e.vivo ? this.bicho(this.s.quem[k]) : e); volta = true;
       }
-      if (volta) { m.x = this.firme.x; m.y = this.firme.y; m.vx = m.vy = 0; m.chao = true; m.cargas = this.maxCargas; this.P = null; this.lavaX = Math.min(this.lavaX, m.x - 260); }
+      if (volta) { this.preso = 0.6; m.x = this.firme.x; m.y = this.firme.y; m.vx = m.vy = 0; m.chao = true; m.cargas = this.maxCargas; this.P = null; this.lavaX = Math.min(this.lavaX, m.x - 260); }
       else { m.vx = -m.face * 150; m.vy = -150; m.empurra = 0.18; m.chao = false; m.coiote = 0; }
+    }
+    // a volta da queda fica a 40 px da beira (ilha estreita: no meio), como no Godot
+    longeDaBeira(m) {
+      if (m.y < C - 2) return m.x; let e = -1e9, d = 1e9;
+      for (const b of this.s.buracos || []) { if (b[1] <= m.x) e = Math.max(e, b[1]); else if (b[0] >= m.x) d = Math.min(d, b[0]); }
+      const x = d - e < 80 ? (e + d) / 2 : Math.max(e + 40, Math.min(d - 40, m.x)); return M.cabe({ x, y: m.y, l: m.l, a: m.a }, this.sol) ? x : m.x;
     }
     mata(e) { if (!e.vivo) return; if (e.esc === "peso") { e.x = e.bx; e.y = e.by; e.vx = e.vy = 0; return; } e.vivo = false; this.ev.push("mata"); }
     tranca() { return this.quem.some(e => e.vivo && (e.esc === "queda" || e.esc === "tiro" || e.esc === "pesado")); }
     // ---- um quadro. c = {eixo, pulo, par:[[ax,ay],[lx,ly]], magia, mira}
     passo(c) {
       const s = this.s, m = this.m; this.ev.length = 0; this.t += DT; this.inv = Math.max(0, this.inv - DT); this.cd = Math.max(0, this.cd - DT);
+      if (this.preso > 0) { if (this.eixoPreso === undefined) this.eixoPreso = Math.sign(c.eixo || 0); if (c.eixo && Math.sign(c.eixo) === this.eixoPreso) { this.preso -= DT; c = Object.assign({}, c, { eixo: 0 }); } else this.preso = 0; } else this.eixoPreso = undefined;
       if (c.par) this.abre(c.par[0], c.par[1]);
       if (this.P && (this.P.v -= DT) <= 0) this.P = null;
       let sol = this.sol;
@@ -101,7 +108,7 @@
       if (m.y > C + 14 && (m.y > 340 || bur && bur[2] !== "fosso")) this.fere(true);
       if (s.persegue) { if (m.x > 150 || this.lavaX > -60) this.lavaX += s.persegue * DT; if (this.lavaX > m.x - 4) this.fere(true); }
       for (const f of s.fogo || []) if (this.fogoAceso(f) && Math.abs(m.x - f[0]) < 17 && m.y > 132) this.fere(false);
-      if (m.chao && this.inv < 1 && !this.P && m.y <= C && !(s.buracos || []).some(b => m.y > C - 2 && m.x > b[0] - 16 && m.x < b[1] + 16) && !(s.fogo || []).some(f => Math.abs(m.x - f[0]) < 40)) { this.firme.x = m.x; this.firme.y = m.y; }
+      if (m.chao && this.inv < 1 && !this.P && m.y <= C && !(s.buracos || []).some(b => m.y > C - 2 && m.x > b[0] - 16 && m.x < b[1] + 16) && !(s.fogo || []).some(f => Math.abs(m.x - f[0]) < 40)) { this.firme.x = this.longeDaBeira(m); this.firme.y = m.y; }
       if (!this.op.semInimigos || this.caixas.length || s.dardo) this.mundo(c);
       if (m.x > s.larg - 28) { if (this.tranca()) { if (this.t % 1 < DT) this.ev.push("trancada"); } else this.saiu = true; }
       for (const k of ["bau", "segredo"]) for (const b of s[k] || []) if (!this.baus[k + b[0]] && dist(m.x, m.y, b[0], b[1]) < 24) { this.baus[k + b[0]] = 1; this.ev.push("bau"); }

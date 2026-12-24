@@ -36,6 +36,8 @@ func _update_player(delta: float) -> void:
 	axis = clampf(axis, -1.0, 1.0)
 	if absf(axis) < 0.12:
 		axis = 0.0
+	if g.blocks.on():
+		axis = g.blocks.filter_axis(axis, delta)
 	if axis != 0.0:
 		g.player.face = 1 if axis > 0.0 else -1
 	# Sem inercia: apertou, anda na hora; soltou, para na hora.
@@ -113,7 +115,7 @@ func _damage_player(amount: float, knockback: Vector2) -> void:
 		return
 	if g.blocks.on(): # todo golpe custa um coracao
 		amount = 1.0
-		g.blocks.hits += 1
+		g.blocks.count_hit("inimigo")
 	g.player.hp -= amount
 	g.player.invuln = 1.6
 	g.player.pose.hurt = 0.0

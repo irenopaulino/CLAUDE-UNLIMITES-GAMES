@@ -28,11 +28,11 @@
   s(2, "2.4", "Ache a runa apagada", "P", 1200, "Em que altura está a brecha?", ["portal", "runa"],
     { runa: [[300, 24, 24, 126], [620, 110, 24, 122], [920, 24, 24, 108], [920, 170, 24, 62]], apagada: [[300, 150, 24, 82], [620, 24, 24, 86], [920, 132, 24, 38]], plat: [[440, 84, 70]], quem: [["morcego", 760, 90, ""], ["morcego", 1080, 100, ""]], segredo: [[475, 84]] });
   s(2, "2.5", "Ilhas no ar", "E", 1680, "Consigo mirar no meio do pulo?", ["portal", "ar"],
-    { buracos: [[220, 520, "espinho"], [610, 970, "espinho"], [1060, 1520, "espinho"]], quem: [["morcego", 760, 90, ""]] });
+    { buracos: [[220, 520, "espinho"], [610, 970, "espinho"], [1060, 1480, "espinho"]], quem: [["morcego", 760, 90, ""]] });
   s(2, "2.6", "O candelabro", "P", 1400, "O que nesta sala pode virar chão?", ["portal", "alavanca"],
     { buracos: [[340, 1090, "espinho"]], alavanca: [[560, 60, -1, [670, 200, 90], "corrente"]] });
   s(2, "2.7", "Prova: a ronda", "E", 1760, "Tudo isso com guarda e runa piscando?", ["portal"],
-    { buracos: [[260, 660, "fosso"], [1060, 1390, "espinho"]], parede: [[1020, 24, 410, 150]], pisca: [[800, 24, 24, 208]], runa: [[1540, 24, 24, 90], [1540, 154, 24, 78]], quem: [["aranha", 460, 110, ""], ["caveira", 940, C, ""]], bau: [[1700, C]] });
+    { buracos: [[260, 660, "fosso"], [1060, 1350, "espinho"]], parede: [[1020, 24, 410, 150]], pisca: [[800, 24, 24, 208]], runa: [[1540, 24, 24, 90], [1540, 154, 24, 78]], quem: [["aranha", 460, 110, ""], ["caveira", 940, C, ""]], bau: [[1700, C]] });
   // ---------------------------------------------------------------- 3 Deposito
   s(3, "3.1", "A caixa atravessa", "P", 1060, "E se não for eu a atravessar?", ["portal", "caixa"],
     { runa: [[420, 120, 24, 112]], caixa: [[300, C]], botao: [[500, C, 0]], grade: [800] });
