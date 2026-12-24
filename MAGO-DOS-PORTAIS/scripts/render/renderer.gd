@@ -379,6 +379,15 @@ func _draw_drag_preview() -> void:
 		_draw_portal_at(blue_pos, Balance.BLUE, g.elapsed, 0.3 if refused else 0.75)
 		_draw_portal_at(orange_pos, Balance.ORANGE, g.elapsed, 0.3 if refused else 0.9)
 		return
+	if g.blocks.on() and g.state == "playing" and not g.touch_ui_wanted and not g.player.grounded \
+			and g.blocks.charges > 0 and not g.mage_death.active():
+		# Mouse, no ar: o mago ja esta na mira, sem precisar agarrar. Clicou, vai.
+		var pair: Dictionary = g.portal._portal_pair_points(g.player.pos + Vector2(0, -14), g.get_global_mouse_position())
+		var cut: bool = g.blocks.refusal(pair.blue, pair.orange) != ""
+		_draw_dashed_line(pair.blue, pair.orange, Color("#ff3b4e") if cut else Color(1, 1, 1, 0.8))
+		g.draw_arc(pair.blue, 24.0, 0, TAU, 32, Color(Balance.BLUE, 0.9), 2.0)
+		_draw_portal_at(pair.orange, Balance.ORANGE, g.elapsed, 0.3 if cut else 0.7)
+		return
 	if g.tutorial_step == 0:
 		# Dedo animado ensinando o arrasto, perto do mago.
 		var t = fposmod(g.elapsed, 1.6) / 1.6

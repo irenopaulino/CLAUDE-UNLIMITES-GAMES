@@ -46,7 +46,7 @@ const falha=e=>{console.error(e);diz('Não abriu neste navegador: '+(e&&e.messag
   if(add)AudioWorklet.prototype.addModule=function(u,o){const k=Object.keys(som).find(k=>String(u).endsWith(k));return add.call(this,k?URL.createObjectURL(new Blob([som[k]],{type:'text/javascript'})):u,o)};
   const motor=new Engine({executable:'jogo',mainPack:'jogo.pck',canvas:$('canvas'),canvasResizePolicy:2,focusCanvas:true,args:['--','--blocos'],experimentalVK:false,unloadAfterInit:false,fileSizes:{'jogo.wasm':w.length,'jogo.pck':p.length}});
   await motor.init('jogo');
-  diz(matchMedia('(pointer:fine)').matches?'A e D andam, Espaço pula, F solta magia. Clique onde quer sair: não precisa clicar no mago.':'Dedo esquerdo anda. PULAR e MAGIA ficam à direita. Toque onde quer sair: não precisa tocar no mago.');
+  diz('Versão VERSAO. '+(matchMedia('(pointer:fine)').matches?'A e D andam, Espaço pula, F solta magia. Clique onde quer sair: não precisa clicar no mago.':'Dedo esquerdo anda. PULAR e MAGIA ficam à direita. Toque onde quer sair: não precisa tocar no mago.'));
   $('vai').disabled=false;
   $('vai').onclick=async()=>{$('vai').disabled=true;diz('Abrindo…');
     try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch(e){}
