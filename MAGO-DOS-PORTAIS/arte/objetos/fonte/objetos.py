@@ -30,24 +30,24 @@ def texto(*ts):
     return r
 CAIXA='''
 DDDDDDDDDDDDDDDDDDDD
-DnnND888888888DNnnmD
-DnYND777777777DNYnmD
-DNNmD666666666DmNmmD
+D7788777777787787775
+D67766677667776667D5
 DDDDDDDDDDDDDDDDDDDD
-D87D777777777777D76D
-D87D6D77777777D6D76D
-D87D66D777777D66D76D
-D86D666D7777D666D66D
-D86D6666D77D6666D66D
-D86D66666DD66666D66D
-D86D6666D77D6666D66D
-D76D666D7777D666D65D
-D76D66D666666D66D65D
-D76D6D66666666D6D65D
+D77D666766666766D76D
+D7ND5566655666655N6D
+D76DD55666666655D66D
+D76D6DD556666DD5D66D
+DDDD666DD66DD666DDDD
+D77D6666DDDD6666D76D
+D66D7766DDDD6677D65D
+DDDD666DD66DD666DDDD
+D76D6DD776666DD6D66D
+D76DD66677666676D66D
+D7ND5666666666655N5D
+D66D556555665555D65D
 DDDDDDDDDDDDDDDDDDDD
-DnnND777777777DNnmmD
-DnYND666666666DNYmmD
-DNmmD555555555DmmmmD
+D5666655566665556655
+D55555555K555555555D
 DDDDDDDDDDDDDDDDDDDD'''
 BAU='''
 ..........................
@@ -216,12 +216,14 @@ DxDDDDDDDDDDwD
 DwwwwwwwwwwwZD
 DDDDDDDDDDDDDD'''
 GRELHA='''
-DDDDDDDDDDDDDDDDDDDDDDDDDD
-DnnnnnnnnNNNNNNNNNmmmmmmmD
-DNDKDNDKDNDKDKDNDKDNDKDNmD
-DNDODNDODNDODODNDODNDODNmD
-DmmmmmmmmmmmmmmmmmMMMMMMMD
-DDDDDDDDDDDDDDDDDDDDDDDDDD'''
+..DDDDDDDDDDDDDDDDDDDDDDDD..
+.DxxxwxxxxwwxxxxwxxxwwwwwZD.
+DxwwDDDDDDDDDDDDDDDDDDDwwwZD
+DwwDmKKmKKKmKKmKKKmKKmMDwwZD
+DwZDNKKmKKKNKKmKKKNKKmMDwZZD
+DwwDDDDDDDDDDDDDDDDDDDDDwZZD
+.DZwwwZZwwwwZZZwwwwZZwwZZZD.
+..DDDDDDDDDDDDDDDDDDDDDDDD..'''
 TIRO1='''
 ...........DDDDD....
 .....DDDDDDeeeeeDD..
@@ -268,39 +270,84 @@ a=texto(ALAV)[0]; salva('alavanca',[a,[l[14::-1]+l[15:] for l in a][:] if 0 else
 salva('lacre',texto(LACRE,LACRE2)); salva('gancho',texto(GANCHO,GANCHO2)); salva('flecha',texto(FLECHA)); salva('seteira',texto(SETEIRA)); salva('grelha',texto(GRELHA)); salva('elo',texto(ELO)); salva('elo-deitado',[[list(c) for c in zip(*texto(ELO)[0][::-1])]])
 troca=lambda t:t.translate(str.maketrans('eoYf','aAzE'))
 salva('tiro',texto(TIRO1,TIRO2)); salva('tiro-devolvido',texto(TIRO1.translate(str.maketrans('eoY','oYf')),TIRO2.translate(str.maketrans('eoY','oYf')))); salva('raio',texto(RAIO)); salva('raio-devolvido',texto(RAIO.translate(str.maketrans('rSqs','OoYf'))))
-# placa de peso: laje de pedra com frisos de ouro; afunda e acende quando pesa. Pontas + miolo que repete
+# desgaste a mao: tiras curtas com degrau, nunca reta perfeita (igual a madeira e a pedra da tela 1)
+def risco(R,q,x0,y0,x1,y1,c,n,wm=(3,9)):
+    for _ in range(n):
+        w=R.randint(*wm); x=R.randint(x0,max(x0,x1-w)); y=R.randrange(y0,y1); k=R.randint(1,w-1)
+        for i in range(w):
+            yy=y+(1 if i>=k and y+1<y1 else 0)
+            if x+i<x1 and q[yy][x+i]!='D': q[yy][x+i]=c
+PESO='''
+...DDD...
+..DYoOD..
+...DDD...
+..DYooD..
+.DYoooOD.
+.DYoooOD.
+.DDDDDDD.'''
+# placa de peso: laje solta, mais clara que o chao, com o peso gravado em ouro. Afunda e o sinal vira magia
 def placa(w,baixa):
-    q=quadro(w,14); d=5 if baixa else 0
-    ret(q,0,2+d,w,12,'D'); ret(q,2,1+d,w-2,2+d,'D')
-    ret(q,2,2+d,w-2,5+d,'t' if not baixa else 'x'); ret(q,1,3+d,w-1,5+d,'x' if not baixa else 'w'); ret(q,2,2+d,w-2,3+d,'E' if not baixa else 'A')
-    ret(q,1,5+d,w-1,6+d,'D')
-    if not baixa: ret(q,1,6,w-1,10,'Y'); ret(q,1,7,w-1,10,'o'); ret(q,1,9,w-1,10,'O'); 
-    else: ret(q,1,11,w-1,12,'a')
+    R=random.Random(w); q=quadro(w,14); d=5 if baixa else 0
+    ret(q,1,2+d,w-1,12,'D'); ret(q,0,3+d,w,12,'D')
+    ret(q,2,2+d,w-2,4+d,'t' if not baixa else 'x'); ret(q,1,4+d,w-1,5+d,'x' if not baixa else 'w')
     if not baixa:
-        for x in range(6,w-4,12): poe(q,'fD\nDD',x,7)
+        ret(q,1,5,w-1,10,'w'); ret(q,1,9,w-1,10,'Z'); risco(R,q,3,5,w-3,9,'x',w//12); risco(R,q,3,6,w-3,10,'Z',w//9)
+        x=R.randint(9,14)
+        while x<w-9:
+            if abs(x-w/2)>9: ret(q,x,2,x+1,10,'D'); q[2][x-1]='D'; q[4][x+1]='E' if x%2 else 't'
+            x+=R.randint(13,21)
+    risco(R,q,3,2+d,w-3,4+d,'x' if not baixa else 'w',w//10,(2,5))
+    for x,y in((2,2+d),(w-3,2+d),(3,2+d)): q[y][x]='D'                 # quina lascada
+    if not baixa: poe(q,PESO,w//2-4,3)
+    else: ret(q,w//2-4,3+d,w//2+4,4+d,'A'); ret(q,w//2-3,4+d,w//2+3,5+d,'z')
     ret(q,0,11,w,12,'D'); ret(q,1,12,w-1,13,'P')
     return q
 for w in(40,72,84,88,112): salva(f'placa-{w}',[placa(w,0),placa(w,1)])
-# grade de ferro com pontas; a pedra roxa corta a linha do portal, como a runa
-q=quadro(16,214)
-for bx in(1,6,11):
-    ret(q,bx,0,bx+4,204,'D'); ret(q,bx+1,0,bx+2,204,'n'); ret(q,bx+2,0,bx+3,204,'m')
-    poe(q,'DnmD\nDnmD\nDnmD\nDNmD\nDNmD\n.DD.\n.DD.',bx,204)
-for y in range(8,200,32):
-    ret(q,0,y,16,y+9,'D'); ret(q,1,y+1,15,y+8,'N'); ret(q,1,y+1,15,y+2,'n'); ret(q,1,y+7,15,y+8,'m'); ret(q,5,y,11,y+9,'D'); poe(q,'viiv\niccU\niciU\niiUU\nUUUv\nvUUv\nvvvv',6,y+1)
-    for x in(2,13): q[y+4][x]='D'
+# grade: ferro batido escuro, como a gaiola da tela 1. A runa gravada na cinta corta a linha do portal
+q=quadro(16,214); R=random.Random(2)
+for bx in(0,6,11):
+    L=5 if bx!=6 else 4
+    ret(q,bx,0,bx+L,204,'D'); ret(q,bx+1,0,bx+2,204,'N'); ret(q,bx+2,0,bx+L-1,204,'m')
+    for y in range(3,204):                                              # ferro batido: brilho que falha
+        if R.random()<.30: q[y][bx+1]='m'
+        elif R.random()<.12: q[y][bx+1]='n'
+        if R.random()<.25: q[y][bx+2]='M'
+    poe(q,('DNmmD\nDNmmD\nDDNMD\n.DND.\n.DmD.\n..D..' if L==5 else 'DNmD\nDNmD\nDNMD\n.DD.\n.DD.'),bx,204)
+RUNA='v.i.v\n.iUi.\nvUUUv\n..U..\n.vUv.'
+for k,y in enumerate((14,60,103,147,186)):
+    ret(q,0,y,16,y+9,'D'); ret(q,1,y+1,15,y+8,'m'); ret(q,1,y+1,15,y+2,'N'); ret(q,1,y+7,15,y+8,'M'); risco(R,q,1,y+2,15,y+7,'M',4,(2,5)); risco(R,q,1,y+2,15,y+7,'N',2,(2,4))
+    ret(q,5,y+1,11,y+8,'D'); poe(q,RUNA,5,y+2)
+    for x in(2,13): q[y+4][x]='D'; q[y+3][x]='n'
 salva('grade',[q])
-# lustre que cai: roda de ferro com velas (ponte de pedra e pesada demais; esta desce por corrente)
-def lustre(w,aceso,f):
-    q=quadro(w,30); y=18
-    ret(q,0,y,w,y+10,'D'); ret(q,1,y+1,w-1,y+3,'8'); ret(q,1,y+3,w-1,y+5,'7'); ret(q,1,y+5,w-1,y+9,'6'); ret(q,1,y+8,w-1,y+9,'5')
-    for x in range(4,w-6,14): ret(q,x,y,x+5,y+10,'D'); ret(q,x+1,y+1,x+4,y+9,'N'); ret(q,x+1,y+1,x+4,y+2,'n'); q[y+5][x+2]='D'
-    for k,x in enumerate(range(9,w-8,28)):
-        if aceso:
-            poe(q,'.DDDDD.\n.DcCbD.\n.DcCbD.\n.DCCbD.\nDDDDDDD',x,y-5)
-            poe(q,('..e..\n.eoe.\n.eYe.\n.oYo.\n..f..' if (k+f)%2 else '.e...\n.eoe.\n..Yoe\n.oYo.\n..f..'),x+1,y-10)
+# lustre: prancha grossa de madeira presa por cintas de ferro, com velas derretidas. Serve de ponte quando cai
+def lustre(w,aceso):
+    R=random.Random(w); q=quadro(w,30); y=18
+    ret(q,2,y,w-2,y+10,'D'); ret(q,0,y+1,w,y+9,'D')
+    ret(q,2,y,w-2,y+2,'7'); ret(q,1,y+2,w-1,y+3,'D')                    # tampo, onde se pisa
+    ret(q,1,y+3,w-1,y+8,'6'); ret(q,2,y+8,w-2,y+9,'5')
+    risco(R,q,2,y,w-2,y+2,'8',w//9); risco(R,q,2,y,w-2,y+2,'6',w//11); risco(R,q,2,y+3,w-2,y+9,'5',w//5); risco(R,q,2,y+3,w-2,y+6,'7',w//9)
+    for x in(4,w//2-4,w-12):
+        ret(q,x,y-1,x+8,y+11,'D'); ret(q,x+1,y,x+7,y+10,'m'); ret(q,x+1,y,x+7,y+1,'n'); ret(q,x+1,y+9,x+7,y+10,'M'); ret(q,x+1,y+1,x+2,y+9,'N'); q[y+5][x+4]='D'; q[y+4][x+4]='N'
+    ret(q,w//2-1,y+10,w//2+2,y+12,'D')
+    t=(15,23,31,55,66) if w<120 else (16,27,38,56,w//2+10,w//2+22,w-52,w-36,w-24)
+    for k,x in enumerate(t):
+        a=(5,7,4,6,5,8,4,6,5)[k]
+        ret(q,x-1,y-a-1,x+4,y,'D'); ret(q,x,y-a,x+3,y,'C'); ret(q,x,y-a,x+1,y,'c'); ret(q,x+2,y-a+2,x+3,y,'b'); q[y-a-1][x-1]=q[y-a-1][x+3]='.'
+        poe(q,'DDDDDDD\nDNnmmMD',x-2,y-1)
+        VELAS.setdefault(w,[]).append((x+1,a+1))
     return q
-for w in(90,160): salva(f'lustre-{w}',[lustre(w,1,0),lustre(w,1,1),lustre(w,0,0)])
+VELAS={}
+for w in(90,160): salva(f'lustre-{w}',[lustre(w,1)])
+print('velas do lustre (x, altura sobre o tampo):',{w:v for w,v in VELAS.items()})
+# marca de quem abre o que: riscos na madeira, como os dias contados na parede da cela
+def marca(n,acesa):
+    w=n*5+7; q=quadro(w,13); R=random.Random(n)
+    ret(q,1,1,w-1,12,'D'); ret(q,0,2,w,11,'D'); ret(q,2,2,w-2,11,'6'); ret(q,1,3,w-1,10,'6'); ret(q,2,2,w-2,3,'7'); ret(q,2,10,w-2,11,'5'); risco(R,q,2,4,w-2,10,'5',n+2,(2,5))
+    for k in range(n):
+        for j in range(6): x=4+k*5+(1 if j<2+k%2 else 0); q[3+j][x]='A' if acesa else 'C'; q[3+j][x+1]='D'
+        q[3][4+k*5+1]='z' if acesa else 'c'
+    return q
+for n in range(1,5): salva(f'marca-{n}',[marca(n,0),marca(n,1)])
 # porta da saida, trancada
 q=quadro(16,90); ret(q,0,0,16,90,'D')
 for y in range(1,89):
@@ -308,23 +355,6 @@ for y in range(1,89):
 for y in(6,40,76): ret(q,0,y,16,y+7,'D'); ret(q,0,y+1,16,y+6,'N'); ret(q,0,y+1,16,y+2,'n'); ret(q,0,y+5,16,y+6,'m'); [ret(q,x,y+3,x+1,y+4,'D') for x in(3,8,13)]
 poe(q,'DDDDDDDD\nDSssSSrD\nDSDDDDrD\nDSDYYDrD\nDSDYYDRD\nDSSDDrRD\nDrrDDrRD\nDDDDDDDD',4,51)
 salva('porta',[q])
-# fogo da grelha: linguas que sobem, quatro quadros
-R=random.Random(4)
-def chama(f):
-    w,h=30,104; q=quadro(w,h)
-    for y in range(h):
-        t=1-y/h                                          # 0 embaixo, 1 no topo
-        bal=math.sin(t*7+f*math.pi/2)*3.2*t+math.sin(t*15-f*math.pi/2)*1.6*t
-        meia=(12.5*(1-t)**.55)*(1+.16*math.sin(t*19+f*math.pi/2))+.4
-        for x in range(w):
-            d=abs(x+.5-w/2-bal)/meia
-            if d<=1: q[y][x]='D' if d>.90 and meia>3 else 'f' if d<.42*(1-t/.52) else 'Y' if d<.66*(1-t/.76) else 'o' if d<.80*(1-t/.95) else 'e'
-    for k in range(5):
-        y=(k*23-f*9)%80; x=int(w/2+math.sin(k*2.1+f)*11); 
-        if y>4: q[y][x]='o'; q[y+1][x]='e'
-    return q
-salva('chama',[chama(f) for f in range(4)])
-salva('chama-aviso',[[l[2:28] for l in chama(f)[::5]] for f in range(4)])
 # lava: casca escura que racha sobre o claro; o topo ondula. Repete de 64 em 64
 def ruido(x,y,f,px=64):
     a=2*math.pi*x/px; b=f*math.pi/2                         # manchas deitadas, que boiam devagar
@@ -404,7 +434,9 @@ DDDDDDDDDDD''',aviso='''
 ...DfqqD...
 ...DqqqD...
 ...DDDDD...''')
-salva('icones',texto(*IC.values()))
+# o que protege o inimigo e feitico: sinal roxo de runa, nao aviso de tela. O '!' continua vermelho de perigo
+ROXO=str.maketrans('fYoO','ciUv')
+salva('icones',texto(*[v if k=='aviso' else v.translate(ROXO) for k,v in IC.items()]))
 # mao que ensina a arrastar: luva de osso, mesma do mundo
 salva('mao',texto('''
 ...DD.......

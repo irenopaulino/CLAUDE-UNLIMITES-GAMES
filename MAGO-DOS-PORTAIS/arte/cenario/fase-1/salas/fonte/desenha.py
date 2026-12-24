@@ -181,13 +181,10 @@ def rodape(x0,x1,alt,seed):
         for q in range(x0+4,x1-14,R.randint(20,28)):
             if R.random()<.6: seixo(R,q,FUNDO-R.randint(12,alt-4),R.randint(15,22),R.randint(9,12),R.random()<.25)
         ret(x0,FUNDO-1,x1,FUNDO,'D'); return
-    while x<x1:
-        n=R.randint(15,21)
-        for y in range(y0+4,FUNDO):
-            if x+n<x1: p(x+n,y,'W')
-        for y in range(y0+4,min(FUNDO,y0+4+R.randint(4,max(5,alt-10)))):
-            if x+n+1<x1: p(x+n+1,y,'W')
-        x+=n
+    while x<x1:                                           # placas de pedra em pe: cor clara o bastante para ler no escuro
+        n=R.randint(15,21); e=min(x+n,x1); alto=y0+4+R.choice((0,0,0,1,2)); ret(x+1,alto,e,FUNDO-1,'W'); ret(x+2,alto,e-1,alto+1,'Z')
+        for y in range(alto+1,alto+R.randint(5,max(6,alt-10))): p(x+1,y,'Z')
+        risco(R,x+2,alto+3,max(x+3,e-2),FUNDO-3,'P',1,(3,9)); risco(R,x+2,alto+3,max(x+3,e-2),FUNDO-3,'Z',1,(2,6)); x+=n
     ret(x0,FUNDO-1,x1,FUNDO,'D')
 def vao(x0,x1,teto,fundo,lab,seed,arcos=(),pedras=(),pe=34,fl=44):
     """um ambiente: parede do fundo, rodape, piso em perspectiva e abobadas"""
@@ -241,7 +238,7 @@ def buraco(x0,x1,tipo,seed):
     for y in range(topo+10,H if tipo!='lava' else 0):
         d=(y-topo-10)/16
         for x in range(x0,x1):
-            if d>1 or ((x*3+y*5)%7)/7<d: p(x,y,'D' if tipo=='fosso' or y<topo+30 else 'K')
+            if d>.45+.16*math.sin(x/9)+.1*math.sin(x/4): p(x,y,'D' if tipo=='fosso' or y<topo+30 else 'K')
     for x,s in((x0,1),(x1,-1)):                           # laterais da quina, com lascas
         for y in range(topo,H):
             n=2+R.choice((0,0,1,2)) if y<LAB+17 else 2
@@ -408,13 +405,13 @@ def margem():
                     p((q+i)%48,y+j,c)
     a=np.array([[RGB[c] for c in l] for l in g],float)*np.array([.74,.76,.90]); Image.fromarray(a.astype('uint8')).save(f'{SAI}/margem.png',optimize=True)
 def termina(cod,fogos,janelas,sombras,frias,lavas=()):
-    pinta_luz=ilumina_noite if CLIMA else ilumina; im=pinta_luz(fogos,janelas,sombras,frias,lavas)
-    for i,q in enumerate(D_['pisca']):                    # a runa que pisca: dois recortes com a mesma luz
+    im=sem_luz()
+    for i,q in enumerate(D_['pisca']):                    # a runa que pisca: dois recortes sem luz, como a sala
         rs=(q[0],24,q[0]+q[2],LAB); im.crop(rs).save(f'{SAI}/{cod}-pisca-{i}-apagada.png',optimize=True); guarda=[l[:] for l in g]
-        runa(*q,True,150+i,LAB); pinta_luz(fogos,janelas,sombras,frias,lavas).crop(rs).save(f'{SAI}/{cod}-pisca-{i}-acesa.png',optimize=True); g[:]=guarda
-    im.quantize(256,Image.MEDIANCUT,dither=0).save(f'{SAI}/{cod}.png',optimize=True)
+        runa(*q,True,150+i,LAB); sem_luz().crop(rs).save(f'{SAI}/{cod}-pisca-{i}-acesa.png',optimize=True); g[:]=guarda
+    im.save(f'{SAI}/{cod}.png',optimize=True); luz=mapa_de_luz(fogos,janelas,sombras,frias,lavas); luz.save(f'{SAI}/{cod}-luz.png',optimize=True); grava_fogos(cod); print(cod,len(FOGOS),'fogos')
     if not os.environ.get('PREVIA'): print(cod,im.size); return
-    v=im.convert('RGBA')
+    v=junta(im,luz).convert('RGBA')
     def poe_im(q,x,y): v.alpha_composite(q,(round(x),round(y)))
     m=Image.open('fonte/mago-parado.png').convert('RGBA'); x,y=D_['spawn']; poe_im(m,x-18,y-48)
     for k,ex,ey,_ in D_['enemies']:
@@ -422,9 +419,12 @@ def termina(cod,fogos,janelas,sombras,frias,lavas=()):
         if not n: continue
         q=Image.open(f'{RAIZ}/arte/inimigos/{n}/{n}.png').convert('RGBA'); q=q.crop(q.getbbox()).transpose(0); poe_im(q,ex-q.width//2,ey-q.height+(1 if k=='skeleton' else 4))
     v.convert('RGB').save(f"{os.environ['PREVIA']}/{cod}.png"); print(cod,im.size)
+exec(open(os.path.join(AQUI,'luz_macia.py')).read())
 exec(open(os.path.join(AQUI,'salas.py')).read())
 exec(open(os.path.join(AQUI,'lugares.py')).read())
 exec(open(os.path.join(AQUI,'cenas.py')).read())
+exec(open(os.path.join(AQUI,'traco.py')).read())
+exec(open(os.path.join(AQUI,'piloto.py')).read())
 pedido=sys.argv[1:] or list(SALAS)
 if not sys.argv[1:]: margem()
 for c in pedido: SALAS[c]()

@@ -8,8 +8,8 @@ const THINGS := "res://arte/objetos/"
 const FOES := "res://arte/inimigos/folhas/"
 const LIGHT := 0.55      # quanto da luz do lugar cai em quem se mexe
 const FRAMES := {"bau": 2, "alavanca": 2, "lacre": 2, "gancho": 2, "tiro": 2, "tiro-devolvido": 2,
-	"placa-40": 2, "placa-72": 2, "placa-84": 2, "placa-88": 2, "placa-112": 2, "lustre-90": 3, "lustre-160": 3,
-	"chama": 4, "chama-aviso": 4, "lava": 4, "lava-frente": 4, "icones": 5}
+	"placa-40": 2, "placa-72": 2, "placa-84": 2, "placa-88": 2, "placa-112": 2, "marca-1": 2, "marca-2": 2, "marca-3": 2, "marca-4": 2,
+	"fogo-tocha": 6, "fogo-vela": 6, "fogo-jato": 8, "fogo-brasa": 8, "fogo-lareira": 8, "lava": 4, "lava-frente": 4, "icones": 5}
 const FOE_FRAMES := {"goblin": 5, "skeleton": 5, "hound": 5, "guardian": 5, "bat": 4}
 
 var things: Dictionary = {}
@@ -17,14 +17,16 @@ var foes: Dictionary = {}
 var room_code := ""
 var room_tex: Texture2D
 var margin: Texture2D
-var light: Image         # 1 pixel para cada 8x8 da sala; branco = cor original
+var light: Image         # 1 ponto para cada 4x4 da sala; (valor^2)*4 multiplica a cor
+var light_tex: Texture2D
 var blinks: Array = []   # [apagada, acesa] de cada runa que pisca
 
 func _init() -> void:
 	for file in ["caixa", "bau", "alavanca", "lacre", "gancho", "flecha", "seteira", "grelha", "elo", "elo-deitado",
 			"tiro", "tiro-devolvido", "raio", "raio-devolvido", "placa-40", "placa-72", "placa-84", "placa-88",
-			"placa-112", "grade", "lustre-90", "lustre-160", "porta", "chama", "chama-aviso", "lava",
-			"lava-frente", "icones"]:
+			"placa-112", "grade", "lustre-90", "lustre-160", "porta", "lava",
+			"lava-frente", "icones", "marca-1", "marca-2", "marca-3", "marca-4", "fogo-tocha", "fogo-vela", "fogo-jato",
+			"fogo-brasa", "fogo-lareira"]:
 		things[file] = load(THINGS + file + ".png")
 	for kind in ["goblin", "skeleton", "spider", "bat", "cultist", "hound", "eyelet", "guardian", "eye"]:
 		foes[kind] = load(FOES + kind + ".png")
@@ -38,7 +40,8 @@ func enter(code: String, blink_count: int) -> void:
 	room_tex = load(ROOMS + code + ".png")
 	light = null
 	if ResourceLoader.exists(ROOMS + code + "-luz.png"):
-		light = (load(ROOMS + code + "-luz.png") as Texture2D).get_image()
+		light_tex = load(ROOMS + code + "-luz.png")
+		light = light_tex.get_image()
 	blinks = []
 	for i in range(blink_count):
 		blinks.append([load(ROOMS + "%s-pisca-%d-apagada.png" % [code, i]), load(ROOMS + "%s-pisca-%d-acesa.png" % [code, i])])
@@ -47,12 +50,15 @@ func enter(code: String, blink_count: int) -> void:
 func light_at(pos: Vector2) -> Color:
 	if light == null:
 		return Color.WHITE
-	var p := (pos / 8.0 - Vector2(0.5, 0.5)).clamp(Vector2.ZERO, Vector2(light.get_width() - 1.01, light.get_height() - 1.01))
+	var p := (pos / 4.0 - Vector2(0.5, 0.5)).clamp(Vector2.ZERO, Vector2(light.get_width() - 1.01, light.get_height() - 1.01))
 	var x := int(p.x)
 	var y := int(p.y)
 	var up := light.get_pixel(x, y).lerp(light.get_pixel(x + 1, y), p.x - x)
 	var down := light.get_pixel(x, y + 1).lerp(light.get_pixel(x + 1, y + 1), p.x - x)
-	return Color.WHITE.lerp(up.lerp(down, p.y - y), LIGHT)
+	var c := up.lerp(down, p.y - y)
+	var lit := Color(c.r * c.r, c.g * c.g, c.b * c.b) * 4.0
+	# quem joga precisa ser visto: a luz tinge, mas nunca apaga
+	return Color(clampf(lit.r, 0.0, 1.5), clampf(lit.g, 0.0, 1.5), clampf(lit.b, 0.0, 1.5), 1.0).lerp(Color.WHITE, 1.0 - LIGHT)
 
 func size_of(file: String) -> Vector2:
 	var s: Vector2 = things[file].get_size()

@@ -238,9 +238,7 @@ def forja(x):
         for i in range(-l,l+1): p(cx+i,y,'D' if abs(i)>=l-1 or y>b-22 else 'K')
         if y<topo+38:
             for q in(1,2,3,4): p(cx-l-q,y,'x' if q<4 else 'P'); p(cx+l+q,y,'x' if q<4 else 'P')
-    for i in range(-28,29):                                # fogo largo e baixo, linguas de altura diferente
-        t=10+7*math.sin(i*.55)+5*math.sin(i*1.35+1)-abs(i)*.16
-        for j in range(int(t)): y=b-9-j; u=j/t; p(cx+i,y,'f' if u<.22 else 'Y' if u<.5 else 'o' if u<.8 else 'e'); brasa_m[y,cx+i]=True
+    FOGOS.append(['fornalha',cx,b-7,52])                   # a chama e animada pelo jogo
     for i in range(-30,31):
         for j in range(3): p(cx+i,b-8+j,'eoYDO'[(i*7+j*5)%5]); brasa_m[b-8+j,cx+i]=True
     for i in range(-27,28,9): ret(cx+i,b-13,cx+i+2,b-5,'D'); p(cx+i,b-12,'m')
@@ -302,7 +300,6 @@ def castelo(cod,vaos,pil,parede_,coisas):
     tapa_runas(); saida(W)
     fs=[(x,y,r,f,(0,24,W-14,238)) for x,y,r,f in LUZES]+[(W-2,200,34,.9,(W-70,24,W-14,238))]
     termina(cod,fs,JAN,PESO,[(0,W)],[h_[:2] for h_ in d['buracos'] if h_[2]=='lava'])
-    MAPA_LUZ.save(f'{SAI}/{cod}-luz.png',optimize=True)
 def s26():
     def gasto(R):
         for q in((292,98,30,40,3),(566,120,34,24,4),(1022,92,40,34,6),(1352,72,26,30,9),(60,60,30,20,12)): rombo(*q)
