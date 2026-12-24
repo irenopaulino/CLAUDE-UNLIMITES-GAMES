@@ -1,0 +1,158 @@
+{
+ "Roxo": {
+  "uso": "só do mago",
+  "cores": [
+   "241943",
+   "33246c",
+   "44308c",
+   "4a2c86",
+   "52349a",
+   "8250c6",
+   "c48ae4"
+  ]
+ },
+ "Luz das costas": {
+  "uso": "filete de todo personagem",
+  "cores": [
+   "5c5cb8",
+   "6a68c4"
+  ]
+ },
+ "Osso e pano claro": {
+  "uso": "barba, osso, dentes, texto",
+  "cores": [
+   "5b4d84",
+   "b8aed2",
+   "ebdccf",
+   "fff8e6"
+  ]
+ },
+ "Pele": {
+  "uso": "rosto, nariz, orelha, boca",
+  "cores": [
+   "4c1a2c",
+   "6c2944",
+   "a84450",
+   "e08858",
+   "f59a80",
+   "ffd29a"
+  ]
+ },
+ "Ouro": {
+  "uso": "fivela, barra, olho de inimigo",
+  "cores": [
+   "6a2c30",
+   "c8701f",
+   "ffcf4a"
+  ]
+ },
+ "Madeira e couro": {
+  "uso": "cajado, cinto, escudo",
+  "cores": [
+   "251736",
+   "502a38",
+   "945634",
+   "dba04e"
+  ]
+ },
+ "Bicho": {
+  "uso": "pelo, asa, bota",
+  "cores": [
+   "46263c",
+   "70435c",
+   "8c5258",
+   "b06c52",
+   "93502f",
+   "cc8044",
+   "ffcc78"
+  ]
+ },
+ "Lã": {
+  "uso": "roupa simples",
+  "cores": [
+   "2e1e14",
+   "472d1c",
+   "714b34",
+   "976f4c",
+   "cfa06e"
+  ]
+ },
+ "Vermelho de pano": {
+  "uso": "manto, túnica, pluma",
+  "cores": [
+   "3d1115",
+   "60121d",
+   "7a1827",
+   "8b1c2d",
+   "bd3e3c",
+   "ec847c"
+  ]
+ },
+ "Verde": {
+  "uso": "pele de goblin",
+  "cores": [
+   "132813",
+   "214f22",
+   "3e723e",
+   "6f964d",
+   "a0bb53",
+   "d6e08a"
+  ]
+ },
+ "Metal": {
+  "uso": "elmo, espada, escudo",
+  "cores": [
+   "2f2f52",
+   "4d5a86",
+   "8696c0",
+   "b9cbe0",
+   "f2faf8"
+  ]
+ },
+ "Pedra": {
+  "uso": "só cenário",
+  "cores": [
+   "141830",
+   "262a42",
+   "3e4262",
+   "565b7e",
+   "8a8fb0",
+   "c8cde4"
+  ]
+ },
+ "Magia": {
+  "uso": "joia, tiro, porta aberta",
+  "cores": [
+   "1c5a92",
+   "1d74a4",
+   "4f86b8",
+   "56d4f0",
+   "b4e6f2",
+   "eaffff"
+  ]
+ },
+ "Portal azul": {
+  "uso": "só portal",
+  "cores": [
+   "38b6ff",
+   "8ce6ff"
+  ]
+ },
+ "Portal laranja": {
+  "uso": "só portal",
+  "cores": [
+   "ff8a29",
+   "ffd9a0"
+  ]
+ },
+ "Fogo e perigo": {
+  "uso": "chama, dano, aviso",
+  "cores": [
+   "1c1024",
+   "e0502f",
+   "ff2a44",
+   "ff738c",
+   "fff2c4"
+  ]
+ }
+}

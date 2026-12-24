@@ -1,0 +1,29 @@
+{
+ "tamanho": [76, 142], "fundo": "191d30",
+ "quadros": [
+  {"ms": 260, "pecas": [["mago/pe", 34, 136]]},
+  {"ms": 60, "pecas": [["mago/meio", 34, 139]]},
+  {"ms": 110, "pecas": [["mago/agacha", 34, 142]]},
+  {"ms": 60, "pecas": [["efeitos/poeira_0", 34, 135], ["mago/estica", 34, 127]]},
+  {"ms": 60, "pecas": [["efeitos/poeira_1", 34, 135], ["mago/estica", 34, 116]]},
+  {"ms": 70, "pecas": [["efeitos/poeira_2", 34, 135], ["mago/sobe", 34, 108]]},
+  {"ms": 80, "pecas": [["mago/topo", 34, 103]]},
+  {"ms": 80, "pecas": [["efeitos/portal_0", 34, 105], ["efeitos/estrelas_pulo_0", 34, 105], ["mago/topo", 34, 102]]},
+  {"ms": 100, "pecas": [["efeitos/portal_1", 34, 105], ["efeitos/estrelas_pulo_1", 34, 105], ["mago/agacha", 34, 109]]},
+  {"ms": 60, "pecas": [["efeitos/portal_1", 34, 105], ["efeitos/estrelas_pulo_2", 34, 105], ["mago/estica", 34, 95]]},
+  {"ms": 60, "pecas": [["efeitos/portal_2", 34, 105], ["efeitos/estrelas_pulo_3", 34, 105], ["mago/estica", 34, 82]]},
+  {"ms": 70, "pecas": [["efeitos/portal_2", 34, 105], ["efeitos/estrelas_pulo_4", 34, 105], ["mago/sobe", 34, 72]]},
+  {"ms": 70, "pecas": [["efeitos/portal_3", 34, 105], ["efeitos/estrelas_pulo_5", 34, 105], ["mago/sobe", 34, 66]]},
+  {"ms": 90, "pecas": [["efeitos/estrelas_pulo_6", 34, 105], ["mago/topo", 34, 63]]},
+  {"ms": 90, "pecas": [["efeitos/estrelas_pulo_7", 34, 105], ["mago/topo", 34, 62]]},
+  {"ms": 70, "pecas": [["efeitos/estrelas_pulo_8", 34, 105], ["mago/cai", 34, 66]]},
+  {"ms": 60, "pecas": [["mago/cai", 34, 75]]},
+  {"ms": 60, "pecas": [["mago/cai2", 34, 89]]},
+  {"ms": 55, "pecas": [["mago/cai2", 34, 107]]},
+  {"ms": 50, "pecas": [["mago/cai2", 34, 127]]},
+  {"ms": 110, "pecas": [["efeitos/poeira_0", 34, 135], ["mago/agacha", 34, 142]]},
+  {"ms": 60, "pecas": [["efeitos/poeira_1", 34, 135], ["mago/agacha", 34, 142]]},
+  {"ms": 70, "pecas": [["efeitos/poeira_2", 34, 135], ["mago/meio", 34, 139]]},
+  {"ms": 380, "pecas": [["mago/pe", 34, 136]]}
+ ]
+}

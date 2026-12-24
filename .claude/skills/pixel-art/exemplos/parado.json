@@ -1,0 +1,19 @@
+{
+ "tamanho": [62, 68], "fundo": "191d30",
+ "quadros": [
+  {"ms": 160, "pecas": [["mago/parado_0", 26, 62]]},
+  {"ms": 160, "pecas": [["mago/parado_1", 26, 62]]},
+  {"ms": 420, "pecas": [["mago/parado_2", 26, 62]]},
+  {"ms": 160, "pecas": [["mago/parado_3", 26, 62]]},
+  {"ms": 160, "pecas": [["mago/parado_4", 26, 62]]},
+  {"ms": 420, "pecas": [["mago/parado_5", 26, 62]]},
+  {"ms": 160, "pecas": [["mago/parado_0", 26, 62]]},
+  {"ms": 160, "pecas": [["mago/parado_1", 26, 62]]},
+  {"ms": 420, "pecas": [["mago/parado_2", 26, 62]]},
+  {"ms": 160, "pecas": [["mago/parado_3", 26, 62]]},
+  {"ms": 160, "pecas": [["mago/parado_4", 26, 62]]},
+  {"ms": 160, "pecas": [["mago/parado_5", 26, 62]]},
+  {"ms": 110, "pecas": [["mago/parado_pisca", 26, 62]]},
+  {"ms": 200, "pecas": [["mago/parado_5", 26, 62]]}
+ ]
+}

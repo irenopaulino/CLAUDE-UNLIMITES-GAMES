@@ -1,0 +1,121 @@
+# MAGO DOS PORTAIS — CONTINUIDADE
+
+> Contexto geral, curto, para continuar o jogo sem começar do zero.
+> Decisão do Ireno no chat vale mais que este documento. 2026-12-23.
+
+## O jogo
+
+Ação-plataforma em pixel art, **Godot 4.4+**, PC e Mobile (preparado para
+console/gamepad). Um mago antigo escapa do calabouço onde foi preso por
+magia e atravessa o castelo do feiticeiro usurpador abrindo **dois
+portais temporários**: para passar, atirar através deles, derrubar
+inimigos, devolver tiros e usar objetos pelo portal (caixa, placa de peso,
+interruptor, pedra que recusa portal). Coleta gemas de baús e bosses;
+a cada ~5 gemas, uma habilidade nova (a escolher). Simples de pegar no
+celular, aprender jogando. Desafio bom exige portal.
+
+- Repositório: `irenopaulino/CLAUDE-UNLIMITES-GAMES`
+- Branch: `feature/mago-dos-portais` (PR #1 aberto, sem merge)
+- Pasta: `MAGO-DOS-PORTAIS/`
+
+## Lore (provisória, mutável)
+
+Reino com rei bom e justo e um mago antigo, sábio e poderoso, conselheiro
+dos reis, mantenedor da paz e muito respeitado pelo povo. O conselheiro
+feiticeiro fez pacto com as trevas, matou o rei com magia negra, tomou o
+trono e implantou tirania. O oráculo profetizou que o usurpador morreria
+pelas mãos de um mago, então ele prendeu o mago no calabouço — não mata
+porque não consegue, só pode prender por magia. O mago escapa e vai atrás
+do feiticeiro. Estrutura em aberto: metroidvania ou side-scrolling
+subindo o castelo; decidir depois do calabouço, primeira fase em qualquer
+caminho.
+
+## Onde está
+
+- **Godot, nesta branch:** tutorial + 8 salas na torre de castelo, até o
+  Guardião. Código modular em `scripts/`; ver `README.md` da pasta.
+  Já com o mago novo, pulo duplo, cena de morte e efeitos do HTML.
+- **Só em HTML de teste:** salas dos objetos novos, olho gigante (boss de
+  área) e a **Fase 1 · O Calabouço** (`fase-1-calabouco.html` nesta pasta)
+  — a fuga inteira, aguardando veredito do Ireno.
+- **Inimigos:** goblin, morcego, cultista, Guardião; no calabouço, aranha
+  comum, guerreiro caveira guarda, morcegos e cão infernal. Mesmo padrão
+  de tamanho/ataque entre fases, mudando a skin; inimigo novo aos poucos.
+  Boss final: **Cérbero**, ainda sem versão aprovada.
+- **Próximo:** veredito da Fase 1, portar o HTML para a Godot sem refazer
+  do zero, escolher habilidades e estrutura.
+
+## Level design
+
+Meta do Ireno (2026-12-23): uns 45 minutos por fase contando as mortes, e o
+jogo todo bem acima de 2h30. Base para todas as fases: `LEVEL-DESIGN-BASE.md`.
+Fase 1, com 50 salas: `FASE-1-LEVEL-DESIGN.md`. A fase inteira está no Godot em
+blocos (2026-12-24): menu "Fase 1 em blocos (teste)", código em `scripts/blocks/`.
+As regras novas valem só ali; as salas antigas não mudaram. Também no navegador:
+`fase-1-blocos.html`. Falta: o Ireno jogar da 3.1 em diante, testar com pessoas
+e corrigir. Arte de cenário só depois das salas testadas.
+
+Versão de celular: `bash planejamento/celular/monta.sh saida.html` gera um HTML
+único (Android e iPhone) que abre onde o jogador parou. Fonte do navegador não tem
+setas nem emoji: texto do jogo só com letras e números.
+
+Mudar sala: edite `salas.js`, rode `node planejamento/simulador/exporta.js` e
+confira com `godot --headless --path . -s planejamento/simulador/confere_godot.gd`
+(joga as soluções no jogo), `grava.js` + `joga_godot.gd` (repete os puzzles
+inteiros no jogo) e `bug_portal.gd` (saída do portal nunca dentro da pedra).
+
+## Pixel art
+
+Arte é uns 60% do jogo. Pixel art é desenho feito pixel a pixel numa
+grade pequena (tela nativa 480×270, mago em ~20×21px), onde cada pixel é
+uma decisão de forma, material ou luz. Não é imagem encolhida, vetorial
+com filtro, foto pixelizada nem forma desenhada por código. Ordem:
+desenho tecnicamente correto primeiro, estilo coerente depois, animação
+só no fim.
+
+Um estilo só em tudo: mesmo tamanho de pixel, mesma paleta-mestra
+(76 cores em 16 grupos, em `arte/paleta/`; cada grupo diz para que serve;
+arte nova só usa cor de lá; base/sombra/luz por material, sem degradê), mesmo contorno — em personagem, fundo, prop, HUD
+e fonte. Misturar pixel ou estilo na tela lê como colagem. Silhueta lê de
+longe; cor entra em blocos limpos, detalhe dentro da forma aprovada sem
+sujar. Fundo na mesma paleta, mais apagado, para personagem, inimigo,
+perigo e chão se distinguirem num relance no celular. Cor com significado
+fixo: azul/laranja = portais, ciano = gema/magia, vermelho quente =
+perigo.
+
+Cenário se constrói por trecho, prop à mão, espaçado e variado — nada de
+repetir em grade, filtro sobre fase anterior ou imagem estática atrás do
+jogo. Torre: pedra, janelas grandes, montanhas, estrelas, uma lua
+minguante, portões, estandartes, tochas. Calabouço: pedra escura, grade,
+corrente, teia, rachadura, caveira.
+
+Tela 1 da Fase 1 (cela do mago + sala do guarda) aprovada pelo Ireno em
+`arte/cenario/fase-1/tela-1/`: `sem-luz.png` (só cores da paleta),
+`com-luz.png` (alvo da luz, sem personagens), `previa.png` (imagem
+aprovada) e `pecas/` (móveis e objetos separados). Ainda não está no jogo.
+Luz se faz por cima de tudo, objetos e personagens juntos: ambiente
+escuro, enfraquece aos poucos, com sombra na parede e no chão; fogo é
+laranja, lua é azul. Nunca mancha de cor chapada pintada atrás dos
+objetos. A luz pode criar tons fora da paleta; o desenho, não.
+
+Portais (aprovados pelo Ireno em 2026-12-23, já no jogo): oval estreito de
+ponta redonda, anel fino de 2 px e céu roxo com estrelas no meio, igual
+nos dois. Sem fogo, sem espiral, sem garras. Abrem de um ponto de luz e
+fecham numa fenda. Fonte em `arte/portal/fonte/portal.py`, que gera
+`scripts/art/portal_art.gd`.
+
+Animação reaproveita as partes do sprite aprovado; gerar por imagem não
+serve, cada frame sai diferente. Arte avança por amostra parada aprovada
+pelo Ireno antes de animar/integrar. Referência é direção, não cópia;
+asset externo só o que ele traz/escolhe, com licença conferida e amostra
+na cena em escala nativa; nada de asset pronto do framework/FROG. Antes
+de entregar, olhar screenshot do jogo rodando e auditar: mesmo pixel,
+paleta única, contorno íntegro, nada duplicado, sumido ou atrás de botão.
+
+## Jeito de trabalhar
+
+Tema e decisões vêm do Ireno; não mexer sem ele mandar. É um reino: nada de
+tecnologia (botão, lâmpada, tela); tudo funciona por mecânica ou por magia. Só propor o que
+entrega inteiro, limite dito antes. Teste em HTML leve com nome novo para
+ele jogar no celular; refazer fase/arte é com calma, conferido antes de
+mandar. Corrigir só o ponto reclamado, preservando o aprovado.

@@ -1,0 +1,13 @@
+# Godot 4+
+.godot/
+*.import
+export.cfg
+*.tmp
+
+# Builds
+build/
+exports/
+*.exe
+*.apk
+*.aab
+*.x86_64

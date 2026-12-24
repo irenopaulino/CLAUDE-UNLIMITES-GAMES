@@ -1,0 +1,226 @@
+{
+ "P": [
+  "241943",
+  "contorno roxo (tambem vinco)"
+ ],
+ "Q": [
+  "4a2c86",
+  "contorno roxo do lado da luz"
+ ],
+ "a": [
+  "33246c",
+  "roxo sombra funda"
+ ],
+ "A": [
+  "44308c",
+  "roxo sombra do casaco"
+ ],
+ "b": [
+  "52349a",
+  "roxo medio, lado de tras"
+ ],
+ "c": [
+  "8250c6",
+  "roxo claro, lado da frente"
+ ],
+ "d": [
+  "c48ae4",
+  "roxo brilho, filete da frente"
+ ],
+ "i": [
+  "5c5cb8",
+  "luz fria nas costas do chapeu"
+ ],
+ "I": [
+  "6a68c4",
+  "luz fria nas costas do casaco"
+ ],
+ "S": [
+  "6c2944",
+  "contorno da pele"
+ ],
+ "s": [
+  "a84450",
+  "pele sombra (embaixo do chapeu e do nariz)"
+ ],
+ "t": [
+  "e08858",
+  "pele meio tom"
+ ],
+ "e": [
+  "f59a80",
+  "rosado (nariz, bochecha)"
+ ],
+ "u": [
+  "ffd29a",
+  "pele luz"
+ ],
+ "o": [
+  "1c1024",
+  "olho"
+ ],
+ "W": [
+  "5b4d84",
+  "contorno da barba"
+ ],
+ "x": [
+  "b8aed2",
+  "barba sombra fria"
+ ],
+ "z": [
+  "ebdccf",
+  "barba meio tom"
+ ],
+ "y": [
+  "fff8e6",
+  "barba luz"
+ ],
+ "L": [
+  "b4e6f2",
+  "barba iluminada pela joia"
+ ],
+ "V": [
+  "4f86b8",
+  "contorno da barba iluminado pela joia"
+ ],
+ "G": [
+  "6a2c30",
+  "contorno do ouro"
+ ],
+ "g": [
+  "c8701f",
+  "ouro sombra"
+ ],
+ "h": [
+  "ffcf4a",
+  "ouro luz"
+ ],
+ "N": [
+  "251736",
+  "contorno da madeira"
+ ],
+ "k": [
+  "502a38",
+  "madeira sombra"
+ ],
+ "l": [
+  "945634",
+  "madeira media"
+ ],
+ "m": [
+  "dba04e",
+  "madeira luz"
+ ],
+ "J": [
+  "1c5a92",
+  "joia: fundo aceso"
+ ],
+ "q": [
+  "1d74a4",
+  "joia sombra"
+ ],
+ "r": [
+  "56d4f0",
+  "joia media / magia"
+ ],
+ "R": [
+  "eaffff",
+  "joia branca / centro da magia"
+ ],
+ "n": [
+  "46263c",
+  "contorno da bota"
+ ],
+ "1": [
+  "93502f",
+  "bota da frente sombra"
+ ],
+ "2": [
+  "cc8044",
+  "bota da frente media"
+ ],
+ "3": [
+  "ffcc78",
+  "bota da frente luz"
+ ],
+ "4": [
+  "70435c",
+  "bota de tras sombra"
+ ],
+ "5": [
+  "8c5258",
+  "bota de tras media"
+ ],
+ "6": [
+  "b06c52",
+  "bota de tras luz"
+ ],
+ "B": [
+  "22383f",
+  "contorno verde"
+ ],
+ "C": [
+  "2f5552",
+  "verde sombra funda"
+ ],
+ "D": [
+  "41735a",
+  "verde sombra"
+ ],
+ "E": [
+  "6a9a50",
+  "verde medio"
+ ],
+ "F": [
+  "a0c257",
+  "verde claro"
+ ],
+ "H": [
+  "dbe285",
+  "verde brilho"
+ ],
+ "K": [
+  "33203a",
+  "contorno do capuz"
+ ],
+ "M": [
+  "553048",
+  "couro sombra funda"
+ ],
+ "T": [
+  "7a4348",
+  "couro sombra"
+ ],
+ "U": [
+  "a3604c",
+  "couro medio"
+ ],
+ "X": [
+  "c98656",
+  "couro claro"
+ ],
+ "Z": [
+  "eab878",
+  "couro brilho"
+ ],
+ "Y": [
+  "6f5f92",
+  "luz fria nas costas"
+ ],
+ "O": [
+  "6b3340",
+  "contorno do lado da luz"
+ ],
+ "v": [
+  "3a3a5c",
+  "contorno do metal"
+ ],
+ "w": [
+  "7d88ac",
+  "metal"
+ ],
+ "9": [
+  "dbe8ec",
+  "metal luz"
+ ]
+}

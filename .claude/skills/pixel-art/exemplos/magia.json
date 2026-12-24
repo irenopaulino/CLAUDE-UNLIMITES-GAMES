@@ -1,0 +1,25 @@
+{
+ "tamanho": [190, 70], "fundo": "191d30",
+ "quadros": [
+  {"ms": 260, "pecas": [["mago/pe", 28, 64]]},
+  {"ms": 70, "pecas": [["mago/meio", 28, 67]]},
+  {"ms": 80, "pecas": [["mago/puxa", 28, 64], ["efeitos/estrelas_puxa_0", 47, 33]]},
+  {"ms": 80, "pecas": [["mago/puxa2", 28, 64], ["efeitos/estrelas_puxa_1", 47, 33]]},
+  {"ms": 80, "pecas": [["mago/puxa2", 28, 64], ["efeitos/estrelas_puxa_2", 47, 33]]},
+  {"ms": 80, "pecas": [["mago/puxa2", 28, 64], ["efeitos/estrelas_puxa_3", 47, 33]]},
+  {"ms": 60, "pecas": [["mago/lanca", 28, 64], ["efeitos/brilho_0", 54, 47]]},
+  {"ms": 60, "pecas": [["mago/lanca", 28, 64], ["efeitos/brilho_1", 54, 47], ["efeitos/bola_0", 68, 47], ["efeitos/estrelas_tiro_0", 110, 47]]},
+  {"ms": 55, "pecas": [["mago/lanca", 28, 64], ["efeitos/bola_0", 82, 47], ["efeitos/estrelas_tiro_1", 110, 47]]},
+  {"ms": 55, "pecas": [["mago/coice", 28, 64], ["efeitos/bola_1", 94, 47], ["efeitos/estrelas_tiro_2", 110, 47]]},
+  {"ms": 55, "pecas": [["mago/coice", 28, 64], ["efeitos/bola_0", 108, 47], ["efeitos/estrelas_tiro_3", 110, 47]]},
+  {"ms": 55, "pecas": [["mago/coice", 28, 64], ["efeitos/bola_1", 120, 47], ["efeitos/estrelas_tiro_4", 110, 47]]},
+  {"ms": 55, "pecas": [["mago/coice", 28, 64], ["efeitos/bola_0", 134, 47], ["efeitos/estrelas_tiro_5", 110, 47]]},
+  {"ms": 70, "pecas": [["mago/coice", 28, 64], ["efeitos/impacto_0", 150, 47], ["efeitos/estrelas_tiro_6", 110, 47]]},
+  {"ms": 70, "pecas": [["mago/coice", 28, 64], ["efeitos/impacto_1", 150, 47], ["efeitos/estrelas_tiro_7", 110, 47]]},
+  {"ms": 70, "pecas": [["mago/meio", 28, 67], ["efeitos/estrelas_tiro_8", 110, 47]]},
+  {"ms": 70, "pecas": [["mago/meio", 28, 67], ["efeitos/estrelas_tiro_9", 110, 47]]},
+  {"ms": 80, "pecas": [["mago/pe", 28, 64], ["efeitos/estrelas_tiro_10", 110, 47]]},
+  {"ms": 80, "pecas": [["mago/pe", 28, 64], ["efeitos/estrelas_tiro_11", 110, 47]]},
+  {"ms": 340, "pecas": [["mago/pe", 28, 64], ["efeitos/estrelas_tiro_12", 110, 47]]}
+ ]
+}

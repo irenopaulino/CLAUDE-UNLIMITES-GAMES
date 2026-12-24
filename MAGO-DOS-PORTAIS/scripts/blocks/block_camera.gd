@@ -1,0 +1,69 @@
+extends RefCounted
+## Camera da fase em blocos. A ideia: tudo o que o portal alcanca (265 px) ja
+## esta na tela, dos dois lados, com o mago no meio. Por isso ela nunca precisa
+## escolher um lado: virar, no chao ou no ar, nao mexe um pixel.
+##   1. o lugar dela depende so de onde o mago esta, nunca de para onde olha;
+##   2. anda por mola, sem cortar; parada enquanto ele arrasta um portal;
+##   3. altura fixa: a sala inteira cabe na tela.
+
+const VIEW_MIN := 640.0     # largura de mundo na tela: 320 para cada lado
+const REST := 12.0          # passinho menor que isto nao mexe na camera
+const EASE := 0.25          # mola: segundos para quase chegar
+const MAX_SPEED := 1100.0
+const CUT := 420.0          # morte longe do comeco: corta, nao atravessa a sala
+const DRAG_EDGE := 40.0     # arrastando, so anda se o mago for sair da tela
+const BOTTOM := 290.0       # mundo que aparece no pe da tela
+const BOTTOM_TOUCH := 300.0 # com botoes na tela, o chao sobe um pouco
+
+var g: Node2D
+var speed := 0.0
+var rest_x := 0.0
+
+func _init(game: Node2D) -> void:
+	g = game
+
+
+func half() -> float:
+	return g.view_w * 0.5
+
+## Comeco de sala: ja nasce no lugar.
+func snap() -> void:
+	speed = 0.0
+	rest_x = g.player.pos.x
+	g.cam_x = target()
+	g.cam_y = _height()
+
+## Portal, queda ou morte: a mola leva; so corta se for longe demais.
+func jump() -> void:
+	rest_x = g.player.pos.x
+	if absf(target() - g.cam_x) > CUT:
+		snap()
+
+func update(delta: float) -> void:
+	var x: float = g.player.pos.x
+	g.cam_y = _height()
+	rest_x = clampf(rest_x, x - REST, x + REST)
+	if not g.drag.is_empty() and absf(x - g.cam_x) < half() - DRAG_EDGE:
+		speed *= exp(-delta * 16.0) # freia macio e espera o arrasto
+		g.cam_x += speed * delta
+		return
+	_spring(target(), delta)
+
+func target() -> float:
+	if g.room_width <= g.view_w: # sala cabe na tela: camera parada
+		return g.room_width * 0.5
+	return clampf(rest_x, half(), g.room_width - half())
+
+func _height() -> float:
+	return (BOTTOM_TOUCH if g.touch_ui_wanted else BOTTOM) - g.view_h * 0.5 - 135.0
+
+## Mola criticamente amortecida: acelera e freia macio, sem passar do ponto.
+func _spring(goal: float, delta: float) -> void:
+	var w := 2.0 / EASE
+	var k := w * delta
+	var decay := 1.0 / (1.0 + k + 0.48 * k * k + 0.235 * k * k * k)
+	var off := clampf(g.cam_x - goal, -MAX_SPEED * EASE, MAX_SPEED * EASE)
+	var aim: float = g.cam_x - off
+	var push := (speed + w * off) * delta
+	speed = (speed - w * push) * decay
+	g.cam_x = aim + (off + push) * decay

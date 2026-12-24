@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Fase 1 em blocos</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;color:#efe6d2;font:600 15px system-ui,sans-serif;touch-action:none}
+#g{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+.b{position:absolute;border-radius:50%;border:2px solid #efe6d288;background:#efe6d212;color:#efe6d2cc;text-shadow:0 1px 3px #000;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;pointer-events:none}
+.b.on{background:#efe6d233;border-color:#efe6d2}
+#top{position:absolute;right:max(10px,env(safe-area-inset-right));top:8px;display:flex;gap:8px}
+button{font:700 15px system-ui,sans-serif;color:#efe6d2;background:#2a2140;border:1px solid #5a4a80;border-radius:8px;min-height:44px;min-width:44px;padding:8px 12px}
+button:active{background:#4b3a72}
+#pn{position:absolute;inset:0;background:#0d0a14ee;display:none;overflow:auto;touch-action:pan-y;padding:14px max(18px,env(safe-area-inset-left))}
+#pn h2{margin:0 0 8px;font-size:21px} #pn h3{margin:14px 0 6px;font-size:14px;color:#b7a6d8;font-weight:600}
+.l{display:flex;flex-wrap:wrap;gap:8px} .l button{text-align:left;line-height:1.2} .l small{display:block;font-weight:500;color:#b7a6d8;font-size:12px}
+.ok{border-color:#6fd08c!important} p{margin:6px 0;line-height:1.4;font-weight:500;max-width:62ch} .g{font-size:18px;padding:12px 18px}
+</style></head><body><div id="g"><canvas id="c"></canvas>
+<div class="b" id="st"></div><div class="b" id="pu">PULAR</div><div class="b" id="ma">MAGIA</div>
+<div id="top"><button id="dica" aria-label="Dica">?</button><button id="re" aria-label="Refazer a sala">Refazer</button><button id="me" aria-label="Salas">Salas</button></div>
+<div id="pn"></div></div>
+<script>/*MOTOR*/</script><script>/*SALAS*/</script><script>/*JOGO*/</script>
+<script>
+(function(){
+const $=i=>document.getElementById(i),M=Motor,cv=$("c"),x=cv.getContext("2d"),g=$("g"),pn=$("pn");
+const COR={pedra:"#3b3150",topo:"#6a5a8c",runa:"#c56bff",apag:"#4a3a62",azul:"#3f8cff",lar:"#ff9a2e",magia:"#57f0ff",perigo:"#ff3b4e",madeira:"#a8743c",osso:"#efe6d2"};
+const LUG={1:"Cela",2:"Corredor",3:"Depósito",4:"Guardião",5:"Posto",6:"Fornalha",7:"Olho-Polvo",8:"Desvios"};
+const TX={morte:"De volta ao início da sala",corta:"A runa corta a linha",semcarga:"Sem portal: pise no chão",trancada:"Trancada: derrube quem tem escudo",naocabe:"O mago não cabe ali",caixavolta:"A caixa voltou ao lugar",bau:"Baú!"};
+let W,H,E,VW,rod,j,s,idx=0,res={},tec={},arr=null,mg=false,eixoT=0,pulo=false,aviso="",avT=0,ini=0,parado=true,cam=0,olha=50,LE=0,LD=0,treme=0,part=[],dicas=0,real=0,stick=null;
+try{res=JSON.parse(localStorage.getItem("mago-blocos-1")||"{}")}catch(e){}
+const salva=()=>{try{localStorage.setItem("mago-blocos-1",JSON.stringify(res))}catch(e){}};
+function mede(){const w=innerWidth,h=innerHeight;rod=h>w;W=rod?h:w;H=rod?w:h;g.style.width=W+"px";g.style.height=H+"px";g.style.transform=rod?`translateX(${w}px) rotate(90deg)`:"";const d=Math.min(devicePixelRatio||1,2.5);cv.width=W*d;cv.height=H*d;E=H/270;VW=W/E;cv._d=d;
+ const R=Math.round(Math.min(H*.17,74)),p=(e,l,t,r)=>{e.style.cssText+=`;left:${l-r}px;top:${t-r}px;width:${2*r}px;height:${2*r}px`;e._c=[l,t,r]};p($("st"),R*1.35+14,H-R*1.1,R);p($("pu"),W-R*1.1-12,H-R*1.05,R*.98);p($("ma"),W-R*2.95-12,H-R*1.55,R*.72);const tq=matchMedia('(pointer:coarse)').matches;LE=tq?(R*2.4+24)/E:0;LD=tq?(R*3.3+20)/E:0}
+addEventListener("resize",mede);
+const pt=e=>rod?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY],mundo=p=>[p[0]/E+cam,p[1]/E];
+function comeca(i){idx=i;s=SALAS[i];j=new Jogo(s);cam=-LE;olha=50;part=[];arr=null;parado=false;pn.style.display="none";ini=performance.now();real=0;dicas=0;aviso=s.cod+"  "+s.nome;avT=2.2}
+const dentro=(p,e)=>Math.hypot(p[0]-e._c[0],p[1]-e._c[1])<e._c[2]*1.12;
+const dedos={};
+function baixo(e){if(e.target.closest("button")||e.target.closest("#pn")||parado)return;e.preventDefault();const p=pt(e),tq=e.pointerType!=="mouse";
+ if(tq&&dentro(p,$("st"))){dedos[e.pointerId]="st";stick=p;anda(p);return}if(tq&&dentro(p,$("pu"))){dedos[e.pointerId]="pu";pulo=true;$("pu").classList.add("on");return}if(tq&&dentro(p,$("ma"))){dedos[e.pointerId]="ma";mg=true;$("ma").classList.add("on");return}
+ if(e.button===2){mg=true;dedos[e.pointerId]="ma";return}if(arr)return;dedos[e.pointerId]="ar";const q=mundo(p);arr={a:q,l:q,id:e.pointerId}}
+function anda(p){const c=$("st")._c,d=(p[0]-c[0])/c[2];eixoT=Math.abs(d)<.18?0:Math.sign(d);$("st").classList.toggle("on",!!eixoT)}
+function move(e){const q=dedos[e.pointerId];if(q==="st")anda(pt(e));else if(q==="ar"&&arr)arr.l=mundo(pt(e))}
+function cima(e){const q=dedos[e.pointerId];delete dedos[e.pointerId];if(q==="st"){eixoT=0;$("st").classList.remove("on")}if(q==="pu")$("pu").classList.remove("on");if(q==="ma"){mg=false;$("ma").classList.remove("on")}
+ if(q==="ar"&&arr){if(Math.hypot(arr.a[0]-arr.l[0],arr.a[1]-arr.l[1])>=20)arr.solta=true;else arr=null}}
+addEventListener("pointerdown",baixo,{passive:false});addEventListener("pointermove",move);addEventListener("pointerup",cima);addEventListener("pointercancel",cima);addEventListener("contextmenu",e=>e.preventDefault());
+addEventListener("keydown",e=>{if(e.repeat)return;tec[e.code]=1;if(["Space","KeyW","ArrowUp"].includes(e.code)){pulo=true;e.preventDefault()}if(e.code==="KeyJ")mg=true;if(e.code==="KeyR"&&!parado)comeca(idx)});
+addEventListener("keyup",e=>{delete tec[e.code];if(e.code==="KeyJ")mg=false});
+$("me").onclick=menu;$("re").onclick=()=>{const m=(j.mortes||0),r=real;const d=dicas;comeca(idx);real=r;j.mortes=m;dicas=d};$("dica").onclick=()=>{dicas=1;aviso=s.pergunta;avT=6};
+function menu(){parado=true;const f=SALAS.filter(s=>res[s.cod]);let h=`<h2>Fase 1 em blocos</h2><p>Teste das salas, sem arte. Jogue na ordem. No fim de cada sala, diga como foi.</p><p><button class="g" id="seg">${f.length?"Continuar":"Começar"}</button> <button id="cop">Copiar resultado</button> <button id="aj">Como joga</button></p><div id="ajuda"></div>`;
+ for(const l in LUG){h+=`<h3>${LUG[l]}</h3><div class="l">`;SALAS.forEach((s,i)=>{if(s.lugar!=l)return;const r=res[s.cod];h+=`<button data-i="${i}" class="${r?"ok":""}">${s.cod} ${s.nome}<small>${r?r.t+" s, "+r.g+" golpes, "+r.v:"por jogar"}</small></button>`});h+="</div>"}
+ pn.innerHTML=h;pn.style.display="block";pn.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.i)comeca(+b.dataset.i);
+  if(b.id==="seg"){const k=SALAS.findIndex(s=>!res[s.cod]);comeca(k<0?0:k)}
+  if(b.id==="aj")$("ajuda").innerHTML="<p>Arraste na tela: o portal azul abre onde você toca e o laranja onde solta. Comece o arrasto em cima do mago, de uma caixa, de um inimigo ou de um tiro.</p><p>PULAR de novo no ar dá o pulo duplo. MAGIA mira sozinha; sem alvo à vista, ela vai no portal azul.</p><p>No ar só dá para abrir um par. Ele volta quando você pisa no chão. Runa lilás acesa corta a linha entre os portais.</p><p>Escudos: seta para baixo, jogue de bem alto. Seta em volta, devolva o tiro. Caixa, solte uma caixa em cima. Quem tem escudo tranca a saída, menos o goblin que serve de peso.</p><p>No teclado: A e D andam, espaço pula, J ataca, mouse arrasta, R refaz.</p>";
+  if(b.id==="cop"){const t=texto();const ok=()=>{b.textContent="Copiado"};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,()=>mostra(t));else mostra(t)}}}
+const mostra=t=>{$("ajuda").innerHTML="<textarea readonly style='width:100%;height:160px;user-select:text;-webkit-user-select:text'></textarea>";$("ajuda").firstChild.value=t};
+function texto(){let t=0,g=0;const L=SALAS.filter(s=>res[s.cod]).map(s=>{const r=res[s.cod];t+=r.t;g+=r.g;return `${s.cod} ${s.nome}: ${r.t}s, ${r.g} golpes, ${r.m} mortes, ${r.v}${r.d?", usou dica":""}`});return `FASE 1 EM BLOCOS\n${L.join("\n")}\nTOTAL: ${(t/60).toFixed(1)} min, ${g} golpes, ${L.length} de ${SALAS.length} salas`}
+function fim(){parado=true;const t=Math.round(real),r={t,g:j.golpes,m:j.mortes,d:dicas,v:"sem nota"};res[s.cod]=r;salva();pn.innerHTML=`<h2>${s.cod} ${s.nome}: ${t} s, ${j.golpes} golpes</h2><p>Como foi esta sala?</p><p class="l">${["Fácil demais","Na medida","Difícil, mas justa","Injusta","Chata"].map(v=>`<button class="g" data-v="${v}">${v}</button>`).join("")}</p><p><button id="dn">Jogar de novo</button> <button id="mn">Salas</button></p>`;pn.style.display="block";
+ pn.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.v){r.v=b.dataset.v.toLowerCase();salva();idx+1<SALAS.length?comeca(idx+1):menu()}if(b.id==="dn")comeca(idx);if(b.id==="mn")menu()}}
+// ---- quadro
+let ant=0,ac=0;
+function quadro(t){requestAnimationFrame(quadro);const dt=Math.min(.05,(t-ant)/1000||0);ant=t;if(!parado&&j){real+=dt;ac+=dt;while(ac>=M.DT){ac-=M.DT;passo()}avT-=dt}if(j)pinta(t/1000)}
+function passo(){const c={eixo:tec.KeyD||tec.ArrowRight?1:tec.KeyA||tec.ArrowLeft?-1:eixoT,pulo,magia:mg};pulo=false;if(arr&&arr.solta){c.par=[arr.a,arr.l];arr=null}
+ const ax=j.m.x,ay=j.m.y;j.passo(c);for(const e of j.ev){if(TX[e]){aviso=TX[e];avT=1.6}if(e==="queda"||e==="golpe"){treme=.25;solta(ax,ay-14,COR.perigo,12)}if(e==="morte")treme=.45;if(e==="travessia")solta(j.m.x,j.m.y-14,COR.lar,6);if(e==="mata"||e==="alavanca"||e==="abre")solta(j.m.x,j.m.y-40,COR.magia,8)}
+ for(const p of part){p.x+=p.vx*M.DT;p.y+=p.vy*M.DT;p.v-=M.DT}part=part.filter(p=>p.v>0);treme=Math.max(0,treme-M.DT);if(j.saiu)fim()}
+function solta(a,b,c,n){for(let i=0;i<n;i++){const q=Math.random()*6.28,v=30+Math.random()*90;part.push({x:a,y:b,vx:Math.cos(q)*v,vy:Math.sin(q)*v,v:.35,c})}}
+const ret=(c,a,b,l,h)=>{x.fillStyle=c;x.fillRect(a,b,l,h)};
+function txt(t,a,b,z,c,al){x.font=`700 ${z}px system-ui,sans-serif`;x.textAlign=al||"center";x.fillStyle=c;x.fillText(t,a,b)}
+function anel(p,c,r){x.strokeStyle=c;x.lineWidth=3;x.beginPath();x.ellipse(p[0],p[1],r*.62,r,0,0,7);x.stroke();x.fillStyle="#120c1ecc";x.fill()}
+function pinta(t){const d=cv._d*E,m=j.m;x.setTransform(d,0,0,d,0,0);const L=s.larg;olha+=((m.face>0?50:-50)-olha)*.04;const alvo=Math.max(-LE,Math.min(L-VW+LD,m.x+olha-VW*.45));cam+=(alvo-cam)*.14;if(Math.abs(alvo-cam)>300)cam=alvo;
+ ret("#171122",0,0,VW,270);x.save();x.translate(-cam+(treme?Math.sin(t*90)*treme*8:0),0);
+ ret(COR.pedra,-400,0,400,300);ret(COR.pedra,L,0,500,300);
+ for(let i=0;i<L;i+=60)ret(i/60%2?"#1c1529":"#1a1326",i,24,60,208);
+ for(const b of s.buracos||[]){if(b[2]==="lava"){ret("#ff5a2a",b[0],246+Math.sin(t*3)*1,b[1]-b[0],40);ret("#ffb347",b[0],246+Math.sin(t*3),b[1]-b[0],2)}else if(b[2]==="espinho"){x.fillStyle=COR.perigo;for(let i=b[0];i+10<=b[1]+1;i+=10){x.beginPath();x.moveTo(i,266);x.lineTo(i+5,245);x.lineTo(i+10,266);x.fill()}}else ret("#07050c",b[0],232,b[1]-b[0],40)}
+ for(const r of j.sol){if(r.grade){for(let i=0;i<3;i++)ret(COR.runa,r.x+i*5,r.y,2,r.a);continue}if(r.runa||r.pisca||r.apagada){const ac=r.runa||r.pisca&&j.acesa();ret("#241a36",r.x,r.y,r.l,r.a);ret(ac?COR.runa:COR.apag,r.x+3,r.y+2,r.l-6,r.a-4);ret("#241a36",r.x+6,r.y+5,r.l-12,Math.max(0,r.a-10));if(ac)for(let q=r.y+12;q<r.y+r.a-8;q+=16)ret(COR.runa,r.x+r.l/2-2,q,4,7);continue}
+  ret(COR.pedra,r.x,r.y,r.l,r.a);if(!r.teto)ret(COR.topo,r.x,r.y,r.l,3)}
+ (s.grade||[]).forEach((q,i)=>{if(j.abertas[i])for(let k=0;k<3;k++)ret(COR.runa,q+k*5,24,2,12)});
+ for(const b of s.botao||[]){const w=b[3]||20,on=j.caixas.some(k=>Math.abs(k.x-b[0])<w&&Math.abs(k.y-b[1])<8)||j.quem.some(k=>k.vivo&&k.esc==="peso"&&Math.abs(k.x-b[0])<w&&Math.abs(k.y-b[1])<8);ret(on?COR.magia:"#d9c24a",b[0]-w,b[1]-(on?2:5),w*2,on?2:5)}
+ (s.alavanca||[]).forEach((a,i)=>{const on=j.alav[i]>0,cc=on?COR.magia:a[4]==="lacre"?COR.lar:"#d9c24a";if(a[4]==="corrente"&&!on){x.strokeStyle="#b7a6d8";x.lineWidth=2;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(a[3][0]+a[3][2]/2,26);x.lineTo(a[3][0]+a[3][2]/2,54);x.stroke();ret("#d9c24a",a[3][0],54,a[3][2],8)}x.fillStyle=cc;x.beginPath();x.arc(a[0],a[1],8,0,7);x.fill();ret("#171122",a[0]-3,a[1]-3,6,6);if(on&&s.tempo)txt(Math.ceil(j.alav[i]),a[0],a[1]-12,14,COR.magia)});
+ for(const f of s.fogo||[]){ret("#241a36",f[0]-12,228,24,4);const a=j.fogoAceso(f),av=!a&&j.fogoAceso([f[0],f[1],f[2],f[3]+.4]);if(a){ret(COR.perigo,f[0]-11,132,22,98);ret("#ffb347",f[0]-6,150,12,80)}else if(av)ret(COR.perigo,f[0]-9,218,18,12)}
+ for(const q of s.dardo||[]){ret("#241a36",q[0]-(q[2]>0?0:10),q[1]-9,10,18);ret(COR.perigo,q[0]-(q[2]>0?0:10)+3,q[1]-3,5,6)}
+ for(const k of ["bau","segredo"])for(const b of s[k]||[])if(!j.baus[k+b[0]]){ret("#d9a53a",b[0]-9,b[1]-13,18,13);ret("#5a3a18",b[0]-9,b[1]-8,18,2)}
+ const pos=L-14,tr=j.tranca();ret(tr?COR.perigo:"#6fd08c",pos,150,14,82);if(tr){ret("#171122",pos+4,186,6,10)}
+ for(const k of j.caixas){ret(COR.madeira,k.x-10,k.y-20,20,20);x.strokeStyle="#5a3a18";x.lineWidth=2;x.strokeRect(k.x-9,k.y-19,18,18);x.beginPath();x.moveTo(k.x-9,k.y-19);x.lineTo(k.x+9,k.y-1);x.stroke()}
+ for(const e of j.quem){if(!e.vivo)continue;const c={goblin:"#6db04a",caveira:"#d8cfb8",cultista:"#7a4fc0",aranha:"#8a5a5a",morcego:"#7a6ab0","cão":"#b0502e",olhinho:"#e8dcc0","GUARDIÃO":"#8d8aa8","OLHO-POLVO":"#a04a90"}[e.tipo];if(e.tipo==="aranha"){x.strokeStyle="#b7a6d8";x.lineWidth=1;x.beginPath();x.moveTo(e.x,24);x.lineTo(e.x,e.y-e.a);x.stroke()}
+  ret(e.flash>0?"#fff":c,e.x-e.l/2,e.y-e.a,e.l,e.a);ret(e.mira>0?COR.perigo:"#120c1e",e.x+(e.face>0?1:-5),e.y-e.a+5,4,4);if(e.mira>0)txt("!",e.x,e.y-e.a-6,13,COR.perigo);
+  if(e.chefe){ret("#000",e.x-30,e.y-e.a-14,60,5);ret(COR.perigo,e.x-29,e.y-e.a-13,58*e.hp/e.max,3)}
+  else if(e.esc){const X=e.x,Y=e.y-e.a-10;x.strokeStyle=x.fillStyle="#ffe27a";x.lineWidth=2;if(e.esc==="queda"){x.beginPath();x.moveTo(X,Y-7);x.lineTo(X,Y+3);x.moveTo(X-4,Y-1);x.lineTo(X,Y+4);x.lineTo(X+4,Y-1);x.stroke()}else if(e.esc==="tiro"){x.beginPath();x.arc(X,Y-1,5,.6,5.6);x.stroke();x.beginPath();x.moveTo(X+2,Y-6);x.lineTo(X+8,Y-4);x.lineTo(X+3,Y);x.fill()}else if(e.esc==="pesado"){x.strokeRect(X-5,Y-6,10,9)}else{x.fillRect(X-7,Y,14,3);x.beginPath();x.moveTo(X-4,Y-6);x.lineTo(X+4,Y-6);x.lineTo(X,Y-1);x.fill()}}}
+ for(const q of j.tiros){x.fillStyle=q.meu?COR.magia:q.virou?COR.lar:COR.perigo;x.beginPath();if(q.dardo)x.fillRect(q.x-7,q.y-2,14,4);else{x.arc(q.x,q.y,q.raio?6:4,0,7);x.fill()}}
+ if(j.P){anel(j.P.b,COR.azul,22);anel(j.P.o,COR.lar,22)}
+ if(s.persegue)ret("#ff5a2a",j.lavaX-900,24,900,246);
+ if(!(j.inv>0&&Math.floor(t*14)%2)){ret("#5a3fb0",m.x-7,m.y-19,14,19);ret("#efc9a0",m.x-5,m.y-25,10,7);ret("#3d2a86",m.x-8,m.y-28,16,4);ret("#3d2a86",m.x-4,m.y-34,8,6);ret(COR.osso,m.x-4+(m.face>0?2:0),m.y-19,6,6)}
+ if(!m.chao)for(let i=0;i<j.maxCargas;i++){x.fillStyle=i<m.cargas?COR.lar:"#4a3a62";x.beginPath();x.arc(m.x+(i-(j.maxCargas-1)/2)*8,m.y-41,2.6,0,7);x.fill()}
+ for(const p of part)ret(p.c,p.x-1.5,p.y-1.5,3,3);
+ if(arr&&!arr.solta){x.strokeStyle="#efe6d233";x.lineWidth=1;x.beginPath();x.arc(m.x,m.y-16,M.ALCANCE,0,7);x.stroke();const p=j.par(arr.a,arr.l);x.strokeStyle=p.livre?"#efe6d2":COR.perigo;x.lineWidth=2;x.setLineDash([6,5]);x.beginPath();x.moveTo(p.b[0],p.b[1]);x.lineTo(p.o[0],p.o[1]);x.stroke();x.setLineDash([]);anel(p.b,COR.azul,18);anel(p.o,p.livre?COR.lar:COR.perigo,18);if(!p.livre){x.lineWidth=3;x.strokeStyle=COR.perigo;x.beginPath();x.moveTo(p.o[0]-7,p.o[1]-7);x.lineTo(p.o[0]+7,p.o[1]+7);x.moveTo(p.o[0]+7,p.o[1]-7);x.lineTo(p.o[0]-7,p.o[1]+7);x.stroke()}}
+ x.restore();
+ for(let i=0;i<Jogo.CORACOES;i++){x.fillStyle=i<j.cor?COR.perigo:"#3b3150";const a=14+i*15;x.beginPath();x.arc(a-2.6,12,3.4,0,7);x.arc(a+2.6,12,3.4,0,7);x.fill();x.beginPath();x.moveTo(a-6,13);x.lineTo(a,20);x.lineTo(a+6,13);x.fill()}
+ txt(`${s.cod}   ${Math.floor(real)} s   ${j.golpes} golpes`,76,17,10,"#b7a6d8","left");
+ if(avT>0){x.globalAlpha=Math.min(1,avT*2);x.font="700 13px system-ui,sans-serif";const w=x.measureText(aviso).width+24;ret("#0d0a14dd",VW/2-w/2,40,w,24);txt(aviso,VW/2,57,13,COR.osso);x.globalAlpha=1}
+}
+const toque=matchMedia("(pointer:coarse)").matches;if(!toque)for(const i of["st","pu","ma"])$(i).style.display="none";
+mede();window.TESTE={comeca:c=>comeca(SALAS.findIndex(s=>s.cod===c)),j:()=>j,cam:()=>[cam,E]};menu();requestAnimationFrame(quadro);
+})();
+</script></body></html>

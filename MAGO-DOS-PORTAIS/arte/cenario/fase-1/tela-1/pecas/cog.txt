@@ -1,0 +1,11 @@
+@ancora 5 9
+...DDDDD...
+.DDSSSSsDD.
+DrSccSSSssD
+DrSSSSccSsD
+.DDDDDDDDD.
+...DCcD....
+...DCcD.DD.
+..DbCcDDSsD
+..DbCCDDDDD
+.DDDDDDDcD.

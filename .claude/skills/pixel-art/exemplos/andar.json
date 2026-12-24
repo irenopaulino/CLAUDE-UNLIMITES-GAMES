@@ -1,0 +1,33 @@
+{
+ "tamanho": [150, 68], "fundo": "191d30",
+ "quadros": [
+  {"ms": 100, "pecas": [["mago/andar_0", 20, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_1", 24, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_2", 28, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_3", 32, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_4", 36, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_5", 40, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_6", 44, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_7", 48, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_0", 52, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_1", 56, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_2", 60, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_3", 64, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_4", 68, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_5", 72, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_6", 76, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_7", 80, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_0", 84, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_1", 88, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_2", 92, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_3", 96, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_4", 100, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_5", 104, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_6", 108, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_7", 112, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_0", 116, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_1", 120, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_2", 124, 62]]},
+  {"ms": 100, "pecas": [["mago/andar_3", 128, 62]]}
+ ]
+}

@@ -1,0 +1,8 @@
+@ancora 5 3
+...rr.rr...
+.rr.....rr.
+r....R....r
+r...RRR...r
+r....R....r
+.rr.....rr.
+...rr.rr...

@@ -1,0 +1,262 @@
+{
+ "P": [
+  "241943",
+  "contorno roxo (tambem vinco)"
+ ],
+ "Q": [
+  "4a2c86",
+  "contorno roxo do lado da luz"
+ ],
+ "a": [
+  "33246c",
+  "roxo sombra funda"
+ ],
+ "A": [
+  "44308c",
+  "roxo sombra do casaco"
+ ],
+ "b": [
+  "52349a",
+  "roxo medio, lado de tras"
+ ],
+ "c": [
+  "8250c6",
+  "roxo claro, lado da frente"
+ ],
+ "d": [
+  "c48ae4",
+  "roxo brilho, filete da frente"
+ ],
+ "i": [
+  "5c5cb8",
+  "luz fria nas costas do chapeu"
+ ],
+ "I": [
+  "6a68c4",
+  "luz fria nas costas do casaco"
+ ],
+ "S": [
+  "6c2944",
+  "contorno da pele"
+ ],
+ "s": [
+  "a84450",
+  "pele sombra (embaixo do chapeu e do nariz)"
+ ],
+ "t": [
+  "e08858",
+  "pele meio tom"
+ ],
+ "e": [
+  "f59a80",
+  "rosado (nariz, bochecha)"
+ ],
+ "u": [
+  "ffd29a",
+  "pele luz"
+ ],
+ "o": [
+  "1c1024",
+  "olho"
+ ],
+ "W": [
+  "5b4d84",
+  "contorno da barba"
+ ],
+ "x": [
+  "b8aed2",
+  "barba sombra fria"
+ ],
+ "z": [
+  "ebdccf",
+  "barba meio tom"
+ ],
+ "y": [
+  "fff8e6",
+  "barba luz"
+ ],
+ "L": [
+  "b4e6f2",
+  "barba iluminada pela joia"
+ ],
+ "V": [
+  "4f86b8",
+  "contorno da barba iluminado pela joia"
+ ],
+ "G": [
+  "6a2c30",
+  "contorno do ouro"
+ ],
+ "g": [
+  "c8701f",
+  "ouro sombra"
+ ],
+ "h": [
+  "ffcf4a",
+  "ouro luz"
+ ],
+ "N": [
+  "251736",
+  "contorno da madeira"
+ ],
+ "k": [
+  "502a38",
+  "madeira sombra"
+ ],
+ "l": [
+  "945634",
+  "madeira media"
+ ],
+ "m": [
+  "dba04e",
+  "madeira luz"
+ ],
+ "J": [
+  "1c5a92",
+  "joia: fundo aceso"
+ ],
+ "q": [
+  "1d74a4",
+  "joia sombra"
+ ],
+ "r": [
+  "56d4f0",
+  "joia media / magia"
+ ],
+ "R": [
+  "eaffff",
+  "joia branca / centro da magia"
+ ],
+ "n": [
+  "46263c",
+  "contorno da bota"
+ ],
+ "1": [
+  "93502f",
+  "bota da frente sombra"
+ ],
+ "2": [
+  "cc8044",
+  "bota da frente media"
+ ],
+ "3": [
+  "ffcc78",
+  "bota da frente luz"
+ ],
+ "4": [
+  "70435c",
+  "bota de tras sombra"
+ ],
+ "5": [
+  "8c5258",
+  "bota de tras media"
+ ],
+ "6": [
+  "b06c52",
+  "bota de tras luz"
+ ],
+ "B": [
+  "26403c",
+  "contorno do goblin"
+ ],
+ "D": [
+  "3f6150",
+  "pele verde sombra"
+ ],
+ "E": [
+  "6d9152",
+  "pele verde media"
+ ],
+ "F": [
+  "adc567",
+  "pele verde luz"
+ ],
+ "K": [
+  "2f2b45",
+  "contorno do metal"
+ ],
+ "T": [
+  "5d6284",
+  "metal sombra"
+ ],
+ "M": [
+  "929cb8",
+  "metal medio"
+ ],
+ "H": [
+  "dfe6e8",
+  "metal luz"
+ ],
+ "O": [
+  "43182c",
+  "contorno do pano vermelho"
+ ],
+ "X": [
+  "8c3344",
+  "pano vermelho sombra"
+ ],
+ "Z": [
+  "cf6450",
+  "pano vermelho luz"
+ ],
+ "C": [
+  "351c34",
+  "contorno do morcego"
+ ],
+ "U": [
+  "633a58",
+  "morcego sombra"
+ ],
+ "v": [
+  "945470",
+  "morcego medio"
+ ],
+ "w": [
+  "cf8a86",
+  "morcego luz"
+ ],
+ "0": [
+  "231f3a",
+  "contorno da aranha"
+ ],
+ "7": [
+  "41466e",
+  "aranha sombra"
+ ],
+ "8": [
+  "6a78a4",
+  "aranha media"
+ ],
+ "9": [
+  "a9bcd4",
+  "aranha luz"
+ ],
+ "j": [
+  "5f9296",
+  "luz fria nas costas do goblin"
+ ],
+ "f": [
+  "4d6b45",
+  "contorno do goblin do lado da luz"
+ ],
+ "p": [
+  "4a4a70",
+  "contorno do metal do lado da luz"
+ ],
+ "Y": [
+  "6e2f3a",
+  "contorno do pano do lado da luz"
+ ],
+ "!": [
+  "6b3a52",
+  "contorno do morcego do lado da luz"
+ ],
+ "?": [
+  "3c3f66",
+  "contorno da aranha do lado da luz"
+ ],
+ "@": [
+  "7d74a8",
+  "luz fria nas costas da aranha"
+ ]
+}
