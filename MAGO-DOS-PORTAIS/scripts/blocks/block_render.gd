@@ -148,9 +148,10 @@ func _flame(f: Array) -> void:
 		"tocha": art.thing(g, "fogo-tocha", Vector2(f[1] - 7, f[2] - 18), step % 6)
 		"vela": art.thing(g, "fogo-vela", Vector2(f[1] - 2, f[2] - 8), step % 6)
 		"fornalha":
-			var count := maxi(1, roundi(f[3] / 26.0))
-			for i in range(count):
-				art.thing(g, "fogo-lareira", Vector2(f[1] - 17 + (i - (count - 1) * 0.5) * 24.0, f[2] - 24), (step + i * 3) % 8)
+			if f[3] > 30: # fornalha grande: um fogo largo so
+				art.thing(g, "fogo-fornalha", Vector2(f[1] - 26, f[2] - 30), step % 8)
+			else:
+				art.thing(g, "fogo-lareira", Vector2(f[1] - 17, f[2] - 24), step % 8)
 
 ## Sobe para dentro do teto, puxada por corrente. A colisao ja mudou antes do desenho.
 func _gate(i: int, x: float, open: bool, dt: float) -> void:

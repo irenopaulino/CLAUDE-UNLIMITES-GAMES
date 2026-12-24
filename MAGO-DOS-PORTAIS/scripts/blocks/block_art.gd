@@ -9,7 +9,7 @@ const FOES := "res://arte/inimigos/folhas/"
 const LIGHT := 0.55      # quanto da luz do lugar cai em quem se mexe
 const FRAMES := {"bau": 2, "alavanca": 2, "lacre": 2, "gancho": 2, "tiro": 2, "tiro-devolvido": 2,
 	"placa-40": 2, "placa-72": 2, "placa-84": 2, "placa-88": 2, "placa-112": 2, "marca-1": 2, "marca-2": 2, "marca-3": 2, "marca-4": 2,
-	"fogo-tocha": 6, "fogo-vela": 6, "fogo-jato": 8, "fogo-brasa": 8, "fogo-lareira": 8, "lava": 4, "lava-frente": 4, "icones": 5}
+	"fogo-tocha": 6, "fogo-vela": 6, "fogo-jato": 8, "fogo-brasa": 8, "fogo-lareira": 8, "fogo-fornalha": 8, "lava": 4, "lava-frente": 4, "icones": 5}
 const FOE_FRAMES := {"goblin": 5, "skeleton": 5, "hound": 5, "guardian": 5, "bat": 4}
 
 var things: Dictionary = {}
@@ -26,7 +26,7 @@ func _init() -> void:
 			"tiro", "tiro-devolvido", "raio", "raio-devolvido", "placa-40", "placa-72", "placa-84", "placa-88",
 			"placa-112", "grade", "lustre-90", "lustre-160", "porta", "lava",
 			"lava-frente", "icones", "marca-1", "marca-2", "marca-3", "marca-4", "fogo-tocha", "fogo-vela", "fogo-jato",
-			"fogo-brasa", "fogo-lareira"]:
+			"fogo-brasa", "fogo-lareira", "fogo-fornalha"]:
 		things[file] = load(THINGS + file + ".png")
 	for kind in ["goblin", "skeleton", "spider", "bat", "cultist", "hound", "eyelet", "guardian", "eye"]:
 		foes[kind] = load(FOES + kind + ".png")

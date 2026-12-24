@@ -428,12 +428,13 @@ def porta_velha(x,y,w=66):
     poe('.DDDD.\nDnNNmD\nDND.DD\nDmmmMD\n.DDDD.',x+w-14,y+46)
     tabua_(x-10,y+30,x+w+8,y+52,9,'6','7','5',2,1); tabua_(x-7,y+66,x+w+9,y+48,9,'l','L','5',3,1); folha_papel(x+22,y+34,19,24,5)
 FOLHA=('.DD.DD.\nDHhDHhD\nDgHHHgD\n.DgHgD.\n..DGD..\n...D...','.DDDD.\nDhHHgD\nDHggGD\n.DgGD.\n..DD..')
+FOLHA+=('.DD.\nDHgD\nDgGD\n.DD.','..DD.\n.DhHD\nDHggD\nDgGD.\n.DD..','.DDD..\nDGgHD.\n.DGggD\n..DDD.')
 def hera(x,y,ns):
     """hera que entrou pela rachadura: ramos finos, folha por folha"""
     for k,n in enumerate(ns):
         a=x+k*8; R=random.Random(k+x)
         for j in range(n*6): p(a+round(2*math.sin(j/7+k)),y+j,'G'); p(a+1+round(2*math.sin(j/7+k)),y+j,'D')
-        for j in range(n): poe(FOLHA[(j+k)%2],a-3+(-3 if j%2 else 2)+R.randint(-1,1),y+j*6)
+        for j in range(n): poe(FOLHA[R.randrange(5)],a-3+R.randint(-4,3),y+j*6+R.randint(-2,1),R.random()<.5)
 def pano(x,y,w,hh,cor,claro,escuro,seed):
     """pano grande no varal, dobrado e puido"""
     R=random.Random(seed); S=set()

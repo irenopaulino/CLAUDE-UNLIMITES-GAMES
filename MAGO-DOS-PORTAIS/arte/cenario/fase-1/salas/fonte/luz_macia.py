@@ -1,12 +1,16 @@
 # Luz macia: a sala sai em dois arquivos, desenho sem luz e mapa de luz (1 ponto = 4x4 pixels, valor guardado em raiz: (v/255)^2*4 = quanto multiplica a cor)
 CEL=4
+fundo_m=None      # onde o desenho e parede ou piso, mesmo com cor que nao e azul: nao faz sombra
+CLIMA_X=None      # noite por trecho: [(x,(r,g,b)),...], passa de um para o outro
+BRASA=((3.0,1.85,.42),(2.1,1.0,.34))   # miolo e borda da luz do fogo
 def mapa_de_luz(fogos,janelas,sombras,frias,lavas=()):
     ch=np.array([list(l) for l in g]); YY,XX=np.mgrid[0:H,0:W].astype(float); sala=sala_m
-    obj=(~np.isin(ch,list('PWZwXxuUiv'))&sala).astype(float)
-    NOITE=np.array([.50,.49,.84]); QUENTE=np.array([.52,.43,.66]); MIOLO=np.array([3.0,1.85,.42]); BORDA=np.array([2.1,1.0,.34]); LUA=np.array([.70,.88,1.22])
+    obj=(~np.isin(ch,list('PWZwXxuUiv'))&sala); obj=(obj&~fundo_m if fundo_m is not None else obj).astype(float)
+    NOITE=np.array([.50,.49,.84]); QUENTE=np.array([.52,.43,.66]); MIOLO=np.array(BRASA[0]); BORDA=np.array(BRASA[1]); LUA=np.array([.70,.88,1.22])
     frio=np.zeros((H,W))
     for x0,x1 in frias: frio=np.maximum(frio,suave(x0-14,x0+14,XX)*(1-suave(x1-14,x1+14,XX)))
     L=NOITE*frio[...,None]+QUENTE*(1-frio[...,None])
+    if CLIMA_X: L=np.stack([np.interp(XX,[q[0] for q in CLIMA_X],[q[1][k] for q in CLIMA_X]) for k in range(3)],-1)
     v=np.clip(np.abs(YY-150)/150,0,1); L*= (1-.30*v**2)[...,None]                                  # cantos mais fundos
     for a,b,r in sombras: L*=(1-.45*np.clip(1.25-np.hypot((XX-a)/r,(YY-b)/5),0,1)*chao_m)[...,None]
     for fx,fy,r,f,(x0,y0,x1,y1) in fogos:
@@ -45,7 +49,9 @@ def tocha(x,y):
     n=len(FOGOS); antes=[l[:] for l in g]; _tocha(x,y); del FOGOS[n:]
     for j in range(13): g[y+j]=antes[y+j]
     FOGOS.append(['tocha',x+7,y+13])
-def comeca(cod): FOGOS.clear(); _comeca(cod)
+def comeca(cod):
+    global fundo_m,CLIMA_X,BRASA
+    fundo_m=CLIMA_X=None; BRASA=((3.0,1.85,.42),(2.1,1.0,.34)); FOGOS.clear(); _comeca(cod)
 def grava_fogos(cod):
     f=f'{SAI}/fogos.gd'; J=json.loads(open(f).read().split(':=',1)[1]) if os.path.exists(f) else {}
     J[cod]=sorted(FOGOS,key=lambda q:q[1]); open(f,'w').write('extends RefCounted\n## Onde nasce cada chama do fundo. Gerado por fonte/desenha.py.\nconst FOGOS := {\n'+',\n'.join(f'\t"{k}": {json.dumps(J[k])}' for k in J)+'\n}\n')

@@ -152,3 +152,21 @@ VELA='''
 ..f..'''
 q=[[list(l) for l in b.strip('\n').split('\n')] for b in VELA.split('~')]
 salva('fogo-vela',[[['.']*5]*2+x for x in(q[0],q[1],q[2],q[0],q[3],q[2])])
+# fogo largo da fornalha: tres linguas de altura diferente fundidas numa massa so
+W_,H_=52,30; partes=[(chama(24,20,8,7.0,15,1.8,3,21),2,3),(chama(30,30,8,9.5,25,2.0,4,14),12,0),(chama(22,17,8,6.5,12,1.8,3,33),29,5)]
+ordem='.YfOo'; largo=[]
+for k in range(8):
+    q=[['.']*W_ for _ in range(H_)]
+    for qs,dx,df in partes:
+        s=qs[(k+df)%8]
+        for y,l in enumerate(s):
+            for x,c in enumerate(l):
+                Y=y+H_-len(s); X=x+dx
+                if X<W_ and ordem.index(c)>ordem.index(q[Y][X]): q[Y][X]=c
+    for x in range(W_):                                    # brasa continua embaixo, sem vao entre as linguas
+        a=1-abs(x+.5-W_/2)/(W_/2-2); t=round(7*max(0,a)**.45+1.2*math.sin(x*.7+k*math.pi/4)*(a>.12))
+        for j in range(t):
+            if q[H_-1-j][x]=='.': q[H_-1-j][x]='Y'
+            if j<2: q[H_-1-j][x]='o' if j==0 and abs(x-W_/2)>W_*.3 else 'O'
+    largo.append(limpa(q))
+salva('fogo-fornalha',largo)
