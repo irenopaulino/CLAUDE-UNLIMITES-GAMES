@@ -18,6 +18,7 @@ const BLINK := 1.2          # segundos acesa e segundos apagada
 const EDGE_GAP := 40.0      # a volta da queda fica longe da beira
 const HOLD_TIME := 0.15     # e ignora por um instante o dedo que ja estava apertando
 const MAGIC_SPEED := 360.0
+const FALL_COUNTS := false   # cair pelo clique durante o arrasto vale como entrar; espera a decisao do Ireno
 
 var g: Node2D
 var index := -1             # -1 = fora da fase em blocos
@@ -196,6 +197,10 @@ func after_player(delta: float) -> void:
 	var p: Dictionary = g.player
 	if g.drag.has("screen"): # a tela andou: o laranja continua debaixo do dedo
 		g.drag.current = g.input._screen_to_world(g.drag.screen)
+		# caiu pelo ponto clicado com o dedo ainda arrastando: vale como entrar.
+		# Sem isto, 4 px ou 0,05 s decidiam entre atravessar e passar direto.
+		if FALL_COUNTS and not p.grounded and g.drag.start.distance_to(p.pos + Vector2(0, -13.5)) <= 25.0:
+			g.drag.on_top = true
 	if p.grounded and (airborne or not g.portals.blue.active): # pousou, recarregou
 		charges = max_charges
 	airborne = not p.grounded

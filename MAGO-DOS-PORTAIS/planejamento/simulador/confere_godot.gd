@@ -318,6 +318,29 @@ func _rules() -> void:
 		_check(g.portal._place_pair(Vector2(470, 108), Vector2(635, height)), "3.5: portal recusado")
 		_frame(90)
 		_check(g.block_objects.gates[0], "3.5: goblin solto de y %d nao abriu a grade" % height)
+	# clicar no caminho da queda tem de dar sempre o mesmo resultado
+	for below in ([0, 10, 20, 24, 28, 35, 45, 60, 75] if g.blocks.FALL_COUNTS else []):
+		for frames in [6, 9, 12, 15, 18, 21]:
+			_room("5.2")
+			g.player.pos = Vector2(490, 232)
+			g.player.grounded = true
+			g.joy_x = 1.0
+			g.jump_queued = true
+			_frame(24)
+			var spot: Vector2 = g.player.pos + Vector2(below * 0.6, below - 13.5)
+			var at: Vector2 = g.get_canvas_transform() * spot
+			var to: Vector2 = g.get_canvas_transform() * (spot + Vector2(200, -70 - below))
+			g.input._pointer_down(5, at)
+			for step in frames:
+				g.input._pointer_move(5, at.lerp(to, (step + 1.0) / frames))
+				_frame(1)
+			g.input._pointer_up(5, to)
+			var crossed := false
+			for step in 40:
+				crossed = crossed or g.player.portal_inside
+				_frame(1)
+			_check(crossed, "queda pelo clique %d px abaixo, arrasto de %d quadros: passou direto" % [below, frames])
+	g.joy_x = 0.0
 	# nada de camera lenta nem pausa: mirando ou apanhando, o tempo corre igual
 	_room("2.5")
 	g.enemies.clear()
