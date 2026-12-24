@@ -6,7 +6,7 @@ const TIPO = { goblin: "goblin", morcego: "bat", caveira: "skeleton", aranha: "s
 const ESC = { "": "", queda: "fall", tiro: "redirected", pesado: "heavy", peso: "weight" };
 const campos = ["runa", "apagada", "pisca", "parede", "plat", "buracos", "bau", "segredo", "caixa", "botao", "grade", "dardo", "fogo"];
 const linhas = S.map(s => {
-  const o = { cod: s.cod, name: s.nome, place: LUGAR[s.lugar], hint: s.pergunta, width: s.larg, spawn: s.ini || [40, M.CHAO], cargas: s.cargas || 1, tempo: s.tempo || 0, persegue: s.persegue || 0 };
+  const o = { cod: s.cod, name: s.nome, place: LUGAR[s.lugar], hint: s.pergunta, width: s.larg, spawn: s.ini || [40, M.CHAO], cargas: s.cargas || 1, tempo: s.tempo || 0, persegue: s.persegue || 0, tip: s.dica || "" };
   for (const c of campos) o[c] = s[c] || [];
   o.alavanca = (s.alavanca || []).map(a => [a[0], a[1], a[2], a[3] || [], a[4]]);
   o.enemies = (s.quem || []).map(q => { if (!TIPO[q[0]] || !(q[3] in ESC)) throw Error(s.cod + ": " + q); return [TIPO[q[0]], q[1], q[2], ESC[q[3]]]; });

@@ -29,6 +29,7 @@ var clock := 0.0            # tempo real na sala, contando mira lenta e mortes
 var cause := "inimigo"      # quem deu o golpe, para o resultado
 var safe_t := 0.0
 var airborne := false
+var falls := 0
 var unused := 0             # quedas na sala com portal sobrando no ar
 var drift := true           # inercia no ar ao soltar o direcional (em teste, troca na pausa)
 var found: Dictionary = {}  # baus e segredos ja pegos na sala
@@ -101,6 +102,7 @@ func load_room(i: int) -> void:
 	g.ui.fit_screen()
 	g.block_camera.snap()
 	unused = 0
+	falls = 0
 	g.tutorial_step = 0 if i == 0 else 3
 	g.ui._show_message(g.room_name, 2.4)
 
@@ -286,6 +288,9 @@ func _trap(place: String = "") -> void:
 		unused += 1
 		if unused >= 2: # caiu de novo com portal sobrando: talvez nao saiba que da
 			g.ui._show_message("Aqui cabem DOIS portais no mesmo pulo!", 4.0)
+	falls += 1
+	if falls >= 2 and room.tip != "": # travou: diz o que a sala nao mostra
+		g.ui._show_message(room.tip, 4.0)
 	held_dir = signf(Input.get_axis("move_left", "move_right") + g.joy_x)
 	held_t = HOLD_TIME if held_dir != 0.0 else 0.0
 	g.player.hp -= 1.0
