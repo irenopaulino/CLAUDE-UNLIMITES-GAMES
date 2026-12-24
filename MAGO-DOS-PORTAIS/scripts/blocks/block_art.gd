@@ -14,7 +14,11 @@ const FOE_FRAMES := {"goblin": 5, "skeleton": 5, "hound": 5, "guardian": 5, "bat
 
 const USABLE := ["caixa", "bau", "alavanca", "lacre", "gancho", "placa-40", "placa-72", "placa-84", "placa-88", "placa-112"]
 
+const HARMFUL := ["seteira", "grelha"]
+const DANGER := Color("#ff2a44")
+
 var things: Dictionary = {}
+var foe_rims: Dictionary = {}
 var rims: Dictionary = {}    # so o contorno, em branco, de cada coisa que da para usar
 var foes: Dictionary = {}
 var room_code := ""
@@ -32,9 +36,12 @@ func _init() -> void:
 			"fogo-brasa", "fogo-lareira", "fogo-fornalha"]:
 		things[file] = load(THINGS + file + ".png")
 	for file in USABLE:
-		rims[file] = _rim(file)
+		rims[file] = _rim(things[file], FRAMES.get(file, 1), 1)
+	for file in HARMFUL:
+		rims[file] = _rim(things[file], 1)
 	for kind in ["goblin", "skeleton", "spider", "bat", "cultist", "hound", "eyelet", "guardian", "eye"]:
 		foes[kind] = load(FOES + kind + ".png")
+		foe_rims[kind] = _rim(foes[kind], FOE_FRAMES.get(kind, 1))
 	margin = load(ROOMS + "margem.png")
 
 ## O fundo entra na memoria ao entrar na sala; o da anterior sai.
@@ -65,19 +72,21 @@ func light_at(pos: Vector2) -> Color:
 	# quem joga precisa ser visto: a luz tinge, mas nunca apaga
 	return Color(clampf(lit.r, 0.0, 1.5), clampf(lit.g, 0.0, 1.5), clampf(lit.b, 0.0, 1.5), 1.0).lerp(Color.WHITE, 1.0 - LIGHT)
 
-## Um pixel em volta do desenho, por fora do traco escuro. So o primeiro quadro: usado, apaga.
-func _rim(file: String) -> Texture2D:
-	var src: Image = things[file].get_image()
+## Um pixel em volta de cada quadro, por fora do traco escuro. Cada quadro ganha 1 px de folga em volta.
+func _rim(tex: Texture2D, count: int, only: int = 0) -> Texture2D:
+	var src: Image = tex.get_image()
 	if src.is_compressed():
 		src.decompress()
-	var s := Vector2i(size_of(file))
-	var out := Image.create(s.x + 2, s.y + 2, false, Image.FORMAT_RGBA8)
-	var full := func(x: int, y: int) -> bool:
-		return x >= 0 and y >= 0 and x < s.x and y < s.y and src.get_pixel(x, y).a > 0.5
-	for y in range(-1, s.y + 1):
-		for x in range(-1, s.x + 1):
-			if not full.call(x, y) and (full.call(x - 1, y) or full.call(x + 1, y) or full.call(x, y - 1) or full.call(x, y + 1)):
-				out.set_pixel(x + 1, y + 1, Color.WHITE)
+	var s := Vector2i(src.get_width() / count, src.get_height())
+	var frames := only if only > 0 else count
+	var out := Image.create((s.x + 2) * frames, s.y + 2, false, Image.FORMAT_RGBA8)
+	for f in range(frames):
+		var full := func(x: int, y: int) -> bool:
+			return x >= 0 and y >= 0 and x < s.x and y < s.y and src.get_pixel(f * s.x + x, y).a > 0.5
+		for y in range(-1, s.y + 1):
+			for x in range(-1, s.x + 1):
+				if not full.call(x, y) and (full.call(x - 1, y) or full.call(x + 1, y) or full.call(x, y - 1) or full.call(x, y + 1)):
+					out.set_pixel(f * (s.x + 2) + x + 1, y + 1, Color.WHITE)
 	return ImageTexture.create_from_image(out)
 
 func size_of(file: String) -> Vector2:
@@ -93,5 +102,7 @@ func foe(g: Node2D, kind: String, at: Vector2, frame: int, flip: bool, tint: Col
 	var tex: Texture2D = foes[kind]
 	var s := Vector2(tex.get_width() / float(FOE_FRAMES.get(kind, 1)), tex.get_height())
 	g.draw_set_transform(at, 0.0, Vector2(-1.0 if flip else 1.0, 1.0))
+	var big := s + Vector2(2, 2)
+	g.draw_texture_rect_region(foe_rims[kind], Rect2(Vector2(-s.x * 0.5 - 1.0, -s.y - 1.0), big), Rect2(Vector2(big.x * frame, 0), big), DANGER)
 	g.draw_texture_rect_region(tex, Rect2(Vector2(-s.x * 0.5, -s.y), s), Rect2(Vector2(s.x * frame, 0), s), tint)
 	g.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

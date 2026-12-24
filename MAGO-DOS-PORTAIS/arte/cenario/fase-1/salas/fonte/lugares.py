@@ -218,7 +218,7 @@ def decora(x0,x1,teto,ocupado,R,ac,estado):
         if not n: break
         w,hh,fn=CHAO[n]; q=tenta(w,hh,F(12)-hh,fav,5)
         if q is not None: usados.add(fam(n)); fn(q,R); ocupado.append((q,F(12)-hh,q+w,F(20)))
-    if R.random()<.75:                                    # uma miudeza so, encostada no fundo
+    if CHAO_M and R.random()<.75:                         # uma miudeza so, encostada no fundo
         o=R.choice([m for m in CHAO_M if m is not estado.get('mi')]); estado['mi']=o; y=F(R.randint(19,24)); q=tenta(LARG(o),ALT(o),y-ALT(o),R.randint(int(x0),int(x1)),5)
         if q is not None: pousa(o,q,y); ocupado.append((q,y-ALT(o),q+LARG(o),y))
     if R.random()<.5: teia(x0+3,teto+14 if larg<200 else teto+18)
@@ -251,7 +251,7 @@ def automatica(cod):
         a,b=andar; m=max(1,round((b-a)/200)); av=[(a+(b-a)*k//m,a+(b-a)*(k+1)//m) for k in range(m)]
         vao(a,b,24,106,128,R.randint(1,900),av,[(x,60,24) for x in range(a+50,b,150)],14,18)
         vao(a,b,142,192,238,R.randint(1,900),(),[(x,162,22) for x in range(a+60,b,170)],18)
-    moldura(); veste(vaos,d['place'],andar,sum(map(ord,cod)))
+    pil=[]; moldura(); veste([(a if a==0 else a-1,b+1) for a,b in seg],d['place'],andar,sum(map(ord,cod)))   # a parede segue inteira; o trecho so espaca os moveis
     for i,x in enumerate(pil): pilar_velho(x,x,PILARES[i%3])
     for q in em_pe:                                       # a runa fica embutida num contraforte
         if not(andar and andar[0]<=q[0]<andar[1]): solido(q[0],24,q[0]+q[2],188,q[0]); [p(i,y,'D') for y in range(24,188) for i in(q[0],q[0]+q[2]-1)]; [p(q[0]+1,y,'w') for y in range(24,188)]

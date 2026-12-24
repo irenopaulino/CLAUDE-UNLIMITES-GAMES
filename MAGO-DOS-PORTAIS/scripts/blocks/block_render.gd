@@ -146,6 +146,7 @@ func _objects(room: Dictionary, dt: float) -> void:
 		_lever(room.alavanca[i], o.levers[i], room.tempo)
 	_pairs(room, o)
 	for f in room.fogo:
+		g.draw_texture(art.rims["grelha"], Vector2(f[0] - 15, 228), DANGER)
 		art.thing(g, "grelha", Vector2(f[0] - 14, 229))
 		if o.fire_on(f):
 			art.thing(g, "fogo-jato", Vector2(f[0] - 20, 126), _tick(14.0, 8))
@@ -230,6 +231,7 @@ func _chandelier(i: int, a: Array, down: bool, dt: float) -> void:
 func _arrow_slit(d: Array) -> void:
 	var x: float = d[0] - 12.0 if d[2] > 0 else minf(d[0] - 2.0, g.room_width - 14.0)
 	g.draw_set_transform(Vector2(x + (0.0 if d[2] > 0 else 14.0), d[1] - 10), 0.0, Vector2(d[2], 1))
+	g.draw_texture(art.rims["seteira"], -Vector2.ONE, DANGER)
 	art.thing(g, "seteira", Vector2.ZERO, 0, light_at(Vector2(x + 7, d[1])))
 	g.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
@@ -310,7 +312,7 @@ func draw_enemy(e: Dictionary) -> void:
 		_:
 			if e.grounded and absf(e.vel.x) > 1.0:
 				frame = 1 + int((g.elapsed + e.home.x) * (12.0 if e.kind == "hound" else 7.0)) % 4
-	art.foe(g, e.kind, at, frame, e.face < 0, Color(3.0, 3.0, 3.0) if e.flash > 0.0 else light_at(at - Vector2(0, 14)))
+	art.foe(g, e.kind, at, frame, e.face < 0, Color(3.0, 3.0, 3.0) if e.flash > 0.0 else Color.WHITE)
 	var high: float = art.foes[e.kind].get_height()
 	var over := Vector2(e.pos.x, at.y - high - 8.0)
 	if e.aim > 0.0:

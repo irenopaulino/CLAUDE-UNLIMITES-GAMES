@@ -250,6 +250,10 @@ def buraco(x0,x1,tipo,seed):
             while x+11<x1-3:
                 o=ESPINHO if not esc else ESPINHO.translate(str.maketrans('EnNmM','NmmMP'))
                 pousa(o,x,yb+R.choice((0,0,1))); 
+                if not esc:                               # ponta vermelha: machuca
+                    for j in range(yb-ALT(o)-1,yb-ALT(o)+9):
+                        for i in range(x,x+11):
+                            if 0<=j<H and g[j][i] in 'EnNm': g[j][i]={'E':'s','n':'e','N':'e','m':'r'}[g[j][i]]
                 if not esc and R.random()<.22: q=yb-10; p(x+5,q,'S'); p(x+5,q+1,'r'); p(x+6,q+2,'r'); p(x+5,q+3,'R')
                 x+=11
             if not esc: ret(x0+3,yb+1,x1-3,H,'D')
@@ -428,6 +432,7 @@ exec(open(os.path.join(AQUI,'piloto.py')).read())
 exec(open(os.path.join(AQUI,'velho.py')).read())
 exec(open(os.path.join(AQUI,'modelo.py')).read())
 exec(open(os.path.join(AQUI,'kit.py')).read())
+exec(open(os.path.join(AQUI,'unidade.py')).read())
 pedido=sys.argv[1:] or list(SALAS)
 if not sys.argv[1:]: margem()
 for c in pedido: SALAS[c]()

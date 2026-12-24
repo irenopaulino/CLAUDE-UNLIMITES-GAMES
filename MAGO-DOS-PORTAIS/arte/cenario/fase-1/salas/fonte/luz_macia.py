@@ -24,7 +24,7 @@ def mapa_de_luz(fogos,janelas,sombras,frias,lavas=()):
     for cx,yj in janelas:
         y0=yj+34; a=cx-16+(YY-y0)*.27; b=cx+16+(YY-y0)*.46; f_=suave(a-7,a+7,XX)*(1-suave(b-8,b+8,XX))*suave(y0-6,y0+16,YY)*np.where(chao_m,1.0,.62)*sala
         L+=LUA*(f_+.55*np.exp(-(np.hypot((XX-cx)/40,(YY-yj-18)/36))**2)*np.where(np.abs(XX-cx)<200,1,0))[...,None]
-    esp=blur((np.isin(ch,list('EnNmMSrR'))&buraco_m).astype(float),3)          # espinho se ve sempre: e perigo
+    esp=blur((np.isin(ch,list('EnNmMSrRes'))&buraco_m).astype(float),3)          # espinho se ve sempre: e perigo
     L=np.maximum(L,np.array([.95,.95,1.15])*np.clip(esp*2.2,0,1)[...,None])
     selo=np.isin(ch,list('Ui')).astype(float); L+=np.array([.62,.36,.95])*(blur(selo,9)*1.8)[...,None]
     fora=~sala&~buraco_m; F=np.array([.60,.62,.82])
