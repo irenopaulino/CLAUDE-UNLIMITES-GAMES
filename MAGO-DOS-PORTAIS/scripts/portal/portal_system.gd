@@ -188,6 +188,8 @@ func _check_portal_for(e: Dictionary, who: String) -> bool:
 				placed = exit_portal.pos # espaco apertado: a magia nasce no proprio portal
 			if is_entity:
 				placed = _out_of_solids(placed, e.size)
+				if who == "player" and key == "blue" and g.blocks.on():
+					placed = g.block_objects.onto_box(placed, exit_portal.pos)
 				if not _fits(placed, e.size): # fresta menor que o corpo: so magia passa
 					e.portal_cd = 0.3
 					return false

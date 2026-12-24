@@ -6,6 +6,7 @@ extends RefCounted
 ##   2. anda por mola, sem cortar; parada enquanto ele arrasta um portal;
 ##   3. altura fixa: a sala inteira cabe na tela.
 
+const LOOK := 1.7           # vai, ve cair e volta; o jogo nao para
 const VIEW_MIN := 640.0     # largura de mundo na tela: 320 para cada lado
 const REST := 12.0          # passinho menor que isto nao mexe na camera
 const EASE := 0.25          # mola: segundos para quase chegar
@@ -18,6 +19,8 @@ const BOTTOM_TOUCH := 300.0 # com botoes na tela, o chao sobe um pouco
 var g: Node2D
 var speed := 0.0
 var rest_x := 0.0
+var look_x := 0.0
+var look_t := 0.0           # segundos que faltam mostrando o que a alavanca fez
 
 func _init(game: Node2D) -> void:
 	g = game
@@ -29,6 +32,7 @@ func half() -> float:
 ## Comeco de sala: ja nasce no lugar.
 func snap() -> void:
 	speed = 0.0
+	look_t = 0.0
 	rest_x = g.player.pos.x
 	g.cam_x = target()
 	g.cam_y = _height()
@@ -39,8 +43,25 @@ func jump() -> void:
 	if absf(target() - g.cam_x) > CUT:
 		snap()
 
+## A alavanca mexeu em algo fora da tela: a camera vai mostrar. Qualquer gesto do jogador traz de volta.
+func look(x: float, wide: float) -> void:
+	if absf(x - g.cam_x) + wide > half() - DRAG_EDGE:
+		look_x = clampf(x, minf(half(), g.room_width * 0.5), maxf(g.room_width - half(), g.room_width * 0.5))
+		look_t = LOOK
+
+func looking() -> bool:
+	return look_t > 0.0
+
 func update(delta: float) -> void:
 	var x: float = g.player.pos.x
+	if looking():
+		look_t -= delta
+		if absf(g.player.vel.x) > 1.0 or g.player.vel.y < 0.0 or g.player.invuln > 0.0 or not g.drag.is_empty():
+			look_t = 0.0
+		else:
+			g.cam_y = _height()
+			_spring(look_x, delta)
+			return
 	g.cam_y = _height()
 	rest_x = clampf(rest_x, x - REST, x + REST)
 	if not g.drag.is_empty() and absf(x - g.cam_x) < half() - DRAG_EDGE:

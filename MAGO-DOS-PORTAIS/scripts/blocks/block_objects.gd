@@ -55,6 +55,19 @@ func lend_boxes() -> void:
 			g.solids.append(Rect2(b.pos.x - 10, b.pos.y - 20, 20, 20))
 			lent += 1
 
+## Saiu do portal na caixa: nasce em cima dela, nunca dentro. E a caixa da saida fica
+## onde esta: quem viaja e o mago, ela nao troca de lugar com ele.
+func onto_box(at: Vector2, door: Vector2) -> Vector2:
+	var size: Vector2 = g.player.size
+	for b in boxes:
+		if door.distance_to(b.pos + Vector2(0, -10)) <= 38.0:
+			b.portal_inside = true
+		var top: float = b.pos.y - 20.0
+		if absf(at.x - b.pos.x) < size.x * 0.5 + 10.0 and at.y > top and at.y - size.y < b.pos.y \
+				and g.portal._fits(Vector2(at.x, top), size):
+			at.y = top
+	return at
+
 func take_boxes() -> void:
 	for i in range(lent):
 		g.solids.pop_back()
@@ -201,6 +214,11 @@ func pull(i: int) -> void:
 		g.shake = maxf(g.shake, 3.0)
 		g.audio.sfx("corrente")
 	g.blocks.rebuild_solids()
+	if room.tempo <= 0.0 and room.persegue <= 0.0: # com pressa a camera nao sai do mago
+		if not a[3].is_empty():
+			g.block_camera.look(a[3][0] + a[3][2] * 0.5, a[3][2] * 0.5)
+		elif a[2] >= 0:
+			g.block_camera.look(room.grade[a[2]] + 6.0, 10.0)
 
 # ------------------------------------------------------------ perigos
 

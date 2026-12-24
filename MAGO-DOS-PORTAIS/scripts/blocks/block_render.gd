@@ -230,7 +230,9 @@ func _chain(x: float, from: float, to: float) -> void:
 ## Lustre preso por corrente: o gancho segura; solto, ele desce e para na altura da corrente.
 func _chandelier(i: int, a: Array, down: bool, dt: float) -> void:
 	var fall: Array = a[3]
-	drop[i] = move_toward(drop[i], fall[1] if down else 44.0, FALL * dt)
+	var seen: bool = absf(fall[0] + fall[2] * 0.5 - g.cam_x) < g.view_w * 0.5 - 60.0
+	if seen or not g.block_camera.looking(): # so cai quando a camera chegou para mostrar
+		drop[i] = move_toward(drop[i], fall[1] if down else 44.0, FALL * dt)
 	var y: float = drop[i]
 	for x in [fall[0] + 6.0, fall[0] + fall[2] - 6.0]:
 		_chain(x, 24.0, y)
