@@ -1,12 +1,15 @@
 // Mede quanto cada travessia perdoa. Um robo escolhe a melhor manobra que acha
 // (o novato usa manobras piores da lista) e repete com erro humano no dedo: pula cedo ou tarde, mira torto.
 // Os erros abaixo sao HIPOTESE nossa; o teste com gente corrige.
+// Sem camera lenta (2026-12-24) o arrasto custa tempo de verdade: no ar, o portal so sai
+// REACAO segundos depois do pulo ou da travessia anterior, e a mira erra mais.
 // node dificuldade.js [codigos...]
 const SALAS = require("./salas.js"), Jogo = require("./jogo.js"), M = require("./motor.js");
+const REACAO = 0.38;
 const PERFIL = {
-  novato: { pulo: 0.075, portal: 0.10, mira: 20, fase: 0.22, de: 4, ate: 11 },
-  medio: { pulo: 0.050, portal: 0.065, mira: 13, fase: 0.14, de: 1, ate: 5 },
-  treinado: { pulo: 0.028, portal: 0.035, mira: 7, fase: 0.08, de: 0, ate: 2 }
+  novato: { pulo: 0.075, portal: 0.12, mira: 28, fase: 0.22, de: 4, ate: 11 },
+  medio: { pulo: 0.050, portal: 0.080, mira: 19, fase: 0.14, de: 1, ate: 5 },
+  treinado: { pulo: 0.028, portal: 0.045, mira: 11, fase: 0.08, de: 0, ate: 2 }
 };
 let sem = 1; const rnd = () => { sem = (sem * 1664525 + 1013904223) % 4294967296; return sem / 4294967296; };
 const gauss = s => { let a = 0; for (let i = 0; i < 6; i++) a += rnd(); return (a - 3) * 1.414 * s; };
@@ -48,7 +51,8 @@ function tenta(s, op, ini, meta, man, pf, fase) {
 function sorteia(a, b, s, dois) {
   const beira = a[1], r = (x, y) => x + rnd() * (y - x), alvo = () => { const g = r(-1.35, 0.35), d = r(120, 262); return [Math.cos(g) * d, Math.sin(g) * d]; };
   const ciclos = (s.fogo || []).length ? 3 : s.pisca ? 2.4 : 0;
-  return { x: beira - r(0, rnd() < 0.7 ? 34 : 200), pula: rnd() < 0.8, d: rnd() < 0.5, t2: r(0.18, 0.8), p1: rnd() < 0.8, tp: rnd() < 0.3 ? 0 : r(0, 1.0), a1: alvo(), d3: true, t3: r(0.05, 0.6), p2: dois && rnd() < 0.7, tq: r(0.1, 0.9), a2: alvo(), ciclo: ciclos, fase: r(0, ciclos), para: beira - 60 };
+  const pula = rnd() < 0.8;
+  return { x: beira - r(0, rnd() < 0.7 ? 34 : 200), pula, d: rnd() < 0.5, t2: r(0.18, 0.8), p1: rnd() < 0.8, tp: pula ? r(REACAO, 1.0) : rnd() < 0.6 ? 0 : r(REACAO, 1.0), a1: alvo(), d3: true, t3: r(0.05, 0.6), p2: dois && rnd() < 0.7, tq: r(REACAO, 0.9), a2: alvo(), ciclo: ciclos, fase: r(0, ciclos), para: beira - 60 };
 }
 function mede(s) {
   if (PRONTA[s.cod]) s = Object.assign({}, s, PRONTA[s.cod]);

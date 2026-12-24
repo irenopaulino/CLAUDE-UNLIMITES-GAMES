@@ -16,7 +16,7 @@ São relatos, críticas e poucos estudos: servem de direção, não de prova.
 | Ficar perdido e voltar por corredor vazio [5][6] | Desvio aparece antes de dar para alcançar e volta por atalho |
 | Salto brusco de dificuldade [7] | Uma novidade por sala; depois da prova vem alívio |
 | Perseguição sem checkpoint e difícil de ler (Ori) [8] | Cada ilha da perseguição é checkpoint, sempre na mesma direção |
-| Botão virtual impreciso [9] | Ímã no portal, folga no pulo. Sem câmera lenta (decisão do Ireno, 2026-12-24). Portal é sempre arrasto: começa na entrada, solta na saída (clique único foi testado e o Ireno recusou). No ar, o azul abre no mago |
+| Botão virtual impreciso [9] | Ímã no portal, folga no pulo. Sem câmera lenta (decisão do Ireno, 2026-12-24). Portal é sempre arrasto: começa na entrada, solta na saída (clique único foi testado e o Ireno recusou). O azul abre e fica exatamente onde o arrasto começou: o mago é que cai nele, o portal nunca vai atrás do mago (decisão do Ireno) |
 
 | O que prende | Como usamos |
 |---|---|

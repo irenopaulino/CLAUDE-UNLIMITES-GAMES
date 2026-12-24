@@ -20,6 +20,7 @@ const LAVA := Color("#ff5a2a")
 const WOOD := Color("#a8743c")
 
 var g: Node2D
+var spike: Texture2D
 
 func _init(game: Node2D) -> void:
 	g = game
@@ -28,21 +29,38 @@ func _init(game: Node2D) -> void:
 func _box(c: Color, x: float, y: float, w: float, h: float) -> void:
 	g.draw_rect(Rect2(x, y, w, h), c)
 
+## Um espinho em textura, repetido num desenho so (eram mais de cem por quadro).
+func _spike() -> Texture2D:
+	if spike == null:
+		var img := Image.create(10, 18, false, Image.FORMAT_RGBA8)
+		for y in range(18):
+			var reach := (y + 1) * 5.0 / 18.0
+			for x in range(10):
+				if absf(x - 4.5) < reach:
+					img.set_pixel(x, y, DANGER)
+		spike = ImageTexture.create_from_image(img)
+	return spike
+
 func draw_room() -> void:
 	var room: Dictionary = g.blocks.room
 	var w: float = g.room_width
 	var bottom: float = 135.0 + g.cam_y + g.view_h * 0.5 + 20.0
 	var top: float = bottom - g.view_h - 40.0
-	_box(STONE, g.cam_x - g.view_w * 0.5 - 20, top, g.view_w + 40, bottom - top) # fora da sala e pedra
-	_box(Color("#171122"), 0, 24, w, 208)
-	for i in range(int(w / 60.0) + 1):
+	var west: float = g.cam_x - g.view_w * 0.5 - 20.0
+	var east: float = west + g.view_w + 40.0
+	# fora da sala e pedra, em faixas: pintar por baixo do que ja cobre pesa em PC fraco
+	_box(STONE, west, top, east - west, 24.0 - top)
+	_box(STONE, west, 232, east - west, bottom - 232.0)
+	if west < 0.0:
+		_box(STONE, west, 24, -west, 208)
+	if east > w:
+		_box(STONE, w, 24, east - w, 208)
+	for i in range(maxi(0, int(west / 60.0)), mini(int(w / 60.0), int(east / 60.0)) + 1):
 		_box(Color("#1c1529") if i % 2 else Color("#1a1326"), i * 60.0, 24, minf(60.0, w - i * 60.0), 208)
 	for h in room.buracos:
 		_box(Color("#171122"), h[0], 232, h[1] - h[0], 40)
 		if h[2] == "espinho":
-			for i in range(int((h[1] - h[0]) / 10.0)):
-				var x: float = h[0] + i * 10.0
-				g.draw_colored_polygon(PackedVector2Array([Vector2(x, 262), Vector2(x + 5, 244), Vector2(x + 10, 262)]), DANGER)
+			g.draw_texture_rect(_spike(), Rect2(h[0], 244, h[1] - h[0], 18), true)
 			_box(DANGER, h[0], 262, h[1] - h[0], bottom - 262)
 		elif h[2] == "lava":
 			var y: float = 246.0 + sin(g.elapsed * 3.0)

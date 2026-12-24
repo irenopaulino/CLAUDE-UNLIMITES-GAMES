@@ -204,11 +204,9 @@ func _rules() -> void:
 	_check(g.blocks.line_cut(Vector2(760, 200), Vector2(880, 200)), "pisca acesa nao cortou")
 	g.room_time = 1.3
 	_check(not g.blocks.line_cut(Vector2(760, 200), Vector2(880, 200)), "pisca apagada cortou")
-	# caiu com o dedo no mago: o portal seguinte abre nele, no lugar novo
+	# caiu no meio do arrasto: ele e cancelado, nao abre portal no lugar velho
 	_room("2.5")
 	g.enemies.clear()
-	g.player.pos = Vector2(180, 232)
-	_frame(5)
 	g.player.pos = Vector2(300, 200)
 	g.player.grounded = false
 	g.input._pointer_down(5, _screen(Vector2(300, 187)))
@@ -216,10 +214,7 @@ func _rules() -> void:
 	while g.blocks.hits == 0:
 		_frame()
 	g.input._pointer_up(5, _screen(g.player.pos + Vector2(60, -90)))
-	_check(g.portals.blue.active and g.portals.blue.pos.distance_to(g.player.pos + Vector2(0, -14)) < 3.0,
-		"depois da queda o azul nao abriu no mago: %s" % g.portals.blue.pos)
-	_frame(1)
-	_check(g.player.pos.y < 200.0, "depois da queda o portal nao pegou o mago")
+	_check(not g.portals.blue.active, "arrasto de antes da queda abriu portal")
 	_check(g.player.invuln > 0.0, "voltou sem protecao")
 	# voltou em cima de um inimigo: nao apanha antes de poder sair
 	_room("2.3")
@@ -282,6 +277,7 @@ func _rules() -> void:
 		_frame(12)
 	# o jeito do Ireno: pula, comeca um pouco abaixo do mago, solta do outro lado
 	for late in [10, 18, 26]:
+		var spot := Vector2(28, 30) if late == 26 else Vector2(0, -14) # caindo: abaixo e a frente; subindo: em cima dele
 		_room("2.5")
 		g.enemies.clear()
 		g.player.pos = Vector2(150, 232)
@@ -290,30 +286,30 @@ func _rules() -> void:
 			_frame()
 		g.jump_queued = true
 		_frame(late)
-		g.input._pointer_down(6, _screen(g.player.pos + Vector2(10, 35)))
+		g.input._pointer_down(6, _screen(g.player.pos + spot))
+		var pressed: Vector2 = g.player.pos + spot
 		for i in range(1, 9):
 			_frame()
-			g.input._pointer_move(6, _screen((g.player.pos + Vector2(10, 35)).lerp(Vector2(545, 190), i / 8.0)))
+			g.input._pointer_move(6, _screen(pressed.lerp(Vector2(545, 190), i / 8.0)))
 		g.input._pointer_up(6, _screen(Vector2(545, 190)))
 		while not g.player.grounded and g.blocks.hits == 0:
 			_frame()
 		_check(g.blocks.hits == 0 and g.player.pos.x > 515.0, "arrasto %d quadros depois do pulo nao atravessou" % late)
 		print("arrasto %.2f s depois do pulo: pousou em x %.0f" % [late * DT, g.player.pos.x])
-	# no ar o arrasto e do mago, mesmo comecando longe dele e solto rapido
-	_room("2.5")
-	g.enemies.clear()
-	g.player.pos = Vector2(200, 232)
-	g.joy_x = 1.0
-	g.jump_queued = true
-	_frame(12)
-	g.input._pointer_down(7, _screen(g.player.pos + Vector2(90, 40)))
-	_frame(3)
-	g.input._pointer_move(7, _screen(Vector2(545, 190)))
-	_frame(3)
-	g.input._pointer_up(7, _screen(Vector2(545, 190)))
-	while not g.player.grounded and g.blocks.hits == 0:
-		_frame()
-	_check(g.blocks.hits == 0 and g.player.pos.x > 515.0, "arrasto comecado longe do mago, no ar, nao levou ele")
+	# o azul abre onde o arrasto comecou e nao vai atras do mago, nem perto dele
+	for off in [Vector2(0, -14), Vector2(12, 18), Vector2(90, 20)]:
+		_room("2.5")
+		g.enemies.clear()
+		g.player.pos = Vector2(200, 232)
+		g.joy_x = 1.0
+		g.jump_queued = true
+		_frame(12)
+		var spot: Vector2 = g.player.pos + off
+		g.input._pointer_down(7, _screen(spot))
+		g.input._pointer_move(7, _screen(Vector2(440, 120)))
+		_frame(8)
+		g.input._pointer_up(7, _screen(Vector2(440, 120)))
+		_check(g.portals.blue.pos.distance_to(spot) < 1.0, "o azul saiu de onde foi clicado: %s, clique %s" % [g.portals.blue.pos, spot])
 	# nada de camera lenta nem pausa: mirando ou apanhando, o tempo corre igual
 	_room("2.5")
 	g.enemies.clear()

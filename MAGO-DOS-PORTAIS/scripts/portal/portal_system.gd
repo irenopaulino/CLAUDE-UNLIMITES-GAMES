@@ -42,8 +42,8 @@ func _assist_point(p: Vector2, other: Variant) -> Vector2:
 func _snap_target(p: Vector2) -> Vector2:
 	# Ima leve (raio curto): ajuda a acertar o ponto util sem tirar
 	# o portal de onde o dedo esta.
-	if g.blocks.on() and p.distance_to(g.player.pos + Vector2(0, -13.5)) < 36.0:
-		return g.player.pos + Vector2(0, -14) # perto do mago: abre nele
+	if g.blocks.on() and p.distance_to(g.player.pos + Vector2(0, -13.5)) <= 25.0:
+		return p # em cima do mago: abre exatamente onde clicou, sem a caixa puxar
 	var best = p
 	var best_d = 30.0
 	for gem in g.gems:
@@ -109,6 +109,14 @@ func _place_pair(start: Vector2, end: Vector2) -> bool:
 	if g.tutorial_step == 0:
 		g.tutorial_step = 1
 	return true
+
+## Clicou exatamente em cima do mago: ele ja estava dentro do portal, entao
+## entra, mesmo que tenha andado enquanto o dedo arrastava. O portal nao sai do lugar.
+func enter_clicked() -> void:
+	var at: Vector2 = g.player.pos
+	g.player.pos = g.portals.blue.pos + Vector2(0, g.player.size.y * 0.5)
+	if not _check_portal_for(g.player, "player"):
+		g.player.pos = at
 
 ## Deixa no lugar a animacao de fechar (nao atravessa mais nada).
 func _leave_closing() -> void:

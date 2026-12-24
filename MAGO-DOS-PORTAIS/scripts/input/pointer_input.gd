@@ -145,23 +145,8 @@ func _pointer_down(id: int, screen_pos: Vector2) -> void:
 		mode = "blue"
 	elif g.portals.orange.active and world.distance_to(g.portals.orange.pos) <= 38.0:
 		mode = "orange"
-	var near: bool = g.blocks.on() and world.distance_to(g.player.pos + Vector2(0, -13.5)) < 36.0
 	g.drag = {"id": id, "start": world, "current": world, "screen": screen_pos, "pressed_at": screen_pos, "moved": false, "mode": mode,
-		"on_thing": g.blocks.on() and _on_thing(world),
-		"on_mage": near}
-
-## Comecou em cima de caixa, inimigo ou tiro? Entao e isso que ele quer mover.
-func _on_thing(at: Vector2) -> bool:
-	for b in g.block_objects.boxes:
-		if at.distance_to(b.pos + Vector2(0, -10)) < 24.0:
-			return true
-	for e in g.enemies:
-		if not e.dead and at.distance_to(e.pos + Vector2(0, -e.size.y * 0.5)) < maxf(24.0, e.size.y * 0.6):
-			return true
-	for s in g.projectiles:
-		if at.distance_to(s.pos) < 30.0:
-			return true
-	return false
+		"on_top": g.blocks.on() and world.distance_to(g.player.pos + Vector2(0, -13.5)) <= 25.0}
 
 func _pointer_move(id: int, screen_pos: Vector2) -> void:
 	if id == g.joy_touch_id:
@@ -205,7 +190,8 @@ func _pointer_up(id: int, screen_pos: Vector2) -> void:
 	elif d.moved and d.start.distance_to(d.current) < 20.0:
 		g.ui._show_message("Arrasto cancelado — portais mantidos", 1.4)
 	elif not tapped and (d.moved or d.start.distance_to(d.current) >= 14.0):
-		g.portal._place_pair(d.start, d.current)
+		if g.portal._place_pair(d.start, d.current) and d.get("on_top", false):
+			g.portal.enter_clicked()
 	else:
 		var now = Time.get_ticks_msec()
 		if now - g.last_tap_msec < 380:

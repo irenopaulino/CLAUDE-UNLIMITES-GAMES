@@ -44,6 +44,12 @@ const falha=e=>{console.error(e);diz('Não abriu neste navegador: '+(e&&e.messag
     return real(u,o)};
   const add=window.AudioWorklet&&AudioWorklet.prototype.addModule;
   if(add)AudioWorklet.prototype.addModule=function(u,o){const k=Object.keys(som).find(k=>String(u).endsWith(k));return add.call(this,k?URL.createObjectURL(new Blob([som[k]],{type:'text/javascript'})):u,o)};
+  // PC sem placa de video boa: desenha menor e estica. Comeca leve e, se ainda engasgar, reduz mais.
+  const dpr=window.devicePixelRatio||1,cheia=()=>innerHeight*dpr;let alvo=720;
+  const escala=()=>{const k=Math.min(1,alvo/cheia());return k*dpr};
+  Object.defineProperty(window,'devicePixelRatio',{get:escala,configurable:true});
+  let nq=0,t0=0;const vigia=t=>{requestAnimationFrame(vigia);if(!window.pronto||document.hidden){t0=0;return}
+    if(!t0||t-t0>4000){t0=t;nq=0;return}nq++;if(t-t0>1000){const fps=nq*1000/(t-t0);window.qps=fps;t0=0;if(fps<48&&alvo>360){alvo=alvo>540?540:alvo>450?450:360;dispatchEvent(new Event('resize'))}}};requestAnimationFrame(vigia);
   const motor=new Engine({executable:'jogo',mainPack:'jogo.pck',canvas:$('canvas'),canvasResizePolicy:2,focusCanvas:true,args:['--','--blocos'],experimentalVK:false,unloadAfterInit:false,fileSizes:{'jogo.wasm':w.length,'jogo.pck':p.length}});
   await motor.init('jogo');
   diz('Versão VERSAO. '+(matchMedia('(pointer:fine)').matches?'A e D andam, Espaço pula, F solta magia. Arraste com o mouse: começa na entrada, solta na saída.':'Dedo esquerdo anda. PULAR e MAGIA ficam à direita. Arraste na tela: começa na entrada, solta na saída.'));

@@ -37,7 +37,7 @@
     vista(ax, ay, bx, by) { for (const r of this.sol) if (M.cruza(ax, ay, bx, by, r)) return false; return true; }
     // ---- portais
     ima(p) {
-      const m = this.m; if (dist(p[0], p[1], m.x, m.y - 13.5) < 36) return [m.x, m.y - 14];
+      if (dist(p[0], p[1], this.m.x, this.m.y - 13.5) <= 25) return p; // em cima do mago: abre onde clicou
       let b = p, bd = 30; const ve = (x, y) => { const d = dist(p[0], p[1], x, y); if (d < bd) { bd = d; b = [x, y]; } };
       for (const e of this.quem) if (e.vivo) ve(e.x, e.y - e.a / 2); for (const c of this.caixas) ve(c.x, c.y - 10);
       for (const r of this.sol) if (p[0] > r.x - 10 && p[0] < r.x + r.l + 10 && !M.dentro(p[0], r.y - 20, this.sol, 7)) ve(p[0], r.y - 20);
