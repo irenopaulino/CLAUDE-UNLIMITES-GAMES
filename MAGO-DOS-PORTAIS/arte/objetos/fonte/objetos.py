@@ -355,28 +355,71 @@ for y in range(1,89):
 for y in(6,40,76): ret(q,0,y,16,y+7,'D'); ret(q,0,y+1,16,y+6,'N'); ret(q,0,y+1,16,y+2,'n'); ret(q,0,y+5,16,y+6,'m'); [ret(q,x,y+3,x+1,y+4,'D') for x in(3,8,13)]
 poe(q,'DDDDDDDD\nDSssSSrD\nDSDDDDrD\nDSDYYDrD\nDSDYYDRD\nDSSDDrRD\nDrrDDrRD\nDDDDDDDD',4,51)
 salva('porta',[q])
-# lava: casca escura que racha sobre o claro; o topo ondula. Repete de 64 em 64
-def ruido(x,y,f,px=64):
-    a=2*math.pi*x/px; b=f*math.pi/2                         # manchas deitadas, que boiam devagar
-    return math.sin(a+1.7*math.sin(y*.42+b)+y*.9)+math.sin(2*a-y*.55+b)+.7*math.sin(3*a+y*1.1-b)
-def lava(f,w=64,h=48):
-    q=quadro(w,h)
-    for x in range(w):
-        topo=2+round(1.4*math.sin(x/w*4*math.pi+f*math.pi/2))
-        for y in range(topo,h):
-            v=ruido(x,y*.62,f)-(y-topo)*.045+.35; d=y-topo
-            q[y][x]='f' if d==0 else 'Y' if d<=2 else 'o' if d<=4 and v>-1 else 'Y' if v>1.75 and y<26 else 'o' if v>.55 else 'e' if v>-.75 else 'r' if v>-1.9 else 'R'
+# lava: placas de crosta (pedra com linha escura e fio de luz, como a parede) boiando em massa quente.
+# O brilho mora em cima e nas frestas; embaixo esfria. Repete de 128 em 128 (o corpo tambem de 96 em 96 na altura).
+def placas(w,h,seed,py=None,passo=(26,11)):
+    """para cada ponto: folga ate a fresta e a placa dona"""
+    R=random.Random(seed); P=[]; nl=round(h/passo[1]); nc=round(w/passo[0])
+    for j in range(nl+(0 if py else 1)):
+        for i in range(nc): P.append(((i+(j%2)*.5)*w/nc+R.randint(-9,9),(j+.5)*h/nl+R.randint(-4,4),R.random()))
+    def em(x,y):
+        d=[]
+        for k,(a,b,_) in enumerate(P):
+            dx=abs(x-a)%w; dx=min(dx,w-dx); dy=abs(y-b)
+            if py: dy=dy%py; dy=min(dy,py-dy)
+            d.append((math.hypot(dx/2.6,dy),k))
+        d.sort(); return d[1][0]-d[0][0],d[0][1],P[d[0][1]][2]
+    return em
+def crosta(q,w,h,em,folga,quente,topo=lambda x:0,py=None):
+    """folga(x,y): largura da fresta; quente(x,y): 2 claro, 1 meio, 0 frio"""
+    dono=[[None]*w for _ in range(h)]
+    for y in range(h):
+        for x in range(w):
+            if y<topo(x): continue
+            v,k,sorte=em(x,y); fg=folga(x,y); t=quente(x,y)
+            if sorte<.24 and t:                             # poca aberta: massa viva, com veio que corre deitado
+                q[y][x]=('oer' if t==2 else 'eer')[0 if (x//3+y*5+k)%11<4 and y%4==k%4 else 1 if v>1 else 2]; continue
+            if v>fg: dono[y][x]=k; continue
+            q[y][x]=('Yoe' if v<fg*.45 else 'oer')[2-t] if t else 'r' if v<fg*.45 else 'R'
+    for y in range(h):
+        for x in range(w):
+            k=dono[y][x]
+            if k is None: continue
+            viz=lambda i,j: dono[(y+j)%h if py else min(h-1,max(0,y+j))][(x+i)%w]
+            borda=any(viz(i,j)!=k for i,j in((1,0),(-1,0),(0,1),(0,-1)))
+            q[y][x]='D' if borda else 'O' if viz(0,-2)!=k and (x*5//7+k)%6 else 'R' if viz(0,2)!=k else '5'
+def lava(f,w=128,h=48):
+    q=quadro(w,h); em=placas(w,h,4); b=f*math.pi/2
+    topo=lambda x:2+round(1.3*math.sin(x/w*8*math.pi+b))
+    crosta(q,w,h,lambda x,y:em(x,y-round(.8*math.sin(x/w*2*math.pi+b))),lambda x,y:max(.7,2.6-y*.055)+.35*math.sin(x/w*4*math.pi-b),lambda x,y:2 if y<13 else 1 if y<27 else 0,topo)
+    ret(q,0,h-3,w,h,'D')                                    # dali para baixo e so pedra fria
+    for x in range(w):                                      # a pele quente de cima: e aqui que mata
+        t=topo(x)
+        for i,c in enumerate('fYYoo'): q[t+i][x]=c
+        if (x//5+f)%4==0: q[t+5][x]='o'
+    for x0,fase in((22,0),(71,2),(108,1)):                  # bolha que incha e estoura
+        k=(f+fase)%4; t=topo(x0)
+        if k==1: ret(q,x0-1,t-1,x0+2,t,'Y')
+        if k==2: ret(q,x0-2,t-1,x0+3,t,'o'); ret(q,x0-1,t-2,x0+2,t-1,'Y'); q[t-1][x0-1]='f'
+        if k==3: ret(q,x0-3,t-1,x0-2,t,'Y'); ret(q,x0+3,t-1,x0+4,t,'Y')
     return q
 salva('lava',[lava(f) for f in range(4)])
-def parede_lava(f,w=64,h=96):
-    q=quadro(w,h)
+_corpo=placas(128,96,9,96)
+def corpo_lava(f,w=128,h=96):
+    q=quadro(w,h); b=f*math.pi/2
+    crosta(q,w,h,_corpo,lambda x,y:1.5+.4*math.sin(x/w*4*math.pi-b),lambda x,y:1,py=96); return q
+def parede_lava(f,w=128,h=96):
+    """a mesma crosta, que abre e esquenta perto da frente"""
+    q=quadro(w,h); b=f*math.pi/2
+    borda=lambda y:w-7+round(4*math.sin(y/h*4*math.pi+b)+2*math.sin(y/h*10*math.pi-b))
+    crosta(q,w,h,_corpo,lambda x,y:1.5+.4*math.sin(x/w*4*math.pi-b)+max(0,(x-76)*.06),lambda x,y:2 if x>98 else 1,py=96)
     for y in range(h):
-        b=w-7+round(4*math.sin(y/h*4*math.pi+f*math.pi/2)+2*math.sin(y/h*10*math.pi-f*math.pi/2))
-        for x in range(min(w,b)):
-            v=ruido(y*64/h,x*.62,f)+.2; d=b-1-x
-            q[y][x]='f' if d<=1 else 'Y' if d<=4 else 'o' if d<=8 and v>-1.2 else 'o' if v>1.1 else 'e' if v>-.5 else 'r' if v>-1.7 else 'R'
+        for x in range(w):
+            d=borda(y)-1-x
+            if d<0: q[y][x]='.'
+            elif d<9: q[y][x]='fYYYoooee'[d]
     return q
-salva('lava-frente',[parede_lava(f) for f in range(4)])
+salva('lava-corpo',[corpo_lava(f) for f in range(4)]); salva('lava-frente',[parede_lava(f) for f in range(4)])
 # icones do que fere cada inimigo
 IC=dict(queda='''
 ...DDDDD...

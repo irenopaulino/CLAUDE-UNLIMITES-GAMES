@@ -9,10 +9,13 @@ const FOES := "res://arte/inimigos/folhas/"
 const LIGHT := 0.55      # quanto da luz do lugar cai em quem se mexe
 const FRAMES := {"bau": 2, "alavanca": 2, "lacre": 2, "gancho": 2, "tiro": 2, "tiro-devolvido": 2,
 	"placa-40": 2, "placa-72": 2, "placa-84": 2, "placa-88": 2, "placa-112": 2, "marca-1": 2, "marca-2": 2, "marca-3": 2, "marca-4": 2,
-	"fogo-tocha": 6, "fogo-vela": 6, "fogo-jato": 8, "fogo-brasa": 8, "fogo-lareira": 8, "fogo-fornalha": 8, "lava": 4, "lava-frente": 4, "icones": 5}
+	"fogo-tocha": 6, "fogo-vela": 6, "fogo-jato": 8, "fogo-brasa": 8, "fogo-lareira": 8, "fogo-fornalha": 8, "lava": 4, "lava-corpo": 4, "lava-frente": 4, "icones": 5}
 const FOE_FRAMES := {"goblin": 5, "skeleton": 5, "hound": 5, "guardian": 5, "bat": 4}
 
+const USABLE := ["caixa", "bau", "alavanca", "lacre", "gancho", "placa-40", "placa-72", "placa-84", "placa-88", "placa-112"]
+
 var things: Dictionary = {}
+var rims: Dictionary = {}    # so o contorno, em branco, de cada coisa que da para usar
 var foes: Dictionary = {}
 var room_code := ""
 var room_tex: Texture2D
@@ -24,10 +27,12 @@ var blinks: Array = []   # [apagada, acesa] de cada runa que pisca
 func _init() -> void:
 	for file in ["caixa", "bau", "alavanca", "lacre", "gancho", "flecha", "seteira", "grelha", "elo", "elo-deitado",
 			"tiro", "tiro-devolvido", "raio", "raio-devolvido", "placa-40", "placa-72", "placa-84", "placa-88",
-			"placa-112", "grade", "lustre-90", "lustre-160", "porta", "lava",
+			"placa-112", "grade", "lustre-90", "lustre-160", "porta", "lava", "lava-corpo",
 			"lava-frente", "icones", "marca-1", "marca-2", "marca-3", "marca-4", "fogo-tocha", "fogo-vela", "fogo-jato",
 			"fogo-brasa", "fogo-lareira", "fogo-fornalha"]:
 		things[file] = load(THINGS + file + ".png")
+	for file in USABLE:
+		rims[file] = _rim(file)
 	for kind in ["goblin", "skeleton", "spider", "bat", "cultist", "hound", "eyelet", "guardian", "eye"]:
 		foes[kind] = load(FOES + kind + ".png")
 	margin = load(ROOMS + "margem.png")
@@ -59,6 +64,21 @@ func light_at(pos: Vector2) -> Color:
 	var lit := Color(c.r * c.r, c.g * c.g, c.b * c.b) * 4.0
 	# quem joga precisa ser visto: a luz tinge, mas nunca apaga
 	return Color(clampf(lit.r, 0.0, 1.5), clampf(lit.g, 0.0, 1.5), clampf(lit.b, 0.0, 1.5), 1.0).lerp(Color.WHITE, 1.0 - LIGHT)
+
+## Um pixel em volta do desenho, por fora do traco escuro. So o primeiro quadro: usado, apaga.
+func _rim(file: String) -> Texture2D:
+	var src: Image = things[file].get_image()
+	if src.is_compressed():
+		src.decompress()
+	var s := Vector2i(size_of(file))
+	var out := Image.create(s.x + 2, s.y + 2, false, Image.FORMAT_RGBA8)
+	var full := func(x: int, y: int) -> bool:
+		return x >= 0 and y >= 0 and x < s.x and y < s.y and src.get_pixel(x, y).a > 0.5
+	for y in range(-1, s.y + 1):
+		for x in range(-1, s.x + 1):
+			if not full.call(x, y) and (full.call(x - 1, y) or full.call(x + 1, y) or full.call(x, y - 1) or full.call(x, y + 1)):
+				out.set_pixel(x + 1, y + 1, Color.WHITE)
+	return ImageTexture.create_from_image(out)
 
 func size_of(file: String) -> Vector2:
 	var s: Vector2 = things[file].get_size()

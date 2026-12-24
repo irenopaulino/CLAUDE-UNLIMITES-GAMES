@@ -64,6 +64,9 @@ confira com `godot --headless --path . -s planejamento/simulador/confere_godot.g
 (joga as soluções no jogo), `grava.js` + `joga_godot.gd` (repete os puzzles
 inteiros no jogo) e `bug_portal.gd` (saída do portal nunca dentro da pedra).
 
+Contorno dourado = da para usar (caixa, bau, alavanca, lacre, gancho, placa). Sai do
+proprio desenho (`_rim` em `block_art.gd`) e apaga depois de usado. Cenario nunca usa.
+
 ## Pixel art
 
 Arte é uns 60% do jogo. Pixel art é desenho feito pixel a pixel numa

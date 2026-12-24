@@ -10,7 +10,8 @@ const DANGER := Color("#ff2a44")
 const BONE := Color("#ebdccf")
 const MAGIC := Color("#56d4f0")
 const PURPLE := Color("#52349a")
-const DEEP := Color("#60121d")       # fundo da lava
+const DEEP := Color("#251736")       # fundo da lava
+const USE := Color("#ffcf4a")         # contorno dourado = da para usar
 const SLIDE := 1500.0                # px por segundo: a grade ja abriu, isto e so o desenho
 const FALL := 1300.0
 const FAR := 320.0                   # peca fora da tela de quem abre: mostra a marca
@@ -77,22 +78,22 @@ func draw_room() -> void:
 	_objects(room, dt)
 	for key in ["bau", "segredo"]:
 		for b in room[key]:
-			art.thing(g, "bau", Vector2(b[0] - 13, b[1] - 18), 1 if g.blocks.found.has("%s%d" % [key, b[0]]) else 0, light_at(Vector2(b[0], b[1] - 9)))
+			_usable("bau", Vector2(b[0] - 13, b[1] - 18), g.blocks.found.has("%s%d" % [key, b[0]]), Vector2(b[0], b[1] - 9))
 	if g.blocks.exit_locked():
 		art.thing(g, "porta", Vector2(w - 15, 149))
 	if room.persegue > 0.0:
 		_chase(g.block_objects.lava_x)
 
-## So os azulejos que aparecem na tela, na mesma grade de 64 px.
+## So os azulejos que aparecem na tela, na mesma grade de 128 px.
 func _lava(from: float, to: float, bottom: float) -> void:
 	var tex: Texture2D = art.things["lava"]
-	var frame := _tick(5.0, 4) * 64.0
+	var frame := _tick(5.0, 4) * 128.0
 	var west: float = maxf(from, g.cam_x - g.view_w * 0.5 - 20.0)
 	var east: float = minf(to, g.cam_x + g.view_w * 0.5 + 20.0)
 	var x := west
 	while x < east:
-		var inside := fposmod(x, 64.0)
-		var wide := minf(64.0 - inside, east - x)
+		var inside := fposmod(x, 128.0)
+		var wide := minf(128.0 - inside, east - x)
 		g.draw_texture_rect_region(tex, Rect2(x, 244, wide, 48), Rect2(frame + inside, 0, wide, 48))
 		x += wide
 	if bottom > 292.0:
@@ -103,18 +104,14 @@ func _chase(front: float) -> void:
 	if front < west:
 		return
 	var frame := _tick(6.0, 4)
-	var body: Texture2D = art.things["lava"]
-	var x := front - 57.0
-	for y in [24.0, 120.0, 216.0]:
-		var tall := minf(96.0, 292.0 - y)
-		g.draw_texture_rect_region(art.things["lava-frente"], Rect2(x, y, 64, tall), Rect2(frame * 64.0, 0, 64, tall))
-	while x > west:
-		x -= 64.0
-		var y := 24.0
-		while y < 292.0:
-			var tall := minf(36.0, 292.0 - y)
-			g.draw_texture_rect_region(body, Rect2(x, y, 64, tall), Rect2(frame * 64.0, 12, 64, tall))
-			y += 36.0
+	var x := front - 121.0
+	var file := "lava-frente"
+	while x > west - 128.0:
+		for y in [24.0, 120.0, 216.0]:
+			var tall := minf(96.0, 292.0 - y)
+			g.draw_texture_rect_region(art.things[file], Rect2(x, y, 128, tall), Rect2(frame * 128.0, 0, 128, tall))
+		x -= 128.0
+		file = "lava-corpo"
 
 # ------------------------------------------------------------ mecanismos
 
@@ -139,7 +136,15 @@ func _objects(room: Dictionary, dt: float) -> void:
 		elif o.fire_on(f, 0.4): # aviso: vai acender
 			art.thing(g, "fogo-brasa", Vector2(f[0] - 20, 218), _tick(14.0, 8))
 	for b in o.boxes:
-		art.thing(g, "caixa", (b.pos + Vector2(-10, -20)).round(), 0, light_at(b.pos - Vector2(0, 10)))
+		_usable("caixa", (b.pos + Vector2(-10, -20)).round(), false, b.pos - Vector2(0, 10))
+
+## Coisa que da para usar: contorno dourado que respira devagar, e nunca some no escuro. Usada, volta a ser cenario.
+func _usable(file: String, at: Vector2, used: bool, middle: Vector2) -> void:
+	var tint := light_at(middle)
+	if not used:
+		tint = Color(maxf(tint.r, 1.0), maxf(tint.g, 1.0), maxf(tint.b, 1.0))
+		g.draw_texture(art.rims[file], at - Vector2.ONE, Color(USE, 0.8 + 0.2 * sin(g.elapsed * 3.0)))
+	art.thing(g, file, at, 1 if used else 0, tint)
 
 ## Fogo do cenario: cada um comeca num quadro diferente.
 func _flame(f: Array) -> void:
@@ -167,7 +172,7 @@ func _plate(room: Dictionary, b: Array) -> void:
 	if _hanging(room, b):
 		for side in [-1.0, 1.0]:
 			_chain(b[0] + side * (reach - 4.0), 24.0, b[1] - 4.0)
-	art.thing(g, file, Vector2(b[0] - reach, b[1] - 6), 1 if g.block_objects.button_down(b) else 0, light_at(Vector2(b[0], b[1] - 4)))
+	_usable(file, Vector2(b[0] - reach, b[1] - 6), g.block_objects.button_down(b), Vector2(b[0], b[1] - 4))
 
 ## Placa sem chao nem prateleira embaixo: pende do teto.
 func _hanging(room: Dictionary, b: Array) -> bool:
@@ -214,11 +219,11 @@ func _arrow_slit(d: Array) -> void:
 
 func _lever(a: Array, left: float, time: float) -> void:
 	var at := Vector2(a[0], a[1])
-	var on := 1 if left > 0.0 else 0
+	var on := left > 0.0
 	match a[4]:
-		"lacre": art.thing(g, "lacre", at - Vector2(11, 10), on)
-		"corrente": art.thing(g, "gancho", at - Vector2(7, 10), on)
-		_: art.thing(g, "alavanca", at - Vector2(10, 12), on, light_at(at))
+		"lacre": _usable("lacre", at - Vector2(11, 10), on, at)
+		"corrente": _usable("gancho", at - Vector2(7, 10), on, at)
+		_: _usable("alavanca", at - Vector2(10, 12), on, at)
 	if on and time > 0.0: # relogio de magia: quanto falta para a grade cair
 		for k in range(3):
 			g.renderer.pixel_circle(at, 15.0 + k * 2.0, FRAME, 2.0)
