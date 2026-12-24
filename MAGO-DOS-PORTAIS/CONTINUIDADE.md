@@ -49,20 +49,20 @@ caminho.
 
 Meta do Ireno (2026-12-23): uns 45 minutos por fase contando as mortes, e o
 jogo todo bem acima de 2h30. Base para todas as fases: `LEVEL-DESIGN-BASE.md`.
-Fase 1, com 36 salas: `FASE-1-LEVEL-DESIGN.md` (regras e salas 1.1 a
-2.7 aprovadas em 2026-12-23). As 36 em blocos no navegador: `fase-1-blocos.html`.
-No Godot, 1.1 a 2.7 em blocos: menu "Fase 1 em blocos (teste)", código em
-`scripts/blocks/`. As regras novas valem só ali; as salas antigas não mudaram.
-Falta: testar com pessoas, depois montar 3.1 em diante. Testes automáticos em
-`planejamento/simulador/`. Arte de cenário só depois das salas testadas.
+Fase 1, com 44 salas: `FASE-1-LEVEL-DESIGN.md`. A fase inteira está no Godot em
+blocos (2026-12-24): menu "Fase 1 em blocos (teste)", código em `scripts/blocks/`.
+As regras novas valem só ali; as salas antigas não mudaram. Também no navegador:
+`fase-1-blocos.html`. Falta: o Ireno jogar da 3.1 em diante, testar com pessoas
+e corrigir. Arte de cenário só depois das salas testadas.
 
 Versão de celular: `bash planejamento/celular/monta.sh saida.html` gera um HTML
-único (Android e iPhone) que abre direto na 1.1. Fonte do navegador não tem
+único (Android e iPhone) que abre onde o jogador parou. Fonte do navegador não tem
 setas nem emoji: texto do jogo só com letras e números.
 
 Mudar sala: edite `salas.js`, rode `node planejamento/simulador/exporta.js` e
 confira com `godot --headless --path . -s planejamento/simulador/confere_godot.gd`
-(joga as soluções no jogo) e `bug_portal.gd` (saída do portal nunca dentro da pedra).
+(joga as soluções no jogo), `grava.js` + `joga_godot.gd` (repete os puzzles
+inteiros no jogo) e `bug_portal.gd` (saída do portal nunca dentro da pedra).
 
 ## Pixel art
 

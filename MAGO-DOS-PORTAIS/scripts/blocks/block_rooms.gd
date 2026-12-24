@@ -11,23 +11,26 @@ const Data = preload("res://scripts/blocks/block_data.gd")
 const FLOOR := 232.0
 const CEILING := 24.0
 const HEARTS := 4.0
-const CHARGES := 1
+const LAST := "O"           # chefe do fim da fase; depois dele so ha desvios
+const INVULN := 1.0         # protecao depois do golpe: curta, sem piscar
+const SAFE_MAX := 3.0       # voltou em cima de um inimigo: protege ate sair de cima
 const BLINK := 1.2          # segundos acesa e segundos apagada
 const EDGE_GAP := 40.0      # a volta da queda fica longe da beira
-const HOLD_TIME := 0.6      # e ignora por um instante o dedo que ja estava apertando
+const HOLD_TIME := 0.35     # e ignora por um instante o dedo que ja estava apertando
 const EDGE_SIGHT := 150.0   # distancia da beira em que a camera adianta
 const LANDING_SIGHT := 50.0 # quanto do outro lado aparece
 const MAGE_SIDE := 190.0    # mago a no minimo 50 px da borda da tela
-const CHAIN_RADIUS := 15.0
 const MAGIC_SPEED := 360.0
 
 var g: Node2D
 var index := -1             # -1 = fora da fase em blocos
 var room: Dictionary = {}
-var charges := CHARGES
+var charges := 1
+var max_charges := 1
 var hits := 0
 var clock := 0.0            # tempo real na sala, contando mira lenta e mortes
-var chain_down := false
+var cause := "inimigo"      # quem deu o golpe, para o resultado
+var safe_t := 0.0
 var found: Dictionary = {}  # baus e segredos ja pegos na sala
 var locked_msg := 0.0
 var held_dir := 0.0
@@ -40,6 +43,14 @@ func _init(game: Node2D) -> void:
 
 func on() -> bool:
 	return index >= 0
+
+## Sala em que o jogador parou da ultima vez.
+func saved_room() -> int:
+	var cod: String = g.save.get_value("blocos", "ultima", "")
+	for i in range(Data.ROOMS.size()):
+		if Data.ROOMS[i].cod == cod:
+			return i
+	return 0
 
 func leave() -> void:
 	index = -1
@@ -54,7 +65,8 @@ func start(i: int) -> void:
 func load_room(i: int) -> void:
 	index = i
 	room = Data.ROOMS[i]
-	g.room_name = "%s %s" % [room.cod, room.name]
+	g.save.set_value("blocos", "ultima", room.cod)
+	g.room_name = room.name if room.cod in ["G", "O"] else "%s %s" % [room.cod, room.name]
 	g.room_guard = ""
 	g.room_width = float(room.width)
 	g.room_checkpoint = null
@@ -71,20 +83,26 @@ func load_room(i: int) -> void:
 	g.player.portal_cd = 0.0
 	g.player.portal_inside = false
 	g.checkpoint = g.player.pos
-	charges = CHARGES
+	max_charges = int(room.cargas)
+	charges = max_charges
 	hits = 0
 	clock = 0.0
-	chain_down = false
 	held_t = 0.0
+	safe_t = 0.0
+	g.block_objects.load_room(room)
 	where = {}
 	found = {}
-	g.solids = _solids()
+	rebuild_solids()
 	g.enemies.clear()
 	for e in room.enemies:
 		g.enemies.append(g.block_enemies.make(e))
 	g.rooms._start_room_state([], [])
 	g.tutorial_step = 0 if i == 0 else 3
-	g.ui._show_message("%s · %s" % [room.cod, room.name], 2.4)
+	g.ui._show_message(g.room_name, 2.4)
+
+func rebuild_solids() -> void:
+	g.solids = _solids()
+	g.solids.append_array(g.block_objects.moving_solids())
 
 func _solids() -> Array[Rect2]:
 	var w: float = g.room_width
@@ -113,6 +131,9 @@ func blink_on() -> bool:
 func line_cut(a: Vector2, b: Vector2) -> bool:
 	for r in room.runa:
 		if _crosses(a, b, rect(r)):
+			return true
+	for i in range(room.grade.size()):
+		if not g.block_objects.gates[i] and _crosses(a, b, g.block_objects.gate_rect(room.grade[i])):
 			return true
 	if blink_on():
 		for r in room.pisca:
@@ -145,28 +166,44 @@ func refusal(blue: Vector2, orange: Vector2) -> String:
 		return "carga"
 	return "runa" if line_cut(blue, orange) else ""
 
+## A linha de visao, exata: parede fina tambem barra.
+func sight_blocked(a: Vector2, b: Vector2) -> bool:
+	for s in g.solids:
+		if _crosses(a, b, s):
+			return true
+	return false
+
 func try_open(blue: Vector2, orange: Vector2) -> bool:
 	var why := refusal(blue, orange)
 	if why != "":
 		g.audio.sfx("portal_close")
-		g.ui._show_message("Um par por pulo: pise no chão." if why == "carga"
-			else "A runa acesa corta os portais.", 1.4)
+		g.ui._show_message("Sem portal no ar: pise no chão." if why == "carga"
+			else "A linha entre os portais está cortada.", 1.4)
 		return false
-	charges = (CHARGES if g.player.grounded else charges) - 1
+	charges = (max_charges if g.player.grounded else charges) - 1
 	return true
 
 # ------------------------------------------------------------ quadro
 
 ## Logo depois de o mago andar e atravessar.
-func after_player() -> void:
+func after_player(delta: float) -> void:
 	var p: Dictionary = g.player
+	if g.drag.get("on_mage", false): # o azul acompanha o mago: caindo, ele sempre abre nele
+		g.drag.start = p.pos + Vector2(0, -14)
 	if p.grounded and not g.portals.blue.active:
-		charges = CHARGES
-	if p.pos.y > FLOOR + 14.0 and (p.pos.y > 340.0 or over_hole(p.pos.x, 8.0, "espinho")):
+		charges = max_charges
+	if p.pos.y > FLOOR + 14.0 and (p.pos.y > 340.0 or over_hole(p.pos.x, 8.0, "espinho")
+			or over_hole(p.pos.x, 8.0, "lava")):
 		_trap()
 		return
-	if p.grounded and p.invuln < 1.0 and not g.portals.blue.active and p.pos.y <= FLOOR \
-			and not (p.pos.y > FLOOR - 2.0 and over_hole(p.pos.x, 16.0)):
+	if g.block_objects.hazards(delta):
+		_trap("lava atrás")
+		return
+	if g.mage_death.active():
+		return
+	if p.grounded and p.invuln < 0.5 and not g.portals.blue.active and p.pos.y <= FLOOR \
+			and not (p.pos.y > FLOOR - 2.0 and over_hole(p.pos.x, 16.0)) \
+			and not g.block_objects.near_fire(p.pos.x) and not g.block_objects.player_on_box():
 		g.checkpoint = _away_from_edge(p.pos)
 
 ## Voltar colado na beira com o dedo no analogico derrubava de novo na hora:
@@ -215,6 +252,8 @@ func over_hole(x: float, slack: float, kind: String = "") -> bool:
 	return false
 
 func update(delta: float) -> void:
+	safe_t = maxf(0.0, safe_t - delta)
+	g.block_objects.update(delta)
 	g.block_enemies.update(delta)
 	if g.mage_death.active():
 		return
@@ -237,18 +276,18 @@ func update(delta: float) -> void:
 
 func exit_locked() -> bool:
 	for e in g.enemies:
-		if not e.dead and e.shield != "":
+		if not e.dead and e.shield not in ["", "weight"]:
 			return true
 	return false
 
 # ------------------------------------------------------------ dano
 
 ## Espinho ou fosso: custa 1 coracao, mesmo piscando, e volta ao chao firme.
-func _trap() -> void:
+func _trap(place: String = "") -> void:
 	for i in range(room.buracos.size()):
-		if g.player.pos.x < room.buracos[i][1] + 8.0:
-			count_hit("vão %d" % (i + 1))
-			break
+		if place == "" and g.player.pos.x < room.buracos[i][1] + 8.0:
+			place = "vão %d" % (i + 1)
+	count_hit(place)
 	held_dir = signf(Input.get_axis("move_left", "move_right") + g.joy_x)
 	held_t = HOLD_TIME if held_dir != 0.0 else 0.0
 	g.player.hp -= 1.0
@@ -260,16 +299,25 @@ func _trap() -> void:
 		g.mage_death.start()
 		return
 	g.player.pos = g.checkpoint
-	g.player.invuln = 1.6
 	_stand_still()
+	if g.drag.get("on_mage", false): # o gesto continua valendo, no lugar novo
+		g.drag.start = g.player.pos + Vector2(0, -14)
+	elif not g.drag.is_empty():
+		g.drag = {}
+		Engine.time_scale = 1.0
 
 func _stand_still() -> void:
 	g.player.vel = Vector2.ZERO
 	g.player.knock_t = 0.0
 	g.player.grounded = true
+	g.player.portal_cd = 0.0
+	g.player.portal_inside = false
+	g.player.invuln = INVULN
+	safe_t = SAFE_MAX
+	g.block_objects.back_off(g.player.pos.x)
 	g.portals.blue.active = false
 	g.portals.orange.active = false
-	charges = CHARGES
+	charges = max_charges
 	g.camera_sys._snap_camera()
 
 ## Acabaram os coracoes: comeco da sala; quem ja morreu continua morto.
@@ -289,6 +337,8 @@ func magic_target(from: Vector2) -> Vector2:
 	var best := _nearest(from, 340.0, false)
 	if best == Vector2.INF and g.portals.blue.active:
 		best = g.portals.blue.pos
+		if best.distance_to(from) < 20.0: # azul aberto no proprio mago
+			best = from + Vector2(g.player.face * 100.0, 0)
 	if best == Vector2.INF:
 		best = _nearest(from, 340.0, true)
 	return best
@@ -296,13 +346,15 @@ func magic_target(from: Vector2) -> Vector2:
 func _nearest(from: Vector2, reach: float, shielded: bool, dir: Vector2 = Vector2.ZERO) -> Vector2:
 	var points: Array[Vector2] = []
 	for e in g.enemies:
-		if not e.dead and (e.shield != "") == shielded:
+		if not e.dead and e.get("hidden", 0.0) <= 0.0 and (e.shield != "") == shielded:
 			points.append(e.pos + Vector2(0, -e.size.y * 0.5))
 	var best := _pick(from, reach, dir, points)
-	if best == Vector2.INF and not shielded and not chain_down:
+	if best == Vector2.INF and not shielded:
 		points.clear()
-		for c in room.corrente:
-			points.append(Vector2(c[0], c[1]))
+		for i in range(room.alavanca.size()):
+			var a: Array = room.alavanca[i]
+			if g.block_objects.levers[i] <= 0.0 and a[4] != "lacre":
+				points.append(Vector2(a[0], a[1]))
 		best = _pick(from, reach, dir, points)
 	return best
 
@@ -322,23 +374,6 @@ func steer(p: Dictionary) -> void:
 	if target != Vector2.INF:
 		p.vel = (target - p.pos).normalized() * MAGIC_SPEED
 
-func hit_chain(at: Vector2) -> bool:
-	if chain_down:
-		return false
-	for c in room.corrente:
-		if at.distance_to(Vector2(c[0], c[1])) < CHAIN_RADIUS:
-			drop_chain()
-			return true
-	return false
-
-func drop_chain() -> void:
-	chain_down = true
-	for c in room.corrente:
-		g.solids.append(Rect2(c[2], c[3], c[4], 10))
-		g.fx._burst(Vector2(c[2] + c[4] * 0.5, c[3]), 24, Color.html("#d9c24a"), 110.0)
-	g.shake = maxf(g.shake, 3.0)
-	g.audio.sfx("land")
-
 # ------------------------------------------------------------ registro
 
 func tick_clock(delta: float) -> void:
@@ -350,7 +385,7 @@ func _finish() -> void:
 		"mortes": g.room_deaths, "achados": found.size(),
 		"total": room.bau.size() + room.segredo.size()})
 	g.audio.sfx("gate")
-	if index + 1 < Data.ROOMS.size():
+	if room.cod != LAST and index + 1 < Data.ROOMS.size():
 		load_room(index + 1)
 	else:
 		g.ui._show_block_end()
@@ -358,16 +393,33 @@ func _finish() -> void:
 func record(i: int) -> Dictionary:
 	return g.save.get_value("blocos", Data.ROOMS[i].cod, {})
 
-## Resumo curto da tela final: duas salas por linha.
+## Salas de cada lugar: [nome, [indices]].
+func places() -> Array:
+	var out: Array = []
+	for i in range(Data.ROOMS.size()):
+		if out.is_empty() or out[-1][0] != Data.ROOMS[i].place:
+			out.append([Data.ROOMS[i].place, []])
+		out[-1][1].append(i)
+	return out
+
+## Resumo curto da tela final: dois lugares por linha.
 func summary() -> String:
 	var text := ""
 	var total := 0.0
-	for i in range(Data.ROOMS.size()):
-		var r := record(i)
-		total += r.get("tempo", 0.0)
-		text += "%s: %s" % [Data.ROOMS[i].cod, "não jogada" if r.is_empty() else
-			"%s, %d golpes, %d mortes" % [g.ui._format_time(r.tempo), r.golpes, r.mortes]]
-		text += "\n" if i % 2 else "     "
+	var n := 0
+	for place in places():
+		var sums := [0, 0.0, 0, 0]
+		for i in place[1]:
+			var r := record(i)
+			if not r.is_empty():
+				sums[0] += 1
+				sums[1] += r.tempo
+				sums[2] += r.golpes
+				sums[3] += r.mortes
+		total += sums[1]
+		n += 1
+		text += "%s %d/%d: %s, %d golpes%s" % [place[0], sums[0], place[1].size(),
+			g.ui._format_time(sums[1]), sums[2], "\n" if n % 2 == 0 else "     "]
 	return text + "Tempo total: %s" % g.ui._format_time(total)
 
 ## Uma linha por sala, para copiar e mandar.

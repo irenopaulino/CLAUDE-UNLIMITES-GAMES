@@ -142,7 +142,7 @@ coordenador (`g`) no construtor e só fala com os outros através dele
 scripts/
   core/     game.gd (estado+loop) · balance.gd (TODO tuning) ·
             physics.gd (colisão AABB) · camera_system.gd
-  blocks/   Fase 1 em blocos: regras novas, salas 1.1 a 2.7, sem arte
+  blocks/   Fase 1 em blocos: regras novas, fase inteira, sem arte
   rooms/    room_data.gd (salas como DADOS) · room_manager.gd
             (carregar sala, portão, rank, pular sala)
   portal/   portal_system.gd (par, prévia, travessia, anti-pingue-pongue)

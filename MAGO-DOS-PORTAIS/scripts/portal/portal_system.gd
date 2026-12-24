@@ -56,7 +56,15 @@ func _snap_target(p: Vector2) -> Vector2:
 			if p.distance_to(c) < best_d:
 				best_d = p.distance_to(c)
 				best = c
+	if g.blocks.on():
+		for b in g.block_objects.boxes:
+			var c: Vector2 = b.pos + Vector2(0, -10)
+			if p.distance_to(c) < best_d:
+				best_d = p.distance_to(c)
+				best = c
 	for solid in g.solids:
+		if g.blocks.on() and g.physics._point_in_solid(Vector2(p.x, solid.position.y - 20.0), 7.0):
+			continue # em blocos o ima nao puxa para dentro da parede
 		if p.x > solid.position.x - 10.0 and p.x < solid.end.x + 10.0:
 			var c = Vector2(p.x, solid.position.y - 20.0)
 			if p.distance_to(c) < best_d:
@@ -91,6 +99,8 @@ func _place_pair(start: Vector2, end: Vector2) -> bool:
 	g.player.portal_inside = false
 	for e in g.enemies:
 		e.portal_inside = false
+	for b in (g.block_objects.boxes if g.blocks.on() else []):
+		b.portal_inside = false
 	g.audio.sfx("portal")
 	g.shake = maxf(g.shake, 1.2)
 	if g.tutorial_step == 0:
@@ -161,6 +171,8 @@ func _check_portal_for(e: Dictionary, who: String) -> bool:
 					break
 			if placed == Vector2.INF:
 				placed = exit_portal.pos + Vector2(0, e.size.y * 0.5 if is_entity else 0.0)
+			if not is_entity and g.blocks.on() and g.blocks.sight_blocked(exit_portal.pos, placed):
+				placed = exit_portal.pos # espaco apertado: a magia nasce no proprio portal
 			if is_entity:
 				placed = _out_of_solids(placed, e.size)
 				if not _fits(placed, e.size): # fresta menor que o corpo: so magia passa

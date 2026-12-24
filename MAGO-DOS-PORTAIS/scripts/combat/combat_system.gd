@@ -13,6 +13,8 @@ func _init(game: Node2D) -> void:
 
 
 func _segment_blocked(a: Vector2, b: Vector2) -> bool:
+	if g.blocks.on():
+		return g.blocks.sight_blocked(a, b)
 	var steps = maxi(2, int(a.distance_to(b) / 10.0))
 	for i in range(1, steps):
 		if g.physics._point_in_solid(a.lerp(b, float(i) / float(steps)), 0.0):
@@ -86,13 +88,15 @@ func _update_projectiles(delta: float) -> void:
 				if not g.portals.verb_flags.has("atirar"):
 					g.portals.verb_flags["atirar"] = true
 					g.fx._verb_action("atirar", "ATIROU ATRAVÉS", g.player.pos, 30)
-		var remove: bool = p.life <= 0.0 or (g.blocks.on() and p.friendly and g.blocks.hit_chain(p.pos))
+		var remove: bool = p.life <= 0.0 or (g.blocks.on() and g.block_objects.hit_lever(p))
 		if not remove and g.physics._point_in_solid(p.pos, -1.0):
 			if not p.friendly:
 				g.fx._burst(p.pos, 7, p.color, 60.0)
 			remove = true
 		if not remove and (p.friendly or p.redirected):
-			for enemy in g.enemies:
+			if g.blocks.on():
+				remove = g.block_enemies.take_shot(p)
+			for enemy in ([] if g.blocks.on() else g.enemies):
 				if enemy.dead:
 					continue
 				var ec: Vector2 = enemy.pos + Vector2(0, -enemy.size.y * 0.5)
@@ -107,14 +111,14 @@ func _update_projectiles(delta: float) -> void:
 					else:
 						g.fx._burst(p.pos, 10, Color.html("#73ffe0"), 80.0)
 						g.audio.sfx("hit")
-						g.ui._show_message("Escudo arcano! Derrube ele pelo portal!" if shield == "fall"
-							else "Escudo arcano! Só o tiro dele fere ele!" if shield == "redirected"
+						g.ui._show_message("Escudo arcano! Só o tiro dele fere ele!" if shield == "redirected"
 							else "Escudo arcano! Atire através do portal!", 1.8)
 					remove = true
 					break
 		if not remove and not p.friendly and not p.redirected:
 			var pc: Vector2 = g.player.pos + Vector2(0, -15)
 			if p.pos.distance_to(pc) < 15.0:
+				g.blocks.cause = p.get("kind", "inimigo")
 				g.player_ctl._damage_player(p.damage, p.vel.normalized() * 170.0)
 				if g.projectiles.is_empty(): # morreu: os tiros ja sumiram
 					return

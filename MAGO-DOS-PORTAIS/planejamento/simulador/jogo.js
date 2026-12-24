@@ -7,7 +7,7 @@
     "cão": { l: 26, a: 20, hp: 70, v: 95 }, aranha: { l: 18, a: 14, hp: 45, voa: 1 }, morcego: { l: 14, a: 12, hp: 30, voa: 1 },
     olhinho: { l: 12, a: 12, hp: 30, voa: 1 }, "GUARDIÃO": { l: 30, a: 48, hp: 8, v: 30, chefe: 1 }, "OLHO-POLVO": { l: 44, a: 44, hp: 18, voa: 1, chefe: 1 }
   };
-  const CORACOES = 4, INV = 1.6, MORTE_QUEDA = Math.sqrt(2 * M.G * 143);
+  const CORACOES = 4, INV = 1.0, MORTE_QUEDA = Math.sqrt(2 * M.G * 143);
   const PONTOS_OLHO = [[700, 110], [260, 100], [480, 84], [840, 90], [140, 110]];
 
   class Jogo {
@@ -40,7 +40,7 @@
       const m = this.m; if (dist(p[0], p[1], m.x, m.y - 13.5) < 36) return [m.x, m.y - 14];
       let b = p, bd = 30; const ve = (x, y) => { const d = dist(p[0], p[1], x, y); if (d < bd) { bd = d; b = [x, y]; } };
       for (const e of this.quem) if (e.vivo) ve(e.x, e.y - e.a / 2); for (const c of this.caixas) ve(c.x, c.y - 10);
-      for (const r of this.sol) if (p[0] > r.x - 10 && p[0] < r.x + r.l + 10) ve(p[0], r.y - 20);
+      for (const r of this.sol) if (p[0] > r.x - 10 && p[0] < r.x + r.l + 10 && !M.dentro(p[0], r.y - 20, this.sol, 7)) ve(p[0], r.y - 20);
       return b;
     }
     ajuda(p, outro) {
@@ -68,7 +68,7 @@
       if (e.dentro) { if (db > 38 && dl > 38) e.dentro = false; return false; }
       if (e.pcd > 0 || Math.min(db, dl) > M.RAIO) return false;
       const para = db <= M.RAIO ? P.o : P.b, v = { x: e.x, y: e.y, vx: e.vx, vy: e.vy, face: e.face, a: e.a, l: e.l };
-      M.sai(v, para[0], para[1], this.sol, proj);
+      M.sai(v, para[0], para[1], this.sol, proj); if (proj && !this.vista(para[0], para[1], v.x, v.y)) { v.x = para[0]; v.y = para[1]; }
       if (!proj) {
         for (const r of this.sol) { if (!(v.x - v.l / 2 < r.x + r.l && v.x + v.l / 2 > r.x && v.y > r.y && v.y - v.a < r.y + r.a)) continue; if (v.y - r.y < 22) v.y = r.y; else if (r.y + r.a - (v.y - v.a) < 22) v.y = r.y + r.a + v.a + 0.1; }
         if (e === this.m && !M.cabe(v, this.sol)) { e.pcd = 0.3; this.ev.push("naocabe"); return false; }
@@ -83,7 +83,7 @@
         this.mortes++; this.cor = CORACOES; const i = this.s.ini || [40, C]; this.firme = { x: i[0], y: i[1] }; this.tiros = []; this.ev.push("morte");
         this.quem = this.quem.map((e, k) => e.vivo ? this.bicho(this.s.quem[k]) : e); volta = true;
       }
-      if (volta) { this.preso = 0.6; m.x = this.firme.x; m.y = this.firme.y; m.vx = m.vy = 0; m.chao = true; m.cargas = this.maxCargas; this.P = null; this.lavaX = Math.min(this.lavaX, m.x - 260); }
+      if (volta) { this.preso = 0.35; m.x = this.firme.x; m.y = this.firme.y; m.vx = m.vy = 0; m.chao = true; m.cargas = this.maxCargas; this.P = null; this.lavaX = Math.min(this.lavaX, m.x - 260); }
       else { m.vx = -m.face * 150; m.vy = -150; m.empurra = 0.18; m.chao = false; m.coiote = 0; }
     }
     // a volta da queda fica a 40 px da beira (ilha estreita: no meio), como no Godot
@@ -108,7 +108,7 @@
       if (m.y > C + 14 && (m.y > 340 || bur && bur[2] !== "fosso")) this.fere(true);
       if (s.persegue) { if (m.x > 150 || this.lavaX > -60) this.lavaX += s.persegue * DT; if (this.lavaX > m.x - 4) this.fere(true); }
       for (const f of s.fogo || []) if (this.fogoAceso(f) && Math.abs(m.x - f[0]) < 17 && m.y > 132) this.fere(false);
-      if (m.chao && this.inv < 1 && !this.P && m.y <= C && !(s.buracos || []).some(b => m.y > C - 2 && m.x > b[0] - 16 && m.x < b[1] + 16) && !(s.fogo || []).some(f => Math.abs(m.x - f[0]) < 40)) { this.firme.x = this.longeDaBeira(m); this.firme.y = m.y; }
+      if (m.chao && this.inv < 0.5 && !this.P && !this.caixas.some(k => Math.abs(m.y - k.y + 20) < 1 && Math.abs(m.x - k.x) < 18) && m.y <= C && !(s.buracos || []).some(b => m.y > C - 2 && m.x > b[0] - 16 && m.x < b[1] + 16) && !(s.fogo || []).some(f => Math.abs(m.x - f[0]) < 40)) { this.firme.x = this.longeDaBeira(m); this.firme.y = m.y; }
       if (!this.op.semInimigos || this.caixas.length || s.dardo) this.mundo(c);
       if (m.x > s.larg - 28) { if (this.tranca()) { if (this.t % 1 < DT) this.ev.push("trancada"); } else this.saiu = true; }
       for (const k of ["bau", "segredo"]) for (const b of s[k] || []) if (!this.baus[k + b[0]] && dist(m.x, m.y, b[0], b[1]) < 24) { this.baus[k + b[0]] = 1; this.ev.push("bau"); }
@@ -145,6 +145,7 @@
           if (!al) (s.alavanca || []).forEach((a, i) => { if (!(this.alav[i] > 0) && a[4] !== "lacre") ve(a[0], a[1]); });
           if (!al && this.P) al = this.P.b; if (!al) for (const e of this.quem) if (e.vivo) ve(e.x, e.y - e.a / 2);
           if (!al) al = [px + m.face * 100, py];
+          if (dist(px, py, al[0], al[1]) < 20) al = [px + m.face * 100, py]; // azul aberto no proprio mago
         }
         const d = dist(px, py, al[0], al[1]) || 1; this.cd = 0.27; this.tiros.push({ x: px, y: py, vx: (al[0] - px) / d * 360, vy: (al[1] - py) / d * 360, v: 0.95, meu: 1 }); this.ev.push("magia");
       }
@@ -162,12 +163,12 @@
       for (let i = 0; i < (s.alavanca || []).length; i++) { const a = s.alavanca[i]; if (!(this.alav[i] > 0) && dist(t.x, t.y, a[0], a[1]) < 15 && (a[4] === "lacre" ? !t.meu : t.meu)) { this.alav[i] = s.tempo || Infinity; this.ev.push("alavanca"); this.solidos(); return false; } }
       if (t.x < 0 || t.x > s.larg || t.y > 330 || M.dentro(t.x, t.y, this.sol, 1)) return false;
       for (const e of this.quem) {
-        if (!e.vivo || Math.abs(t.x - e.x) > e.l / 2 + 5 || t.y < e.y - e.a - 5 || t.y > e.y + 5) continue;
+        if (!e.vivo || e.sumido > 0 || Math.abs(t.x - e.x) > e.l / 2 + 5 || t.y < e.y - e.a - 5 || t.y > e.y + 5) continue;
         if (t.meu) { if (e.esc === "") { e.hp -= 30; e.flash = 0.15; if (e.hp <= 0) this.mata(e); this.ev.push("acerta"); } else this.ev.push("escudo"); return false; }
         if (!t.virou) continue;
         if (e.chefe) {
           if (e.tipo === "OLHO-POLVO" && this.quem.some(o => o.vivo && o.tipo === "olhinho")) { this.ev.push("escudo"); return false; }
-          e.hp -= e.tipo === "OLHO-POLVO" ? 3 : 1; e.flash = 0.3; e.muda = 0.4; this.ev.push("acerta"); if (e.hp <= 0) this.mata(e); return false;
+          if (e.salvo > 0) return false; e.salvo = 0.6; e.hp -= e.tipo === "OLHO-POLVO" ? 3 : 1; e.flash = 0.3; e.muda = 0.4; this.ev.push("acerta"); if (e.hp <= 0) this.mata(e); return false;
         }
         if (e.esc === "tiro" || e.esc === "") { this.mata(e); return false; }
         this.ev.push("escudo"); return false;
@@ -176,11 +177,11 @@
       return true;
     }
     pensa(e) {
-      const m = this.m, dx = m.x - e.x, d = dist(m.x, m.y - 14, e.x, e.y - e.a / 2); e.flash = Math.max(0, e.flash - DT); e.face = dx > 0 ? 1 : -1;
+      const m = this.m, dx = m.x - e.x, d = dist(m.x, m.y - 14, e.x, e.y - e.a / 2); e.flash = Math.max(0, e.flash - DT); e.salvo = Math.max(0, (e.salvo || 0) - DT); e.sumido = Math.max(0, (e.sumido || 0) - DT); e.face = dx > 0 ? 1 : -1;
       if (e.tipo === "aranha") { e.y = e.by + Math.sin(this.t * 1.3 + e.bx) * 38; }
       else if (e.tipo === "olhinho") { e.x = e.bx + Math.cos(this.t * 1.5 + e.by) * 26; e.y = e.by + Math.sin(this.t * 1.5 + e.by) * 20; }
       else if (e.tipo === "morcego") { const ve = d < 230 && this.vista(m.x, m.y - 14, e.x, e.y - 6), ax = ve ? m.x : e.bx, ay = ve ? m.y - 14 : e.by, q = dist(ax, ay, e.x, e.y) || 1; if (q > 4) { e.x += (ax - e.x) / q * 58 * DT; e.y += (ay - e.y) / q * 58 * DT; } }
-      else if (e.tipo === "OLHO-POLVO") { e.muda -= DT; if (e.muda <= 0) { const p = PONTOS_OLHO.filter(p => dist(p[0], p[1], m.x, m.y) > 150 && Math.abs(p[0] - e.x) > 30); const k = p[Math.floor(this.t * 7) % p.length]; e.x = k[0]; e.y = k[1] + 22; e.muda = 5; e.cd = 1.1; e.mira = 0; this.ev.push("some"); } }
+      else if (e.tipo === "OLHO-POLVO") { e.muda -= DT; if (e.muda <= 0 && e.hp <= 9 && (e.falso = !e.falso)) { e.sumido = 0.5; e.muda = 1.6; e.cd = 0.7; e.mira = 0; this.ev.push("some"); } else if (e.muda <= 0) { e.sumido = 0.5; const p = PONTOS_OLHO.filter(p => dist(p[0], p[1], m.x, m.y) > 150 && Math.abs(p[0] - e.x) > 30); const k = p[Math.floor(this.t * 7) % p.length]; e.x = k[0]; e.y = k[1] + 22; e.muda = 5; e.cd = 1.1; e.mira = 0; this.ev.push("some"); } }
       else {
         const longe = Math.abs(dx) < (e.chefe ? 900 : 240) && Math.abs(m.y - e.y) < 90, anda = e.v && longe && Math.abs(dx) > (e.esc === "tiro" ? 130 : 6);
         if (e.chao || e.pcd <= 0 && Math.abs(e.vx) < 100) e.vx = 0;
@@ -195,10 +196,10 @@
       const atira = e.tipo === "cultista" || e.tipo === "caveira" || e.chefe;
       if (atira) {
         const raio = e.tipo === "OLHO-POLVO", ex = e.x, ey = e.y - e.a / 2 - (raio ? 0 : 1), ve = d < (e.chefe ? 700 : 340) && this.vista(ex, ey, m.x, m.y - 15);
-        if (e.mira > 0) { e.mira -= DT; if (e.mira <= 0) { const q = dist(ex, ey, m.x, m.y - 15) || 1, v = raio ? 300 : 165, a0 = Math.atan2(m.y - 15 - ey, dx); const n = e.tipo === "GUARDIÃO" && e.hp <= 5 ? [-0.16, 0.16] : [0]; for (const a of n) this.tiros.push({ x: ex, y: ey, vx: Math.cos(a0 + a) * v, vy: Math.sin(a0 + a) * v, v: 4, raio, pcd: 0 }); this.ev.push("tiro"); } }
-        else { e.cd -= DT; if (e.cd <= 0 && ve) { e.mira = raio ? 0.6 : 0.4; e.cd = e.chefe ? (e.hp <= 2 ? 1.2 : raio ? 2.2 : 1.7) : 1.9; } }
+        if (e.mira > 0) { e.mira -= DT; if (e.mira <= 0) { const q = dist(ex, ey, m.x, m.y - 15) || 1, v = raio ? 300 : 165, a0 = Math.atan2(m.y - 15 - ey, dx); const n = e.tipo !== "GUARDIÃO" || e.hp > 5 ? [0] : e.hp > 2 ? [-0.22, 0, 0.22] : [-0.42, -0.21, 0, 0.21, 0.42]; for (const a of n) this.tiros.push({ x: ex, y: ey, vx: Math.cos(a0 + a) * v, vy: Math.sin(a0 + a) * v, v: 4, raio, pcd: 0 }); this.ev.push("tiro"); } }
+        else { e.cd -= DT; if (e.cd <= 0 && ve) { e.mira = raio ? 0.6 : 0.4; e.cd = e.chefe ? (e.hp <= 2 ? 1.2 : raio ? (e.hp <= 9 ? 1.2 : 2.2) : 1.7) : 1.9; } }
       }
-      if (e.esc !== "peso" && Math.abs(m.x - e.x) < e.l / 2 + 6 && m.y > e.y - e.a && m.y - 27 < e.y) this.fere(false);
+      if (e.esc !== "peso" && !(e.sumido > 0) && Math.abs(m.x - e.x) < e.l / 2 + 6 && m.y > e.y - e.a && m.y - 27 < e.y) this.fere(false);
     }
   }
   Jogo.BICHO = BICHO; Jogo.CORACOES = CORACOES; return Jogo;

@@ -16,6 +16,8 @@
     { ini: [120, C], runa: [[0, 24, 18, 208], [238, 24, 22, 126]], apagada: [[238, 150, 22, 82]], quem: [["caveira", 400, C, ""]] });
   s(1, "1.2", "Por cima da runa", "P", 960, "A runa corta a linha. E se eu pular antes?", ["portal", "runa"],
     { runa: [[430, 110, 24, 122], [700, 24, 24, 126]], apagada: [[700, 150, 24, 82]], bau: [[880, C]] });
+  s(1, "1.2B", "Por dentro do teto", "P", 1000, "A parede vai até o chão. E o teto?", ["portal", "runa"],
+    { runa: [[0, 128, 250, 14], [330, 128, 254, 14], [560, 142, 24, 90]], apagada: [[250, 128, 80, 14]], quem: [["morcego", 760, 90, ""]] });
   s(1, "1.3", "Teto baixo", "E", 1200, "Não dá para pular aqui. E agora?", ["portal"],
     { parede: [[260, 24, 330, 150], [820, 24, 300, 150]], buracos: [[300, 520, "fosso"], [860, 1080, "espinho"]], plat: [[660, 118, 70]], quem: [["caveira", 760, C, ""]], segredo: [[695, 118]] });
   // ---------------------------------------------------------------- 2 Corredor
@@ -27,25 +29,33 @@
     { buracos: [[300, 440, "fosso"], [660, 800, "fosso"]], quem: [["aranha", 370, 120, ""], ["goblin", 560, C, "queda"], ["aranha", 730, 110, ""], ["goblin", 1000, C, "queda"]] });
   s(2, "2.4", "Ache a runa apagada", "P", 1200, "Em que altura está a brecha?", ["portal", "runa"],
     { runa: [[300, 24, 24, 126], [620, 110, 24, 122], [920, 24, 24, 108], [920, 170, 24, 62]], apagada: [[300, 150, 24, 82], [620, 24, 24, 86], [920, 132, 24, 38]], plat: [[440, 84, 70]], quem: [["morcego", 760, 90, ""], ["morcego", 1080, 100, ""]], segredo: [[475, 84]] });
+  s(2, "2.4B", "O andar de cima", "P", 1400, "Em frente não tem saída. Onde ficou o caminho?", ["portal", "runa"],
+    { runa: [[320, 128, 640, 14], [760, 142, 24, 90], [1040, 128, 100, 14], [1116, 24, 24, 104]], apagada: [[960, 128, 80, 14]], quem: [["caveira", 640, C, ""], ["morcego", 900, 70, ""], ["goblin", 1240, C, ""]], segredo: [[730, C]] });
   s(2, "2.5", "Ilhas no ar", "E", 1680, "Consigo mirar no meio do pulo?", ["portal", "ar"],
     { buracos: [[220, 520, "espinho"], [610, 970, "espinho"], [1060, 1520, "espinho"]], quem: [["morcego", 760, 90, ""]] });
-  s(2, "2.6", "O candelabro", "P", 1400, "O que nesta sala pode virar chão?", ["portal", "alavanca"],
-    { buracos: [[340, 1090, "espinho"]], alavanca: [[560, 60, -1, [670, 200, 90], "corrente"]] });
+  s(2, "2.6", "O candelabro", "P", 1400, "O que nesta sala pode virar chão?", ["portal", "alavanca", "fresta"],
+    { buracos: [[340, 1090, "espinho"]], parede: [[430, 24, 108, 46], ...caixote(430, 70)], alavanca: [[518, 91, -1, [670, 200, 90], "corrente"]] });
   s(2, "2.7", "Prova: a ronda", "E", 1760, "Tudo isso com guarda e runa piscando?", ["portal"],
     { buracos: [[260, 660, "fosso"], [1060, 1390, "espinho"]], parede: [[1020, 24, 410, 150]], pisca: [[800, 24, 24, 208]], runa: [[1540, 24, 24, 90], [1540, 154, 24, 78]], quem: [["aranha", 460, 110, ""], ["caveira", 940, C, ""]], bau: [[1700, C]] });
   // ---------------------------------------------------------------- 3 Deposito
   s(3, "3.1", "A caixa atravessa", "P", 1060, "E se não for eu a atravessar?", ["portal", "caixa"],
     { runa: [[420, 120, 24, 112]], caixa: [[300, C]], botao: [[500, C, 0]], grade: [800] });
+  s(3, "3.1B", "Fora do caminho", "P", 1300, "O botão ficou lá atrás. Quem volta?", ["portal", "caixa"],
+    { runa: [[420, 120, 24, 112]], buracos: [[560, 700, "fosso"]], caixa: [[860, C]], botao: [[260, C, 0]], grade: [1060], quem: [["goblin", 780, C, ""]] });
   s(3, "3.2", "Eu ou a caixa?", "P", 1360, "Quem vai primeiro?", ["portal", "caixa"],
     { parede: [[340, 24, 300, 150]], buracos: [[380, 600, "fosso"], [1160, 1260, "espinho"]], caixa: [[260, C]], botao: [[760, C, 0]], grade: [960], quem: [["goblin", 1060, C, ""]] });
   s(3, "3.3", "Que tombo", "R", 1300, "De que altura ele precisa cair?", ["portal", "inimigo"],
     { parede: [[600, 24, 220, 130]], plat: [[1080, 84, 70]], quem: [["goblin", 400, C, "queda"], ["goblin", 710, C, "queda"]], segredo: [[1115, 84]] });
   s(3, "3.4", "Caixa na cabeça", "P", 1300, "Este é pesado demais para o portal. E a caixa?", ["portal", "caixa"],
     { plat: [[920, 170, 100]], caixa: [[460, C]], quem: [["caveira", 640, C, "pesado"], ["cultista", 970, 170, "pesado"]] });
+  s(3, "3.4B", "Duas serventias", "P", 1400, "Uma caixa só. Quantos problemas ela resolve?", ["portal", "caixa"],
+    { runa: [[760, 110, 24, 122]], caixa: [[300, C]], botao: [[920, C, 0]], grade: [1120], quem: [["caveira", 560, C, "pesado"]] });
   s(3, "3.5", "O goblin no botão", "P", 1400, "Não tem caixa. O que mais pesa?", ["portal", "inimigo"],
     { plat: [[420, 120, 70]], runa: [[560, 108, 20, 124], [690, 108, 20, 124]], botao: [[635, C, 0, 56]], grade: [960], quem: [["goblin", 300, C, "peso"]] });
   s(3, "3.6", "Prova: a mesma caixa", "P", 1500, "Dois botões e uma caixa só?", ["portal", "caixa"],
     { runa: [[380, 120, 24, 112]], caixa: [[280, C]], botao: [[520, C, 0], [1120, C, 1]], grade: [760, 1260], buracos: [[900, 1020, "espinho"]], bau: [[1440, C]] });
+  s(3, "3.6B", "Duas caixas, três portas", "P", 1760, "Qual caixa fica e qual vem comigo?", ["portal", "caixa"],
+    { runa: [[840, 120, 24, 112]], caixa: [[230, C], [290, C]], botao: [[430, C, 0], [960, C, 1], [1330, C, 2]], grade: [620, 1140, 1500], bau: [[1700, C]] });
   s(3, "3.7", "Devolva o dardo", "D", 1060, "A armadilha pode trabalhar para mim?", ["portal", "alavanca"],
     { parede: [[640, 130, 24, 102]], dardo: [[640, 200, -1, 2.2]], alavanca: [[760, 200, 0, null, "lacre"]], grade: [900] });
   s(4, "G", "O Guardião", "C", 960, "Só o tiro dele fere ele. Como?", ["portal", "tiro"],
@@ -55,12 +65,16 @@
     { parede: [[400, 196, 16, 36]], plat: [[980, 150, 100]], quem: [["cultista", 700, C, "tiro"], ["cultista", 990, 150, "tiro"]] });
   s(5, "4.2", "Magia pela fresta", "P", 1300, "Eu não caibo ali. E a minha magia?", ["portal", "alavanca", "fresta"],
     { parede: [...caixote(596, 53), ...caixote(956, 125)], alavanca: [[684, 74, 0, null, "magia"], [976, 146, 1, null, "magia"]], grade: [780, 1160] });
+  s(5, "4.2B", "A caixa presa", "P", 1500, "Como solto a caixa sem entrar lá?", ["portal", "caixa", "alavanca", "fresta"],
+    { parede: caixote(470, 53), alavanca: [[558, 74, 0, null, "magia"]], caixa: [[840, C]], runa: [[980, 110, 24, 122]], botao: [[1120, C, 1]], grade: [720, 1300] });
   s(5, "4.3", "Fogo cruzado", "P", 1240, "Atrás dele tem parede. Quem mais atira?", ["portal", "tiro", "dardo"],
     { parede: [[300, 150, 24, 82], [900, 150, 24, 82]], dardo: [[1240, 90, -1, 2.2]], quem: [["cultista", 346, C, "tiro"], ["cultista", 640, C, "tiro"]] });
   s(5, "4.4", "Corredor de dardos", "E", 1660, "Qual é o ritmo?", ["portal"],
     { parede: [[300, 24, 1060, 138]], buracos: [[420, 740, "espinho"], [920, 1220, "espinho"]], fogo: [[830, 1.6, 1.4, 0]], dardo: [[1450, 205, -1, 3]], plat: [[1470, 84, 70]], segredo: [[1505, 84]] });
   s(5, "4.5", "Porta com tempo", "E", 1400, "Dá tempo?", ["portal", "alavanca"],
     { runa: [[330, 24, 16, 70]], alavanca: [[400, 56, 0, null, "magia"]], buracos: [[480, 930, "espinho"]], grade: [1100], tempo: 4 });
+  s(5, "4.5B", "Segura a porta", "P", 1400, "A porta fecha rápido. Quem pode ficar segurando?", ["portal", "caixa", "alavanca"],
+    { caixa: [[260, C]], alavanca: [[430, 90, 0, null, "magia"], [760, 90, 0, null, "magia"]], botao: [[860, C, 1]], grade: [600, 1060], tempo: 5, quem: [["goblin", 1180, C, ""]] });
   s(5, "4.6", "Prova: o posto", "R", 1700, "Guarda, fresta e fosso, na sequência?", ["portal", "tiro", "alavanca"],
     { buracos: [[1130, 1590, "espinho"]], runa: [[640, 24, 24, 106], [640, 176, 24, 56]], alavanca: [[760, 152, 0, null, "magia"]], grade: [880], quem: [["caveira", 460, C, "tiro"], ["goblin", 1000, C, ""], ["goblin", 1080, C, ""]], bau: [[1650, C]] });
   // ---------------------------------------------------------------- 5 Fornalha
@@ -72,6 +86,8 @@
     { buracos: [[520, 690, "lava"], [880, 1050, "lava"]], plat: [[1140, 84, 70]], quem: [["cão", 380, C, "queda"], ["cão", 800, C, "queda"]], segredo: [[1175, 84]], cargas: 2 });
   s(6, "5.4", "A caixa boia", "P", 1600, "E se eu levar o meu próprio chão?", ["portal", "caixa"],
     { buracos: [[400, 1480, "lava"]], caixa: [[300, C], [350, C]], cargas: 2 });
+  s(6, "5.4B", "Meia ponte", "P", 2120, "A caixa só leva até a metade. E o resto?", ["portal", "caixa", "alavanca", "fresta"],
+    { buracos: [[400, 2000, "lava"]], caixa: [[330, C]], parede: [[700, 24, 108, 46], ...caixote(700, 70)], alavanca: [[788, 91, -1, [1300, 200, 90], "corrente"]], cargas: 2 });
   s(6, "5.5", "A lava persegue", "E", 2540, "Decido rápido com a lava atrás?", ["portal"],
     { buracos: [[400, 860, "lava"], [1080, 1700, "lava"], [1960, 2380, "lava"]], runa: [[970, 24, 24, 126], [1820, 110, 24, 122]], apagada: [[970, 150, 24, 82]], parede: [[1920, 24, 500, 150]], persegue: 105, cargas: 2 });
   s(6, "5.6", "Prova: a fornalha", "P", 2040, "Tudo junto, até a porta do chefe?", ["portal", "caixa", "alavanca", "inimigo"],

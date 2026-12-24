@@ -75,14 +75,18 @@ func _update_player(delta: float) -> void:
 		g.mage_fx.play("poeira", g.player.pos, false, true)
 	var was_grounded: bool = g.player.grounded
 	var fall_speed: float = g.player.vel.y
+	if g.blocks.on():
+		g.block_objects.lend_boxes()
 	g.physics._move_entity(g.player, delta, true)
+	if g.blocks.on():
+		g.block_objects.take_boxes()
 	if not was_grounded and g.player.grounded and fall_speed > 190.0:
 		g.audio.sfx("land")
 		g.mage_fx.play("poeira", g.player.pos, false, true)
 		g.shake = maxf(g.shake, 1.4)
 	g.portal._check_portal_for(g.player, "player")
 	if g.blocks.on():
-		g.blocks.after_player()
+		g.blocks.after_player(delta)
 		return
 	if g.player.pos.y > 340.0:
 		_damage_player(6.0, Vector2.ZERO)
@@ -115,9 +119,10 @@ func _damage_player(amount: float, knockback: Vector2) -> void:
 		return
 	if g.blocks.on(): # todo golpe custa um coracao
 		amount = 1.0
-		g.blocks.count_hit("inimigo")
+		g.blocks.count_hit(g.blocks.cause)
+		g.blocks.cause = "inimigo"
 	g.player.hp -= amount
-	g.player.invuln = 1.6
+	g.player.invuln = g.blocks.INVULN if g.blocks.on() else 1.6
 	g.player.pose.hurt = 0.0
 	g.player.pose.cast = 9.0
 	if knockback.x != 0.0: # olha para quem bateu

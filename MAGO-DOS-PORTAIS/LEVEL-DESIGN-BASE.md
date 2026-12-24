@@ -10,7 +10,7 @@ São relatos, críticas e poucos estudos: servem de direção, não de prova.
 
 | O que afasta | Nossa regra |
 |---|---|
-| Dano dobrado até em armadilha e volta longa até o chefe (Silksong) [1][2] | Armadilha tira 1 de 4 corações. Volta em até 2 s, perto de onde errou |
+| Dano dobrado até em armadilha e volta longa até o chefe (Silksong) [1][2] | Armadilha tira 1 de 4 corações. Volta em menos de 1 s, sem piscar, perto de onde errou |
 | Morte que parece injusta, área de dano maior que o desenho [3] | Todo perigo avisa, e a área que fere é menor que o desenho |
 | Refazer o puzzle resolvido por causa de um pulo errado [4] | O que foi resolvido fica resolvido. Puzzle e precisão ficam em trechos separados |
 | Ficar perdido e voltar por corredor vazio [5][6] | Desvio aparece antes de dar para alcançar e volta por atalho |
@@ -93,7 +93,7 @@ limite, ritmo e pressão.
 
 ## 5. Regras que todo objeto segue
 
-Volta da queda: a 40 px da beira, ignorando por 0,6 s o dedo já apertado.
+Volta da queda: a 40 px da beira, ignorando por 0,35 s o dedo já apertado.
 O jogador vê onde vai pisar antes de decidir: a câmera mostra o outro lado do vão.
 
 1. Runa acesa e grade fechada cortam a linha do portal. Runa apagada, não.

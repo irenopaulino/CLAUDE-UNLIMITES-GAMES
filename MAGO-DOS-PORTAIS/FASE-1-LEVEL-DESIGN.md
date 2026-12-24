@@ -1,7 +1,7 @@
 # Fase 1 · O Calabouço — level design
 
 > Versão 2, de 2026-12-23: 31 salas no caminho e 5 desvios. Regras aprovadas
-> pelo Ireno, com as salas 1.1 a 2.7 já em blocos no Godot. Princípios, medidas e regras: `LEVEL-DESIGN-BASE.md`.
+> pelo Ireno, com a fase inteira já em blocos no Godot. Princípios, medidas e regras: `LEVEL-DESIGN-BASE.md`.
 > Jogável em blocos: `fase-1-blocos.html`. Mapas: `planejamento/fase-1/`.
 > Dados: `planejamento/simulador/salas.js`.
 
@@ -62,38 +62,58 @@ mago saiu do portal dentro do chão e foi jogado para fora do mundo. Corrigido.
 - Os números antigos de golpes não servem de régua por causa da cadeia. O
   resultado copiado agora diz onde foi cada golpe.
 
-## 3. As 36 salas
+**O que mudou depois disso (2026-12-24, a pedido dele: "já monta tudo")**
+
+- Fase inteira no Godot em blocos: 44 salas, com os dois chefes. As 8 salas com
+  B no nome são puzzles novos de dois ou mais passos.
+- **2.6:** a corrente fica dentro de uma caixa de pedra; a magia só chega por
+  um portal aberto lá dentro.
+- **Volta do golpe:** sem piscar. Queda 0,2 s, morte 0,6 s. A proteção dura 1 s
+  e se estende só se ele voltou em cima de um inimigo. O arrasto que começou no
+  mago acompanha o mago, então o portal pega nele logo que ele volta.
+- Os desvios ainda não têm porta nas salas: entram no fim, depois do Olho-Polvo.
+- Falta ele jogar da 3.1 em diante. O tempo da fase inteira ainda não foi medido.
+
+## 3. As 44 salas
 
 | Sala | Tipo | O que ela pergunta |
 |---|---|---|
 | **1.1 O selo racha** | Puzzle | Como sair de uma cela sem porta? |
 | **1.2 Por cima da runa** | Puzzle | A runa corta a linha. E se eu pular antes? |
+| **1.2B Por dentro do teto** | Puzzle | A parede vai até o chão. E o teto? |
 | **1.3 Teto baixo** | Precisão | Não dá para pular aqui. E agora? |
 | **2.1 Curto, médio, longo** | Precisão | Qual movimento serve para cada fosso? |
 | **2.2 Por baixo, por cima** | Puzzle | Por onde a linha passa aqui? |
 | **2.3 Empurrão** | Combate | A magia não fere. O que fere? |
 | **2.4 Ache a runa apagada** | Puzzle | Em que altura está a brecha? |
+| **2.4B O andar de cima** | Puzzle | Em frente não tem saída. Onde ficou o caminho? |
 | **2.5 Ilhas no ar** | Precisão | Consigo mirar no meio do pulo? |
 | **2.6 O candelabro** | Puzzle | O que nesta sala pode virar chão? |
 | **2.7 Prova: a ronda** | Precisão | Tudo isso com guarda e runa piscando? |
 | **3.1 A caixa atravessa** | Puzzle | E se não for eu a atravessar? |
+| **3.1B Fora do caminho** | Puzzle | O botão ficou lá atrás. Quem volta? |
 | **3.2 Eu ou a caixa?** | Puzzle | Quem vai primeiro? |
 | **3.3 Que tombo** | Combate | De que altura ele precisa cair? |
 | **3.4 Caixa na cabeça** | Puzzle | Este é pesado demais para o portal. E a caixa? |
+| **3.4B Duas serventias** | Puzzle | Uma caixa só. Quantos problemas ela resolve? |
 | **3.5 O goblin no botão** | Puzzle | Não tem caixa. O que mais pesa? |
 | **3.6 Prova: a mesma caixa** | Puzzle | Dois botões e uma caixa só? |
+| **3.6B Duas caixas, três portas** | Puzzle | Qual caixa fica e qual vem comigo? |
 | **3.7 Devolva o dardo** | Armadilha | A armadilha pode trabalhar para mim? |
 | **O Guardião** | Chefe | Só o tiro dele fere ele. Como? |
 | **4.1 Laranja atrás dele** | Combate | De que lado o tiro precisa sair? |
 | **4.2 Magia pela fresta** | Puzzle | Eu não caibo ali. E a minha magia? |
+| **4.2B A caixa presa** | Puzzle | Como solto a caixa sem entrar lá? |
 | **4.3 Fogo cruzado** | Puzzle | Atrás dele tem parede. Quem mais atira? |
 | **4.4 Corredor de dardos** | Precisão | Qual é o ritmo? |
 | **4.5 Porta com tempo** | Precisão | Dá tempo? |
+| **4.5B Segura a porta** | Puzzle | A porta fecha rápido. Quem pode ficar segurando? |
 | **4.6 Prova: o posto** | Combate | Guarda, fresta e fosso, na sequência? |
 | **5.1 Dois pares no ar** | Precisão | Até onde vai o poder novo? |
 | **5.2 O fogo respira** | Precisão | Corro ou espero? |
 | **5.3 Cão na lava** | Combate | Ele é mais rápido. Onde abro o azul? |
 | **5.4 A caixa boia** | Puzzle | E se eu levar o meu próprio chão? |
+| **5.4B Meia ponte** | Puzzle | A caixa só leva até a metade. E o resto? |
 | **5.5 A lava persegue** | Precisão | Decido rápido com a lava atrás? |
 | **5.6 Prova: a fornalha** | Puzzle | Tudo junto, até a porta do chefe? |
 | **O Olho-Polvo** | Chefe | Devolvo o raio com ele sumindo? |
@@ -151,8 +171,7 @@ devolvidos**.
   aparição e um sumiço falso.
 
 
-No teste em blocos os dois estão simplificados: o Guardião atira 1 e depois 2
-tiros, e o Olho-Polvo solta um raio por vez, sem sumiço falso.
+Os dois estão completos no teste em blocos. Um leque devolvido conta um acerto só.
 
 ## 7. Como saber se deu certo
 
@@ -170,6 +189,6 @@ a nota de cada sala; "Copiar resultado" manda tudo.
 ## 8. Ordem de construção
 
 1. Jogar em blocos e corrigir.
-2. Regras da base e salas 1.1 a 2.7 no Godot, ainda em blocos. **Feito.**
+2. Regras da base e a fase inteira no Godot, ainda em blocos. **Feito.**
 3. Teste com gente de fora.
-4. O resto em blocos, novo teste, e só então a arte de cada lugar.
+4. Corrigir o que o teste mostrar, e só então a arte de cada lugar.

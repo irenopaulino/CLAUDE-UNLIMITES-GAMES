@@ -3,7 +3,7 @@ extends Node2D
 ##
 ## Arquitetura: este arquivo guarda o ESTADO do jogo e o loop principal.
 ## Cada sistema vive no seu modulo e recebe `g` (este no) no construtor:
-##   blocks/   Fase 1 em blocos: regras novas, salas 1.1 a 2.7, sem arte
+##   blocks/   Fase 1 em blocos: regras novas, fase inteira, sem arte
 ##   rooms/    dados das salas + carregador/rank/portao
 ##   portal/   par de portais e regras de travessia
 ##   player/   mago (mira, movimento, dano, respawn)
@@ -44,6 +44,7 @@ const QaTests := preload("res://scripts/qa/qa_tests.gd")
 const ObjectSystem := preload("res://scripts/objects/object_system.gd")
 const BlockRooms := preload("res://scripts/blocks/block_rooms.gd")
 const BlockEnemies := preload("res://scripts/blocks/block_enemies.gd")
+const BlockObjects := preload("res://scripts/blocks/block_objects.gd")
 const BlockRender := preload("res://scripts/blocks/block_render.gd")
 
 # Sistemas (instanciados no _ready)
@@ -65,6 +66,7 @@ var qa: RefCounted
 var objects_sys: RefCounted
 var blocks: RefCounted
 var block_enemies: RefCounted
+var block_objects: RefCounted
 var block_render: RefCounted
 
 # Estado do jogo (unica fonte; sistemas leem/escrevem aqui)
@@ -193,6 +195,7 @@ func _ready() -> void:
 	objects_sys = ObjectSystem.new(self)
 	blocks = BlockRooms.new(self)
 	block_enemies = BlockEnemies.new(self)
+	block_objects = BlockObjects.new(self)
 	block_render = BlockRender.new(self)
 	InputSetup.setup()
 	sprites = PixelArt.sprites()
@@ -212,8 +215,8 @@ func _ready() -> void:
 	ui._build_ui()
 	rooms._reset_run()
 	ui._show_title()
-	if "--blocos" in OS.get_cmdline_user_args(): # versao de celular: direto na sala 1.1
-		blocks.start(0)
+	if "--blocos" in OS.get_cmdline_user_args(): # versao de celular: direto na fase, onde parou
+		blocks.start(blocks.saved_room())
 	qa_mode = "--qa-test" in OS.get_cmdline_user_args()
 	if qa_mode:
 		call_deferred("_run_qa_deferred")

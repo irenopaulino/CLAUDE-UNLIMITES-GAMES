@@ -6,7 +6,7 @@ extends RefCounted
 
 const Clips = preload("res://scripts/art/mage_clips.gd")
 const SPEED := 1.0 / 0.72   # ritmo aprovado no HTML de teste
-const BLOCK_SPEED := 2.4    # na fase em blocos o mago volta em ate 2 s
+const BLOCK_SPEED := 6.0    # na fase em blocos o mago volta em menos de 1 s
 const SKIP_AFTER := 0.6     # antes disto o toque nao adianta a cena
 const GROUND_FRAME := 3     # quadro em que ele ja esta no chao
 const VANISH_FRAME := 9     # quadro do som de portal
@@ -45,7 +45,7 @@ func update(delta: float) -> void:
 	var skip: bool = d.skip or g.jump_queued or Input.is_action_just_pressed("jump")
 	d.skip = false
 	g.jump_queued = false
-	if skip and d.t > SKIP_AFTER:
+	if skip and d.t > (0.2 if g.blocks.on() else SKIP_AFTER):
 		_finish()
 		return
 	if d.falling:
@@ -53,7 +53,7 @@ func update(delta: float) -> void:
 		g.physics._move_entity(g.player, delta, true)
 		if g.player.pos.y > PIT_Y:
 			_finish()
-		elif (g.player.grounded and d.t > 0.2) or d.t > 2.0:
+		elif (g.player.grounded and d.t > (0.05 if g.blocks.on() else 0.2)) or d.t > (0.3 if g.blocks.on() else 2.0):
 			d.falling = false
 		return
 	d.frame_t += delta * (BLOCK_SPEED if g.blocks.on() else SPEED)

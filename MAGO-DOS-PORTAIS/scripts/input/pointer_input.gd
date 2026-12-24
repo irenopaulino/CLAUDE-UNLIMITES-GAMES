@@ -143,7 +143,8 @@ func _pointer_down(id: int, screen_pos: Vector2) -> void:
 		mode = "blue"
 	elif g.portals.orange.active and world.distance_to(g.portals.orange.pos) <= 38.0:
 		mode = "orange"
-	g.drag = {"id": id, "start": world, "current": world, "moved": false, "mode": mode}
+	g.drag = {"id": id, "start": world, "current": world, "moved": false, "mode": mode,
+		"on_mage": g.blocks.on() and world.distance_to(g.player.pos + Vector2(0, -13.5)) < 36.0}
 	Engine.time_scale = 0.18 # arrastando portal: g.camera lenta p/ mirar com calma
 
 func _pointer_move(id: int, screen_pos: Vector2) -> void:

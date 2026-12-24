@@ -63,6 +63,9 @@ func draw_world() -> void:
 		if p.friendly:
 			_draw_spell(p)
 			continue
+		if p.get("kind", "") != "":
+			g.block_render.draw_shot(p)
+			continue
 		g.draw_circle(p.pos, 7.0, Color(p.color, 0.28))
 		g.draw_circle(p.pos, 4.0, p.color)
 		g.draw_circle(p.pos, 2.0, Color.WHITE)
@@ -243,7 +246,9 @@ func _draw_player() -> void:
 	# Pisca enquanto invulneravel, mas so depois da pose de dano.
 	var t: Dictionary = g.player.pose
 	var hidden: bool = g.player.invuln > 0.0 and t.hurt > MageAnim.HURT_TIME \
-			and int(g.elapsed * 14.0) % 2 == 0 and g.state == "playing"
+			and int(g.elapsed * 14.0) % 2 == 0 and g.state == "playing" and not g.blocks.on()
+	if g.blocks.on():
+		g.block_render.draw_shield()
 	if not hidden:
 		var pose: Dictionary = g.mage_anim.pose()
 		if pose.feet != "":

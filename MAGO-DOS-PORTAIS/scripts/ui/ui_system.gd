@@ -134,7 +134,7 @@ func _show_title() -> void:
 	_clear_overlay_buttons()
 	var play = _overlay_button("JOGAR", _start_game)
 	var row := _button_row()
-	_row_button(row, "Fase 1 em blocos (teste)", func() -> void: g.blocks.start(0), 180.0)
+	_row_button(row, "Fase 1 em blocos (teste)", func() -> void: g.blocks.start(g.blocks.saved_room()), 180.0)
 	_row_button(row, "Como jogar", _show_help, 100.0)
 	play.grab_focus()
 
@@ -203,17 +203,32 @@ func _show_pause() -> void:
 	_overlay_button("Menu", _show_title)
 	resume.grab_focus()
 
-func _show_block_pause() -> void:
+## Pausa da fase em blocos: um lugar por vez, com as setas para trocar.
+func _show_block_pause(place: int = -1) -> void:
+	var places: Array = g.blocks.places()
+	if place < 0:
+		for i in range(places.size()):
+			if g.blocks.index in places[i][1]:
+				place = i
 	g.overlay.visible = true
 	g.overlay_title.text = "PAUSA"
-	g.overlay_body.text = "%s · %s · golpes %d · mortes %d" % [
-		g.room_name, _format_time(g.blocks.clock), g.blocks.hits, g.room_deaths]
+	g.overlay_body.text = "%s · %s · golpes %d · mortes %d\nDica: %s" % [g.room_name,
+		_format_time(g.blocks.clock), g.blocks.hits, g.room_deaths, g.blocks.room.hint]
 	_clear_overlay_buttons()
+	var place_row := _button_row()
+	_row_button(place_row, "<", func() -> void: _show_block_pause(posmod(place - 1, places.size())), 40.0)
+	_row_button(place_row, "%d. %s" % [place + 1, places[place][0]], func() -> void:
+		g.blocks.load_room(places[place][1][0])
+		_resume_game(), 170.0)
+	_row_button(place_row, ">", func() -> void: _show_block_pause(posmod(place + 1, places.size())), 40.0)
 	var rooms_row := _button_row(2)
-	for i in range(g.blocks.Data.ROOMS.size()):
-		_row_button(rooms_row, g.blocks.Data.ROOMS[i].cod, func() -> void:
+	for i in places[place][1]:
+		var label: String = g.blocks.Data.ROOMS[i].cod
+		var b := _row_button(rooms_row, label, func() -> void:
 			g.blocks.load_room(i)
-			_resume_game(), 34.0)
+			_resume_game(), 38.0)
+		if i == g.blocks.index:
+			b.add_theme_color_override("font_color", Color("#ffe659"))
 	var row := _button_row()
 	var resume := _row_button(row, "Continuar", _resume_game, 150.0)
 	_row_button(row, "Refazer a sala", func() -> void:
@@ -238,9 +253,14 @@ func _show_block_end() -> void:
 	g.drag = {}
 	Engine.time_scale = 1.0
 	g.overlay.visible = true
-	g.overlay_title.text = "FIM DO TESTE: 10 DE 36 SALAS"
+	var at_boss: bool = g.blocks.room.cod == g.blocks.LAST
+	g.overlay_title.text = "FASE 1 COMPLETA" if at_boss else "FASE 1 E DESVIOS COMPLETOS"
 	g.overlay_body.text = g.blocks.summary()
 	_clear_overlay_buttons()
+	if at_boss:
+		_row_button(_button_row(), "Jogar os desvios", func() -> void:
+			g.blocks.load_room(g.blocks.index + 1)
+			_resume_game(), 200.0)
 	_block_result_row()
 
 func _resume_game() -> void:

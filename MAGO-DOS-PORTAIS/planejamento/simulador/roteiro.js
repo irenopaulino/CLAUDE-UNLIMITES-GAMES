@@ -3,8 +3,14 @@
 const SALAS = require("./salas.js"), Jogo = require("./jogo.js"), { explora } = require("./busca.js"), M = require("./motor.js");
 const FIM = 1e9, R = {
   "2.3": [["vai", 470], ["bicho", 1, 520, 38], ["vai", 900], ["bicho", 3, 960, 38], ["vai", FIM]],
-  "2.6": [["vai", 320], ["magia", 0], ["vai", FIM]],
+  "2.6": [["vai", 320], ["fresta", 0, 0, 3, 462, 91], ["vai", FIM]],
   "3.1": [["vai", 380], ["caixa", 0, 500, 44], ["vai", FIM]],
+  "3.1B": [["vai", 760], ["caixa", 0, 520, 190], ["vai", 480], ["caixa", 0, 408, 40], ["vai", 380], ["caixa", 0, 260, 190], ["vai", FIM]],
+  "3.4B": [["vai", 440], ["caixa", 0, 0, 90, "bicho0"], ["vai", 700], ["caixa", 0, 860, 60], ["caixa", 0, 920, 190], ["vai", FIM]],
+  "3.6B": [["vai", 340], ["caixa", 0, 430, 190], ["caixa", 1, 520, 190], ["vai", 740], ["caixa", 1, 760, 190], ["vai", 705], ["caixa", 1, 884, 40], ["caixa", 1, 960, 190], ["vai", 1200], ["caixa", 1, 1270, 190], ["caixa", 1, 1330, 190], ["vai", FIM]],
+  "4.2B": [["vai", 380], ["fresta", 0, 60, 0, 502, 74], ["vai", 900], ["caixa", 0, 1020, 40], ["caixa", 0, 1120, 190], ["vai", FIM]],
+  "4.5B": [["vai", 380], ["caixa", 0, 540, 190], ["vai", 520], ["magia", 0], ["caixa", 0, 700, 190], ["vai", 760], ["caixa", 0, 860, 190], ["vai", FIM]],
+  "5.4B": [["vai", 380], ["caixa", 0, 610, 190], ["vai", 610], ["fresta", 0, 0, 3, 732, 91], ["vai", FIM]],
   "3.2": [["vai", 360], ["caixa", 0, 620, 200], ["vai", 700], ["caixa", 0, 760, 200], ["vai", FIM]],
   "3.3": [["vai", 250], ["bicho", 0, 380, 38], ["vai", 560], ["bicho", 1, 540, 38], ["vai", FIM]],
   "3.4": [["vai", 540], ["caixa", 0, 0, 90, "bicho0"], ["vai", 800], ["caixa", 0, 0, 60, "bicho1"], ["vai", FIM]],

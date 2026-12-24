@@ -43,12 +43,18 @@ func _frame(count: int = 1) -> void:
 		if g.state == "playing":
 			g._update_playing(DT)
 
+func _screen(world: Vector2) -> Vector2:
+	return world - g.camera.position + Vector2(240, 135)
+
 func _replay(s: Dictionary) -> float:
 	_room(s.cod)
 	var index: int = g.blocks.index
 	g.enemies.clear()
+	g.blocks.room = g.blocks.room.duplicate(true) # so movimento
+	g.blocks.room.fogo = []
+	g.blocks.room.dardo = []
 	if s.corrente:
-		g.blocks.drop_chain()
+		g.block_objects.pull(0)
 	var worst := 0.0
 	for a in s.acoes:
 		var p: Dictionary = g.player
@@ -117,7 +123,7 @@ func _rules() -> void:
 		_frame()
 		f += 1
 	print("morte ate voltar a jogar: %.2f s" % (f * DT))
-	_check(f * DT <= 2.0, "volta da morte passou de 2 s")
+	_check(f * DT <= 1.0, "volta da morte passou de 1 s")
 	_check(g.player.pos.x == 40 and g.player.hp == 4 and g.room_deaths == 1, "morte nao voltou ao comeco inteiro")
 	# morte no chao, por tiro: a cena inteira tambem cabe em 2 s
 	_room("2.1")
@@ -128,7 +134,7 @@ func _rules() -> void:
 		_frame()
 		f += 1
 	print("morte por tiro ate voltar: %.2f s" % (f * DT))
-	_check(f > 10 and f * DT <= 2.0, "cena de morte passou de 2 s")
+	_check(f > 10 and f * DT <= 1.0, "cena de morte passou de 1 s")
 	# volta longe da beira, e o dedo que ficou apertado nao derruba de novo na hora
 	_room("2.5")
 	g.enemies.clear()
@@ -136,7 +142,7 @@ func _rules() -> void:
 	while g.blocks.hits == 0:
 		_frame()
 	_check(g.player.pos.x == 180.0, "voltou colado na beira: %s" % g.player.pos.x)
-	_frame(35)
+	_frame(18)
 	_check(g.player.pos.x == 180.0, "o dedo preso levou o mago de volta")
 	g.joy_x = 0.0
 	_frame()
@@ -183,16 +189,68 @@ func _rules() -> void:
 	_check(gob.dead, "portal alto nao derrubou o goblin")
 	# corrente: a magia derruba o candelabro, da beirada, sem portal
 	_room("2.6")
-	g.player.pos = Vector2(325, 232)
+	g.player.pos = Vector2(320, 232)
 	g.combat._cast_magic()
 	_frame(60)
-	_check(g.blocks.chain_down, "magia nao soltou o candelabro")
+	_check(g.block_objects.levers[0] == 0.0, "a magia soltou o candelabro sem portal")
+	_check(g.portal._place_pair(g.player.pos + Vector2(0, -14), Vector2(462, 91)), "portal na fresta recusado")
+	g.cast_cd = 0.0
+	g.combat._cast_magic()
+	_frame(40)
+	_check(g.block_objects.levers[0] > 0.0, "magia pela fresta nao soltou o candelabro")
 	# runa que pisca corta so acesa
 	_room("2.7")
 	g.room_time = 0.1
 	_check(g.blocks.line_cut(Vector2(760, 200), Vector2(880, 200)), "pisca acesa nao cortou")
 	g.room_time = 1.3
 	_check(not g.blocks.line_cut(Vector2(760, 200), Vector2(880, 200)), "pisca apagada cortou")
+	# caiu com o dedo no mago: o portal seguinte abre nele, no lugar novo
+	_room("2.5")
+	g.enemies.clear()
+	g.player.pos = Vector2(180, 232)
+	_frame(5)
+	g.player.pos = Vector2(300, 200)
+	g.player.grounded = false
+	g.input._pointer_down(5, _screen(Vector2(300, 187)))
+	_check(not g.drag.is_empty(), "o arrasto nao comecou")
+	while g.blocks.hits == 0:
+		_frame()
+	g.input._pointer_up(5, _screen(g.player.pos + Vector2(60, -90)))
+	_check(g.portals.blue.active and g.portals.blue.pos.distance_to(g.player.pos + Vector2(0, -14)) < 3.0,
+		"depois da queda o azul nao abriu no mago: %s" % g.portals.blue.pos)
+	_frame(1)
+	_check(g.player.pos.y < 200.0, "depois da queda o portal nao pegou o mago")
+	_check(g.player.invuln > 0.0, "voltou sem protecao")
+	# voltou em cima de um inimigo: nao apanha antes de poder sair
+	_room("2.3")
+	g.player.pos = Vector2(500, 232)
+	_frame(3)
+	g.enemies[1].pos = Vector2(500, 232)
+	g.blocks._trap("teste")
+	_frame(120)
+	_check(g.player.hp == 3.0, "apanhou parado no lugar da volta")
+	_frame(120)
+	_check(g.player.hp < 3.0, "protecao nao acabou")
+	# grade fechada corta a linha; caixa no botao abre
+	_room("3.1")
+	_check(g.blocks.line_cut(Vector2(760, 200), Vector2(860, 200)), "grade fechada nao cortou")
+	g.block_objects.boxes[0].pos = Vector2(500, 232)
+	_frame(2)
+	_check(not g.blocks.line_cut(Vector2(760, 200), Vector2(860, 200)), "caixa no botao nao abriu")
+	# fogo so fere aceso; lava que persegue alcanca quem para
+	_room("5.2")
+	g.player.pos = Vector2(230, 232)
+	g.room_time = 0.2
+	_frame(10)
+	_check(g.player.hp == 4.0, "fogo apagado feriu")
+	g.room_time = 1.7
+	_frame(3)
+	_check(g.player.hp == 3.0 and g.blocks.where.has("fogo"), "fogo aceso nao feriu")
+	_room("5.5")
+	g.player.pos = Vector2(200, 232)
+	_frame(200)
+	_check(g.blocks.where.has("lava atrás"), "a lava nao alcancou o mago parado")
+	_check(g.block_objects.lava_x < g.player.pos.x - 100.0, "a lava ficou colada na volta")
 	# voltar ao jogo antigo devolve a vida antiga
 	g.rooms._reset_run()
 	_check(not g.blocks.on() and g.player.hp == 100.0 and g.solids.size() == 17, "sala antiga mudou")
