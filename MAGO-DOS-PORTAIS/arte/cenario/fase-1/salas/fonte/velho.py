@@ -18,7 +18,7 @@ def musgo_(S,seed,lim=1.0):
         if 0<=x<W and 0<y<H and n[y,x]>lim and any((x,y-k) not in S for k in(1,2,3)): p(x,y,'g' if (x,y-1) in S else 'H')
 # tema: reboco (escuro, meio, claro), pedras (corpo, luz, sombra), junta
 TEMAS={'marrom':dict(reb='01l'[:0]+'k15',pedras=('5I0','1210'[:3],'0I#'),junta='D'),
-       'verde':dict(reb='PVW',pedras=('WZP','MmP','ZwW'),junta='P'),
+       'verde':dict(reb='PWV',pedras=('WZP','MmP','ZwW'),junta='P'),
        'roxo':dict(reb='P0M',pedras=('M5P','0I#','WZP'),junta='D'),
        'posto':dict(reb='#05',pedras=('525'[:2]+'0','120'[:2]+'k','5l0'),junta='D')}
 TEMAS['marrom']['reb']='k15'; TEMAS['posto']['reb']='k01'

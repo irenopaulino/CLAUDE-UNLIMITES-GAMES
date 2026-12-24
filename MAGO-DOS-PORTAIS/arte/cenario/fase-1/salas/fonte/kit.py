@@ -19,7 +19,7 @@ def carimba(nome,x,vira=False):
 PILARES=(('ZwW','WZP','MmP'),('ZwW','M5P','WZP'),('M5P','5I0','ZwW'))
 # parede e sombra de cada lugar, revezando de vao em vao; e as pecas grandes que combinam
 SOMBRA={'marrom':(.70,.56,.60),'verde':(.48,.64,.66),'roxo':(.62,.50,.78),'posto':(.72,.54,.56)}
-VESTE={'Cela':('verde','marrom'),'Corredor':('roxo','verde','marrom'),'Depósito':('marrom','verde','posto'),'Posto':('posto','roxo','marrom'),'Fornalha':('posto','marrom','roxo'),'Desvios':('verde','roxo','marrom'),'Guardião':('roxo','posto','roxo'),'Olho-Polvo':('verde','roxo','verde')}
+VESTE={'Cela':('roxo','marrom'),'Corredor':('roxo','verde','marrom'),'Depósito':('marrom','verde','posto'),'Posto':('posto','roxo','marrom'),'Fornalha':('posto','marrom','roxo'),'Desvios':('verde','roxo','marrom'),'Guardião':('roxo','posto','roxo'),'Olho-Polvo':('verde','roxo','verde')}
 GRANDES={'Cela':('porta','ruina','escadinha'),'Corredor':('trapo','botica','lareira','ruina','porta','armas_g'),'Depósito':('carroca','botica','porta','escadinha','varal','lareira'),'Posto':('lareira','armas_g','trapo','banco_g','botica','porta'),
          'Fornalha':('lareira','armas_g','carroca','ruina','lenha_g','porta'),'Desvios':('ruina','carroca','trapo','porta','botica','escadinha')}
 ENCHE=('banco_g','lenha_g','armas_g','escadinha','varal','meias','porta')
