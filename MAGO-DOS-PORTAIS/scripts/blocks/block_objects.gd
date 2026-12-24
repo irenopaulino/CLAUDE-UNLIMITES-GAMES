@@ -5,6 +5,7 @@ extends RefCounted
 const FLOOR := 232.0
 const CEILING := 24.0
 const LEVER_RADIUS := 15.0
+const RAFT_EDGE := 14.0      # ate onde ele anda para cada lado na caixa boiando
 const FETCH := 250.0         # um pouco menos que o alcance do portal
 const DART_SPEED := 240.0
 const LAVA_START := -60.0
@@ -54,6 +55,36 @@ func lend_boxes() -> void:
 		if g.player.pos.y <= b.pos.y - 19.0 and g.player.vel.y >= 0.0:
 			g.solids.append(Rect2(b.pos.x - 10, b.pos.y - 20, 20, 20))
 			lent += 1
+
+## Caixa boiando e chao firme no meio da lava: encostou caindo, sobe nela; andando, para na
+## beira em vez de escorregar para fora. So sai pulando, por portal ou para chao que exista ao lado.
+func hold_on_raft(from: Vector2) -> void:
+	var p: Dictionary = g.player
+	if p.vel.y < 0.0:
+		return
+	for b in boxes:
+		if not b.floating:
+			continue
+		var top: float = b.pos.y - 20.0
+		var stood: bool = absf(from.y - top) < 1.0 and absf(from.x - b.pos.x) < 18.0
+		var caught: bool = not p.grounded and p.pos.y > top and p.pos.y < b.pos.y + 10.0 and absf(p.pos.x - b.pos.x) < 21.0
+		if not stood and not caught or stood and _step_beside(p.pos.x, b):
+			continue
+		var at := Vector2(clampf(p.pos.x, b.pos.x - RAFT_EDGE, b.pos.x + RAFT_EDGE), top)
+		if p.grounded and p.pos.y <= top and at.x == p.pos.x or not g.portal._fits(at, p.size):
+			continue
+		p.pos = at
+		p.vel.y = 0.0
+		p.grounded = true
+		return
+
+## Ha outro chao debaixo do pe: margem, ponte ou outra caixa.
+func _step_beside(x: float, raft: Dictionary) -> bool:
+	var feet := Rect2(x - g.player.size.x * 0.5, raft.pos.y - 24.0, g.player.size.x, 14.0)
+	for s in g.solids:
+		if feet.intersects(s):
+			return true
+	return boxes.any(func(o: Dictionary) -> bool: return not is_same(o, raft) and feet.intersects(Rect2(o.pos.x - 10, o.pos.y - 20, 20, 20)))
 
 ## Abriu o portal em si mesmo de pe na caixa: vai ele, a caixa espera. So vai junto se mirou nela.
 func leave_box(door: Vector2) -> void:

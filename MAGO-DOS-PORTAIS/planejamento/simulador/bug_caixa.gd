@@ -4,6 +4,7 @@ extends SceneTree
 const DT := 1.0 / 60.0
 var g: Node2D
 var n := 0
+var tried := 0
 
 func _initialize() -> void:
 	g = load("res://main.tscn").instantiate()
@@ -29,7 +30,8 @@ func _process(_d: float) -> bool:
 						lost.append("%d,%d" % [dx, dy])
 			bad += lost.size()
 			print("%s, %s: vazou %d de 285  %s" % ["lava" if floating else "chao", way, lost.size(), " ".join(lost.slice(0, 40))])
-	print("OK" if bad == 0 else "%d de %d vazaram" % [bad, total])
+	bad += _jumps()
+	print("OK" if bad == 0 else "%d de %d vazaram" % [bad, total + tried])
 	quit(0 if bad == 0 else 1)
 	return true
 
@@ -67,3 +69,71 @@ func _stays(floating: bool, way: String, dx: float, dy: float) -> bool:
 	for f in 45:
 		g._update_playing(DT)
 	return g.blocks.hits == hits and g.block_objects.player_on_box()
+
+## Como se joga: corre, pula na caixa boiando e segue com o dedo no direcional. Encostou nela, tem de ficar.
+func _jumps() -> int:
+	var bad := 0
+	for how in ["dedo preso", "solta ao pousar", "solta no ar", "pulo duplo", "pula em cima dela", "anda em cima dela", "sai do portal andando"]:
+		var lost := []
+		var touched := 0
+		for gap in range(18, 160, 6):
+			for wait in range(0, 40, 3):
+				for side in [1.0, -1.0]:
+					var r := _jump(how, gap, wait, side)
+					touched += 1 if r > 0 else 0
+					if r == 2:
+						lost.append("%d/%d/%d" % [gap, wait, side])
+		tried += touched
+		bad += lost.size()
+		print("%s: encostou %d, caiu na lava %d   %s" % [how, touched, lost.size(), " ".join(lost.slice(0, 12))])
+	return bad
+
+## 0 = nem encostou na caixa, 1 = ficou, 2 = encostou e caiu.
+func _jump(how: String, gap: float, wait: int, side: float) -> int:
+	var b: Dictionary = g.block_objects.boxes[0]
+	var p: Dictionary = g.player
+	var shore := 400.0 if side > 0.0 else 1760.0
+	b.pos = Vector2(shore + side * gap, 246)
+	b.vel = Vector2.ZERO
+	b.floating = true
+	b.portal_inside = false
+	p.hp = 4.0
+	p.invuln = 0.0
+	p.vel = Vector2.ZERO
+	p.knock_t = 0.0
+	p.portal_inside = false
+	p.portal_cd = 0.0
+	g.blocks.held_t = 0.0
+	g.portals.blue.active = false
+	g.portals.orange.active = false
+	g.mage_death._finish() if g.mage_death.active() else null
+	var hits: int = g.blocks.hits
+	g.joy_x = side
+	p.pos = Vector2(shore - side * (40.0 - wait), 232)
+	p.grounded = true
+	p.coyote = 0.17
+	g.jump_queued = how in ["dedo preso", "solta ao pousar", "solta no ar", "pulo duplo", "pula em cima dela"]
+	if how in ["pula em cima dela", "anda em cima dela"]:
+		p.pos = b.pos + Vector2(wait * 0.3 - 6.0, -20)
+	elif how == "sai do portal andando":
+		g.blocks.charges = 2
+		if not g.portal._place_pair(p.pos + Vector2(0, -13.5), b.pos + Vector2(wait - 20.0, -60.0 + gap * 0.3)):
+			return 0
+	var met := false
+	for f in 90:
+		if how == "solta no ar" and f > 16:
+			g.joy_x = 0.0
+		if how == "pula em cima dela": # parado, subindo e descendo na propria caixa
+			g.joy_x = 0.0
+		if how == "pulo duplo" and f == 22:
+			g.jump_queued = true
+		if how == "solta ao pousar" and p.grounded and f > 5:
+			g.joy_x = 0.0
+		g.input_lock = 0.0
+		g._update_playing(DT)
+		if g.blocks.hits != hits:
+			g.joy_x = 0.0
+			return 2 if met else 0
+		met = met or p.vel.y >= 0.0 and Rect2(b.pos.x - 10, b.pos.y - 20.5, 20, 20).intersects(g.physics._entity_rect(p))
+	g.joy_x = 0.0
+	return 1 if met else 0

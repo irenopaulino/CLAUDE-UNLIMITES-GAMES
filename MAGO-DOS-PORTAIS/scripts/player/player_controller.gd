@@ -77,11 +77,13 @@ func _update_player(delta: float) -> void:
 		g.mage_fx.play("poeira", g.player.pos, false, true)
 	var was_grounded: bool = g.player.grounded
 	var fall_speed: float = g.player.vel.y
+	var stood: Vector2 = g.player.pos if was_grounded else Vector2.INF
 	if g.blocks.on():
 		g.block_objects.lend_boxes()
 	g.physics._move_entity(g.player, delta, true)
 	if g.blocks.on():
 		g.block_objects.take_boxes()
+		g.block_objects.hold_on_raft(stood)
 	if not was_grounded and g.player.grounded and fall_speed > 190.0:
 		g.audio.sfx("land")
 		g.mage_fx.play("poeira", g.player.pos, false, true)
