@@ -10,7 +10,7 @@ const DANGER := Color("#ff2a44")
 const BONE := Color("#ebdccf")
 const MAGIC := Color("#56d4f0")
 const PURPLE := Color("#52349a")
-const DEEP := Color("#3d1115")       # fundo da lava
+const DEEP := Color("#251736")       # fundo da lava
 const USE := Color("#ffcf4a")         # contorno dourado = da para usar
 const HOT := [Color("#fff2c4"), Color("#ffcf4a"), Color("#e0502f"), Color("#8b1c2d")]
 const SLIDE := 1500.0                # px por segundo: a grade ja abriu, isto e so o desenho
