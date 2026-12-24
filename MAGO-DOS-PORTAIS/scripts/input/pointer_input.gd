@@ -143,7 +143,7 @@ func _pointer_down(id: int, screen_pos: Vector2) -> void:
 		mode = "blue"
 	elif g.portals.orange.active and world.distance_to(g.portals.orange.pos) <= 38.0:
 		mode = "orange"
-	g.drag = {"id": id, "start": world, "current": world, "moved": false, "mode": mode,
+	g.drag = {"id": id, "start": world, "current": world, "screen": screen_pos, "moved": false, "mode": mode,
 		"on_mage": g.blocks.on() and world.distance_to(g.player.pos + Vector2(0, -13.5)) < 36.0}
 	Engine.time_scale = 0.18 # arrastando portal: g.camera lenta p/ mirar com calma
 
@@ -151,6 +151,7 @@ func _pointer_move(id: int, screen_pos: Vector2) -> void:
 	if id == g.joy_touch_id:
 		_update_joy(screen_pos)
 	if not g.drag.is_empty() and int(g.drag.id) == id:
+		g.drag.screen = screen_pos
 		g.drag.current = _screen_to_world(screen_pos)
 		if g.drag.start.distance_to(g.drag.current) > 9.0:
 			g.drag.moved = true

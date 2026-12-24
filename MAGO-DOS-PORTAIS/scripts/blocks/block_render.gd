@@ -31,7 +31,7 @@ func _box(c: Color, x: float, y: float, w: float, h: float) -> void:
 func draw_room() -> void:
 	var room: Dictionary = g.blocks.room
 	var w: float = g.room_width
-	_box(Color("#171122"), g.cam_x - 260, -60, 520, 400)
+	_box(Color("#171122"), g.cam_x - g.view_w * 0.5 - 20, -60, g.view_w + 40, 400)
 	for i in range(int(w / 60.0) + 1):
 		_box(Color("#1c1529") if i % 2 else Color("#1a1326"), i * 60.0, 24, minf(60.0, w - i * 60.0), 208)
 	for h in room.buracos:
@@ -50,6 +50,9 @@ func draw_room() -> void:
 		g.draw_rect(s, STONE)
 		_box(EDGE, s.position.x, s.position.y, s.size.x, 2)
 	_box(EDGE, 0, 22, w, 2)
+	if g.room_width < g.view_w: # sala menor que a tela: parede dos lados
+		_box(STONE, -200, -60, 200, 400)
+		_box(STONE, w, -60, 200, 400)
 	for r in room.runa:
 		_rune(r, true)
 	for r in room.apagada:

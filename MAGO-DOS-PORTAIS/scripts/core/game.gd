@@ -44,6 +44,7 @@ const QaTests := preload("res://scripts/qa/qa_tests.gd")
 const ObjectSystem := preload("res://scripts/objects/object_system.gd")
 const BlockRooms := preload("res://scripts/blocks/block_rooms.gd")
 const BlockEnemies := preload("res://scripts/blocks/block_enemies.gd")
+const BlockCamera := preload("res://scripts/blocks/block_camera.gd")
 const BlockObjects := preload("res://scripts/blocks/block_objects.gd")
 const BlockRender := preload("res://scripts/blocks/block_render.gd")
 
@@ -66,6 +67,7 @@ var qa: RefCounted
 var objects_sys: RefCounted
 var blocks: RefCounted
 var block_enemies: RefCounted
+var block_camera: RefCounted
 var block_objects: RefCounted
 var block_render: RefCounted
 
@@ -79,6 +81,7 @@ var portal_closing: Array = [] # so visual: portais que ja fecharam e ainda some
 var audio: Node
 var save: RefCounted
 var camera: Camera2D
+var view_w := 480.0 # largura visivel; na fase em blocos a tela larga mostra mais sala
 var cam_x := 190.0
 var cam_y := 0.0
 var cam_look := 40.0
@@ -195,6 +198,7 @@ func _ready() -> void:
 	objects_sys = ObjectSystem.new(self)
 	blocks = BlockRooms.new(self)
 	block_enemies = BlockEnemies.new(self)
+	block_camera = BlockCamera.new(self)
 	block_objects = BlockObjects.new(self)
 	block_render = BlockRender.new(self)
 	InputSetup.setup()
@@ -213,6 +217,7 @@ func _ready() -> void:
 	add_child(camera)
 	camera.make_current()
 	ui._build_ui()
+	get_window().size_changed.connect(ui.fit_screen)
 	rooms._reset_run()
 	ui._show_title()
 	if "--blocos" in OS.get_cmdline_user_args(): # versao de celular: direto na fase, onde parou

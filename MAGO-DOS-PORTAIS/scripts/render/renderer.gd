@@ -281,7 +281,7 @@ func _draw_mage_pieces(pieces: Array, at: Vector2, flip: bool) -> void:
 ## Quadro do mago em escala nativa; `at` e o chao entre os pes.
 func _draw_mage(frame_name: String, at: Vector2, flip: bool) -> void:
 	var frame: Dictionary = g.mage_sprites[frame_name]
-	var origin := at.round()
+	var origin := at if g.blocks.on() else at.round() # em blocos a camera e fina: arredondar treme
 	if flip:
 		origin.x += 1.0
 	g.draw_set_transform(origin, 0.0, Vector2(-1.0 if flip else 1.0, 1.0))

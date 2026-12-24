@@ -17,9 +17,6 @@ const SAFE_MAX := 3.0       # voltou em cima de um inimigo: protege ate sair de 
 const BLINK := 1.2          # segundos acesa e segundos apagada
 const EDGE_GAP := 40.0      # a volta da queda fica longe da beira
 const HOLD_TIME := 0.35     # e ignora por um instante o dedo que ja estava apertando
-const EDGE_SIGHT := 150.0   # distancia da beira em que a camera adianta
-const LANDING_SIGHT := 50.0 # quanto do outro lado aparece
-const MAGE_SIDE := 190.0    # mago a no minimo 50 px da borda da tela
 const MAGIC_SPEED := 360.0
 
 var g: Node2D
@@ -55,6 +52,7 @@ func saved_room() -> int:
 func leave() -> void:
 	index = -1
 	g.player.max_hp = 100.0
+	g.ui.fit_screen()
 
 func start(i: int) -> void:
 	g.rooms._reset_run()
@@ -97,6 +95,8 @@ func load_room(i: int) -> void:
 	for e in room.enemies:
 		g.enemies.append(g.block_enemies.make(e))
 	g.rooms._start_room_state([], [])
+	g.ui.fit_screen()
+	g.block_camera.snap()
 	g.tutorial_step = 0 if i == 0 else 3
 	g.ui._show_message(g.room_name, 2.4)
 
@@ -188,6 +188,8 @@ func try_open(blue: Vector2, orange: Vector2) -> bool:
 ## Logo depois de o mago andar e atravessar.
 func after_player(delta: float) -> void:
 	var p: Dictionary = g.player
+	if g.drag.has("screen"): # a tela andou: o laranja continua debaixo do dedo
+		g.drag.current = g.input._screen_to_world(g.drag.screen)
 	if g.drag.get("on_mage", false): # o azul acompanha o mago: caindo, ele sempre abre nele
 		g.drag.start = p.pos + Vector2(0, -14)
 	if p.grounded and not g.portals.blue.active:
@@ -229,17 +231,6 @@ func filter_axis(axis: float, delta: float) -> float:
 		return axis
 	held_t = held_t - delta if signf(axis) == held_dir else 0.0
 	return 0.0 if held_t > 0.0 else axis
-
-## Na beira ou no ar, a camera adianta ate o outro lado do buraco aparecer:
-## o jogador precisa ver onde pisar antes de decidir. O mago nunca sai da tela.
-func show_landing(cam: float) -> float:
-	var x: float = g.player.pos.x
-	for h in room.buracos:
-		if g.player.face > 0 and x > h[0] - EDGE_SIGHT and x < h[1]:
-			return maxf(cam, minf(h[1] + LANDING_SIGHT - 240.0, x + MAGE_SIDE))
-		if g.player.face < 0 and x < h[1] + EDGE_SIGHT and x > h[0]:
-			return minf(cam, maxf(h[0] - LANDING_SIGHT + 240.0, x - MAGE_SIDE))
-	return cam
 
 func count_hit(place: String) -> void:
 	hits += 1

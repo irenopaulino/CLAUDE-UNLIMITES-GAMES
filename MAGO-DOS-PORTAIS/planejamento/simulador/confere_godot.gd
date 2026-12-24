@@ -44,7 +44,7 @@ func _frame(count: int = 1) -> void:
 			g._update_playing(DT)
 
 func _screen(world: Vector2) -> Vector2:
-	return world - g.camera.position + Vector2(240, 135)
+	return g.get_canvas_transform() * world
 
 func _replay(s: Dictionary) -> float:
 	_room(s.cod)
