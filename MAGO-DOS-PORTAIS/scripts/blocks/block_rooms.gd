@@ -315,6 +315,7 @@ func _stand_still() -> void:
 	g.player.invuln = INVULN
 	safe_t = SAFE_MAX
 	g.block_objects.back_off(g.player.pos.x)
+	g.block_objects.recover_boxes(g.player.pos)
 	g.portals.blue.active = false
 	g.portals.orange.active = false
 	charges = max_charges

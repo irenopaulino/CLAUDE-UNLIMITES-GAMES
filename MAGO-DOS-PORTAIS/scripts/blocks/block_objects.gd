@@ -5,6 +5,7 @@ extends RefCounted
 const FLOOR := 232.0
 const CEILING := 24.0
 const LEVER_RADIUS := 15.0
+const FETCH := 250.0         # um pouco menos que o alcance do portal
 const DART_SPEED := 240.0
 const LAVA_START := -60.0
 
@@ -91,12 +92,7 @@ func _boxes(delta: float) -> void:
 					b.vel = Vector2.ZERO
 					b.floating = true
 		if b.pos.y > 330.0 or _behind_gate(b, room):
-			b.pos = b.home
-			b.vel = Vector2.ZERO
-			b.floating = false
-			b.portal_inside = false
-			g.ui._show_message("A caixa voltou ao lugar.", 1.4)
-			g.fx._burst(b.home + Vector2(0, -10), 10, Color.html("#a8743c"), 70.0)
+			_send_home(b)
 		if fall > 120.0:
 			for e in g.enemies:
 				if not e.dead and not g.block_enemies.is_boss(e) and absf(e.pos.x - b.pos.x) < e.size.x * 0.5 + 10.0 \
@@ -203,6 +199,40 @@ func hazards(delta: float) -> bool:
 			lava_x += speed * delta
 		return lava_x > pos.x - 4.0
 	return false
+
+## O mago voltou da queda ou da morte: caixa boiando que ele nao consegue mais
+## buscar volta ao lugar. Fica a que esta ao alcance da margem ou de outra que fica.
+func recover_boxes(at: Vector2) -> void:
+	var spots: Array[float] = [at.x]
+	if at.y > FLOOR - 2.0: # em terra firme ele pode andar ate as duas beiras
+		var left := 0.0
+		var right: float = g.room_width
+		for h in g.blocks.room.buracos:
+			if h[1] <= at.x:
+				left = maxf(left, h[1])
+			elif h[0] >= at.x:
+				right = minf(right, h[0])
+		spots = [left + 20.0, right - 20.0]
+	var lost: Array = boxes.filter(func(b: Dictionary) -> bool: return b.floating)
+	var grew := true
+	while grew:
+		grew = false
+		for b in lost:
+			if spots.any(func(x: float) -> bool: return absf(b.pos.x - x) <= FETCH):
+				spots.append(b.pos.x)
+				lost.erase(b)
+				grew = true
+				break
+	for b in lost:
+		_send_home(b)
+
+func _send_home(b: Dictionary) -> void:
+	b.pos = b.home
+	b.vel = Vector2.ZERO
+	b.floating = false
+	b.portal_inside = false
+	g.ui._show_message("A caixa voltou ao lugar.", 1.4)
+	g.fx._burst(b.home + Vector2(0, -10), 10, Color.html("#a8743c"), 70.0)
 
 func back_off(x: float) -> void:
 	lava_x = minf(lava_x, x - 260.0)

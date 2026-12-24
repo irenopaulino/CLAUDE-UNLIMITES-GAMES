@@ -237,6 +237,24 @@ func _rules() -> void:
 	g.block_objects.boxes[0].pos = Vector2(500, 232)
 	_frame(2)
 	_check(not g.blocks.line_cut(Vector2(760, 200), Vector2(860, 200)), "caixa no botao nao abriu")
+	# caixas longe na lava: depois de cair ou morrer, a sala continua com saida
+	for deadly in [false, true]:
+		for case in [[[850.0, 1100.0], [300.0, 350.0]], [[600.0, 830.0], [600.0, 830.0]], [[600.0, 1100.0], [600.0, 350.0]]]:
+			_room("5.4")
+			for i in range(2):
+				g.block_objects.boxes[i].pos = Vector2(case[0][i], 246)
+				g.block_objects.boxes[i].floating = true
+			g.player.hp = 1.0 if deadly else 4.0
+			g.checkpoint = Vector2(360, 232)
+			g.player.pos = Vector2(1200, 250)
+			g.player.grounded = false
+			f = 0
+			while (g.blocks.hits == 0 or g.mage_death.active()) and f < 200:
+				_frame()
+				f += 1
+			for i in range(2):
+				_check(g.block_objects.boxes[i].pos.x == case[1][i], "5.4 morte=%s: caixa %d ficou em %s, esperado %s" % [
+					deadly, i + 1, g.block_objects.boxes[i].pos, case[1][i]])
 	# fogo so fere aceso; lava que persegue alcanca quem para
 	_room("5.2")
 	g.player.pos = Vector2(230, 232)

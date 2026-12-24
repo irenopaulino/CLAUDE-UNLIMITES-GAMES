@@ -326,8 +326,15 @@ button:active{background:#4b3a72}
         this.mortes++; this.cor = CORACOES; const i = this.s.ini || [40, C]; this.firme = { x: i[0], y: i[1] }; this.tiros = []; this.ev.push("morte");
         this.quem = this.quem.map((e, k) => e.vivo ? this.bicho(this.s.quem[k]) : e); volta = true;
       }
-      if (volta) { this.preso = 0.35; m.x = this.firme.x; m.y = this.firme.y; m.vx = m.vy = 0; m.chao = true; m.cargas = this.maxCargas; this.P = null; this.lavaX = Math.min(this.lavaX, m.x - 260); }
+      if (volta) { this.preso = 0.35; m.x = this.firme.x; m.y = this.firme.y; m.vx = m.vy = 0; m.chao = true; m.cargas = this.maxCargas; this.P = null; this.lavaX = Math.min(this.lavaX, m.x - 260); this.buscaCaixas(); }
       else { m.vx = -m.face * 150; m.vy = -150; m.empurra = 0.18; m.chao = false; m.coiote = 0; }
+    }
+    // caixa boiando que o mago nao consegue mais buscar volta ao lugar (como no Godot)
+    buscaCaixas() {
+      const m = this.m; let e = 0, d = this.s.larg; for (const b of this.s.buracos || []) { if (b[1] <= m.x) e = Math.max(e, b[1]); else if (b[0] >= m.x) d = Math.min(d, b[0]); }
+      const pontos = m.y > C - 2 ? [e + 20, d - 20] : [m.x]; let perdidas = this.caixas.filter(k => k.boia), k;
+      while ((k = perdidas.find(k => pontos.some(x => Math.abs(k.x - x) <= 250)))) { pontos.push(k.x); perdidas = perdidas.filter(o => o !== k); }
+      for (const k of perdidas) { k.x = k.casa[0]; k.y = k.casa[1]; k.vx = k.vy = 0; k.boia = false; this.ev.push("caixavolta"); }
     }
     // a volta da queda fica a 40 px da beira (ilha estreita: no meio), como no Godot
     longeDaBeira(m) {

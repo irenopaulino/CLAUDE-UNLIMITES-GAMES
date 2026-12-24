@@ -101,7 +101,8 @@ O jogador vê onde vai pisar antes de decidir: a câmera mostra o outro lado do 
 3. Quatro corações. Fosso, espinho e lava devolvem ao último chão firme.
 4. Inimigo com escudo tranca a saída.
 5. Volta na hora, com o que já foi resolvido mantido.
-6. Caixa perdida, ou presa atrás de grade fechada, volta ao lugar.
+6. Caixa perdida, ou presa atrás de grade fechada, volta ao lugar. Caindo ou
+   morrendo, a que ficou boiando fora de alcance também volta.
 7. Goblin que serve de peso volta ao lugar se morrer.
 8. Fresta menor que o mago só deixa passar magia.
 9. Botão "Refazer a sala" sempre à mão.
