@@ -121,9 +121,12 @@ func enter_clicked() -> void:
 	if g.blocks.line_cut(at + Vector2(0, -13.5), g.portals.blue.pos):
 		return # a grade ou a runa empurrou o azul para o lado de la: nao leva o mago
 	g.block_objects.leave_box(g.portals.blue.pos)
+	var vel: Vector2 = g.player.vel
 	g.player.pos = g.portals.blue.pos + Vector2(0, g.player.size.y * 0.5)
+	g.player.vel.y = _climb(vel.y, at.y - g.player.pos.y) # caiu durante o arrasto: voltar tambem e subir
 	if not _check_portal_for(g.player, "player"):
 		g.player.pos = at
+		g.player.vel = vel
 
 ## Deixa no lugar a animacao de fechar (nao atravessa mais nada).
 func _leave_closing() -> void:
@@ -169,8 +172,11 @@ func _check_portal_for(e: Dictionary, who: String) -> bool:
 		var entry: Dictionary = g.portals[key]
 		if center.distance_to(entry.pos) <= 25.0:
 			var exit_portal: Dictionary = g.portals["orange" if key == "blue" else "blue"]
-			var in_speed: float = e.vel.length()
-			var move_dir: Vector2 = e.vel / in_speed if in_speed > 20.0 else Vector2(float(e.get("face", 1)), 0)
+			var vel: Vector2 = e.vel
+			if who == "player" and g.blocks.on():
+				vel.y = _climb(vel.y, center.y - exit_portal.pos.y)
+			var in_speed: float = vel.length()
+			var move_dir: Vector2 = vel / in_speed if in_speed > 20.0 else Vector2(float(e.get("face", 1)), 0)
 			# Sem empurrao inventado: sai com a velocidade que entrou
 			# (parado sai parado). So projetil mantem minimo.
 			var is_entity: bool = e.has("size")
@@ -224,6 +230,13 @@ func _check_portal_for(e: Dictionary, who: String) -> bool:
 					g.fx._verb_action("virar", "VIROU O INIMIGO", e.pos, 30)
 			return true
 	return false
+
+## Subir pelo portal gasta a queda, como bola jogada para cima: ele aparece no alto
+## quase parado e cai do zero. Sem isto saia despencando, e ninguem o pegava de novo.
+func _climb(fall: float, rise: float) -> float:
+	if fall <= 0.0 or rise <= 0.0:
+		return fall
+	return sqrt(maxf(0.0, fall * fall - 2.0 * Balance.GRAVITY * rise))
 
 ## A saida testa so o centro do corpo; aqui pes e cabeca saem do piso e do teto.
 ## Sem isto o mago nascia enterrado e a colisao o jogava para fora do mundo.

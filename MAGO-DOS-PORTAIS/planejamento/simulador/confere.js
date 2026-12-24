@@ -11,6 +11,7 @@ for (const s of SALAS) {
     else for (let f = 0; f < 4 && !j.saiu; f++) j.passo({ eixo: a[0], pulo: a[1] && f === 0 });
     if (j.saiu) break; pior = Math.max(pior, Math.hypot(j.m.x - a[a.length - 2], j.m.y - a[a.length - 1]));
   }
+  for (let f = 0; f < 4 && !j.saiu; f++) j.passo({ eixo: 0 });   // o ultimo portal ja da na porta
   if (!j.saiu || j.golpes) { ruim++; console.log(s.cod, "NAO BATE", pior.toFixed(1), "golpes", j.golpes); }
 }
 console.log(`${n} salas de movimento jogadas dentro do jogo em blocos, ${ruim} discordam`);

@@ -205,6 +205,7 @@ func try_open(blue: Vector2, orange: Vector2) -> bool:
 ## Logo depois de o mago andar e atravessar.
 func after_player(delta: float) -> void:
 	var p: Dictionary = g.player
+	g.input.remember_mage()
 	if g.drag.has("screen"): # a tela andou: o laranja continua debaixo do dedo
 		g.drag.current = g.input._screen_to_world(g.drag.screen)
 		# caiu pelo ponto clicado com o dedo ainda arrastando: vale como entrar.
@@ -302,7 +303,7 @@ func _trap(place: String = "") -> void:
 	if g.player.pos.y > FLOOR and max_charges > 1 and charges > 0:
 		unused += 1
 		if unused >= 2: # caiu de novo com portal sobrando: talvez nao saiba que da
-			g.ui._show_message("Aqui cabem DOIS portais no mesmo pulo!", 4.0)
+			g.ui._show_message("Aqui cabem TRÊS portais no mesmo pulo!", 4.0)
 	falls += 1
 	if falls >= 2 and room.tip != "": # travou: diz o que a sala nao mostra
 		g.ui._show_message(room.tip, 4.0)
@@ -319,6 +320,7 @@ func _trap(place: String = "") -> void:
 	g.player.pos = g.checkpoint
 	_stand_still()
 	g.drag = {} # o arrasto era de antes da queda
+	g.input.trail.clear()
 	Engine.time_scale = 1.0
 
 func _stand_still() -> void:

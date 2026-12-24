@@ -7,8 +7,11 @@ const Balance = preload("res://scripts/core/balance.gd")
 const RoomData = preload("res://scripts/rooms/room_data.gd")
 
 var g: Node2D
+const SEEN := 10            # quadros (0,17 s) em que ainda vale onde o mago apareceu
+const CATCH := 18.0         # no ar, folga do dedo em volta dele
 const TAP_SLOP := 14.0      # px de jogo que o dedo pode escorregar num toque
 
+var trail: Array = []         # onde o mago apareceu na tela, do mais velho ao mais novo
 var touched: Dictionary = {}  # dedo -> botao que ele segura
 
 func _init(game: Node2D) -> void:
@@ -17,6 +20,35 @@ func _init(game: Node2D) -> void:
 
 func _screen_to_world(screen_pos: Vector2) -> Vector2:
 	return g.get_canvas_transform().affine_inverse() * screen_pos
+
+## Guarda onde ele esta sendo visto: e para la que o dedo vai.
+func remember_mage() -> void:
+	trail.append(g.get_canvas_transform() * (g.player.pos + Vector2(0, -13.5)))
+	if trail.size() > SEEN:
+		trail.pop_front()
+
+## No ar ele cai e a tela desliza: quando o dedo chega, ele ja saiu dali. Vale ter
+## tocado onde ele apareceu ha pouco. Caixa, inimigo e tiro debaixo do dedo vem antes.
+func _caught_in_air(screen_pos: Vector2) -> bool:
+	if not g.blocks.on() or g.player.grounded or _on_thing(_screen_to_world(screen_pos)):
+		return false
+	var reach: float = CATCH * g.get_canvas_transform().get_scale().x
+	for at in trail:
+		if at.distance_to(screen_pos) <= reach:
+			return true
+	return false
+
+func _on_thing(at: Vector2) -> bool:
+	for b in g.block_objects.boxes:
+		if at.distance_to(b.pos + Vector2(0, -10)) < 20.0:
+			return true
+	for e in g.enemies:
+		if not e.dead and at.distance_to(e.pos + Vector2(0, -e.size.y * 0.5)) < maxf(20.0, e.size.y * 0.6):
+			return true
+	for s in g.projectiles:
+		if at.distance_to(s.pos) < 20.0:
+			return true
+	return false
 
 func _touch_ui_hit(screen_pos: Vector2) -> bool:
 	# Toques nos botoes/analogico nao viram arrasto de portal.
@@ -150,8 +182,12 @@ func _pointer_down(id: int, screen_pos: Vector2) -> void:
 		mode = "blue"
 	elif g.portals.orange.active and world.distance_to(g.portals.orange.pos) <= 38.0:
 		mode = "orange"
+	var on_top: bool = g.blocks.on() and world.distance_to(g.player.pos + Vector2(0, -13.5)) <= 25.0
+	if not on_top and _caught_in_air(screen_pos):
+		on_top = true
+		world = g.player.pos + Vector2(0, -13.5) # como se o dedo tivesse chegado a tempo
 	g.drag = {"id": id, "start": world, "current": world, "screen": screen_pos, "pressed_at": screen_pos, "moved": false, "mode": mode,
-		"on_top": g.blocks.on() and world.distance_to(g.player.pos + Vector2(0, -13.5)) <= 25.0}
+		"on_top": on_top}
 
 func _pointer_move(id: int, screen_pos: Vector2) -> void:
 	if id == g.joy_touch_id:

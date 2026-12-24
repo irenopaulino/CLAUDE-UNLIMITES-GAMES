@@ -3,7 +3,8 @@ extends RefCounted
 ## esta na tela, dos dois lados, com o mago no meio. Por isso ela nunca precisa
 ## escolher um lado: virar, no chao ou no ar, nao mexe um pixel.
 ##   1. o lugar dela depende so de onde o mago esta, nunca de para onde olha;
-##   2. anda por mola, sem cortar; parada enquanto ele arrasta um portal;
+##   2. anda por mola, sem cortar; parada enquanto ele arrasta um portal,
+##      menos depois de atravessar: ai ela corre ate ele, com ou sem dedo na tela;
 ##   3. altura fixa: a sala inteira cabe na tela.
 
 const LOOK := 0.8           # segundos parada mostrando; o jogo nao para
@@ -12,6 +13,8 @@ const VIEW_MIN := 640.0     # largura de mundo na tela: 320 para cada lado
 const REST := 12.0          # passinho menor que isto nao mexe na camera
 const EASE := 0.25          # mola: segundos para quase chegar
 const MAX_SPEED := 1100.0
+const CHASE_EASE := 0.09    # depois do portal: o mago volta ao meio antes do arrasto seguinte
+const CHASE_SPEED := 4000.0
 const CUT := 420.0          # morte longe do comeco: corta, nao atravessa a sala
 const DRAG_EDGE := 40.0     # arrastando, so anda se o mago for sair da tela
 const BOTTOM := 290.0       # mundo que aparece no pe da tela
@@ -21,6 +24,7 @@ var g: Node2D
 var speed := 0.0
 var rest_x := 0.0
 var look_x := 0.0
+var chase := false          # correndo atras dele depois do portal
 var away := false          # indo mostrar ou voltando
 var look_t := 0.0           # segundos que faltam mostrando o que a alavanca fez
 var look_left := 0.0        # e o limite, contando a viagem
@@ -35,6 +39,7 @@ func half() -> float:
 ## Comeco de sala: ja nasce no lugar.
 func snap() -> void:
 	speed = 0.0
+	chase = false
 	look_t = 0.0
 	away = false
 	rest_x = g.player.pos.x
@@ -46,6 +51,7 @@ func jump() -> void:
 	look_t = 0.0
 	away = false
 	rest_x = g.player.pos.x
+	chase = true
 	if absf(target() - g.cam_x) > CUT:
 		snap()
 
@@ -86,7 +92,9 @@ func update(delta: float) -> void:
 			return
 	g.cam_y = _height()
 	rest_x = clampf(rest_x, x - REST, x + REST)
-	if not g.drag.is_empty() and absf(x - g.cam_x) < half() - DRAG_EDGE:
+	if chase and absf(target() - g.cam_x) < 4.0:
+		chase = false
+	if not chase and not g.drag.is_empty() and absf(x - g.cam_x) < half() - DRAG_EDGE:
 		speed *= exp(-delta * 16.0) # freia macio e espera o arrasto
 		g.cam_x += speed * delta
 		return
@@ -102,10 +110,12 @@ func _height() -> float:
 
 ## Mola criticamente amortecida: acelera e freia macio, sem passar do ponto.
 func _spring(goal: float, delta: float) -> void:
-	var w := 2.0 / EASE
+	var ease := CHASE_EASE if chase else EASE
+	var top := CHASE_SPEED if chase else MAX_SPEED
+	var w := 2.0 / ease
 	var k := w * delta
 	var decay := 1.0 / (1.0 + k + 0.48 * k * k + 0.235 * k * k * k)
-	var off := clampf(g.cam_x - goal, -MAX_SPEED * EASE, MAX_SPEED * EASE)
+	var off := clampf(g.cam_x - goal, -top * ease, top * ease)
 	var aim: float = g.cam_x - off
 	var push := (speed + w * off) * delta
 	speed = (speed - w * push) * decay

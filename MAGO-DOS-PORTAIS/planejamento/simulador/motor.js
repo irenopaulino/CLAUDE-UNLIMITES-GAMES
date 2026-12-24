@@ -92,7 +92,9 @@
   }
   const perto = (v, a, p) => v < a ? Math.min(a, v + p) : Math.max(a, v - p);
   // portal_system.gd _check_portal_for: sai no outro portal com a mesma velocidade
-  function sai(e, ox, oy, sol, projetil) {
+  // mago: subir gasta a queda (portal_system.gd _climb)
+  function sai(e, ox, oy, sol, projetil, mago) {
+    const sobe = e.y - (e.a || 0) / 2 - oy; if (mago && e.vy > 0 && sobe > 0) e.vy = Math.sqrt(Math.max(0, e.vy * e.vy - 2 * G * sobe));
     const v = Math.hypot(e.vx, e.vy); let dx = v > 20 ? e.vx / v : (e.face || 1), dy = v > 20 ? e.vy / v : 0;
     const vel = projetil ? Math.max(150, Math.min(420, v)) : Math.min(v, 420), meio = projetil ? 0 : e.a / 2;
     let achou = null;

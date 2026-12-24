@@ -83,6 +83,8 @@ func _replay(s: Dictionary) -> float:
 		if g.blocks.index != index or g.state != "playing":
 			break
 		worst = maxf(worst, p.pos.distance_to(Vector2(a[-2], a[-1])))
+	if g.blocks.index == index and g.state == "playing": # o ultimo portal ja da na porta: um passo para ela contar
+		_frame(4)
 	g.joy_x = 0.0
 	var r: Dictionary = g.save.get_value("blocos", s.cod, {})
 	_check(g.blocks.index != index or g.state != "playing", "%s: nao chegou na saida" % s.cod)

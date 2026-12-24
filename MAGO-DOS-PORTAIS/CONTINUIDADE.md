@@ -69,6 +69,10 @@ fica em cima; andando, para na beira (`hold_on_raft` em `block_objects.gd`). `va
 Na travessia da lava o pouso tem de caber na tela de onde se pula, com UM portal:
 5.4B e 5.4C encurtaram por isso. A fresta da alavanca puxa a mira (`slit_near`).
 `simulador/passa_54b.gd` joga a 5.4B por toques com erro de gente (ERRO=3: 68/80).
+Pegar no ar (V31): fase 5, D1 e D5 dao TRES portais no ar; as outras, um. Subir pelo portal gasta a queda
+(`_climb`), a camera corre atras dele mesmo com o dedo arrastando (`chase`) e o toque vale onde ele
+apareceu ha 0,17 s (`SEEN`, `CATCH`). E para ser possivel com treino, nao facil: `simulador/pega_no_ar.gd`
+mede 3 seguidas em 94% treinado, 46% medio, 0% iniciante. Nao afrouxar.
 
 Contorno dourado = da para usar (caixa, bau, alavanca, lacre, gancho, placa). Sai do
 proprio desenho (`_rim` em `block_art.gd`) e apaga depois de usado. Cenario nunca usa.

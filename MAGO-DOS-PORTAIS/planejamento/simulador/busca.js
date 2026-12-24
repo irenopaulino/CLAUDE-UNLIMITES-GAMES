@@ -8,7 +8,7 @@ function memoria() {
   if (X) { BITS.fill(0); return; }
   X = new Float32Array(LIM); Y = new Float32Array(LIM); VX = new Float32Array(LIM); VY = new Float32Array(LIM); CO = new Float32Array(LIM); PC = new Float32Array(LIM);
   FL = new Uint8Array(LIM); PAI = new Int32Array(LIM); RA = new Uint8Array(LIM); AC = new Int32Array(LIM); TE = new Int32Array(LIM);
-  BITS = new Uint8Array(Math.ceil(NX * NY * 5 * 37 * 48 / 8));
+  BITS = new Uint8Array(Math.ceil(NX * NY * 5 * 37 * 64 / 8));
 }
 function consertaSaida(m, sol) {   // correcao do bug: nunca sair enterrado no piso nem no teto
   for (const r of sol) {
@@ -25,12 +25,12 @@ function explora(s, cfg, opts) {
   memoria();
   const sol = M.solidos(s, cfg), cor = M.cortes(s, cfg, false), alvo = o.alvo || (m => m.x > s.larg - 28);
   const alvos = []; for (let x = 20; x < s.larg - 10; x += 20) for (let y = 38; y <= 218; y += 18) if (!M.dentro(x, y, sol, 7)) alvos.push([x, y]);
-  // flags: 1 chao, 2 pulo no ar, 4.. cargas (0-2)
+  // flags: 1 chao, 2 pulo no ar, 4.. cargas (0-3)
   let n = 0, fim = -1, camFim = -1;
   const pontos = [], temPonto = new Set();
   const anota = (x, y, ch, i) => { const k = Math.round(x / 24) * 200 + Math.round((y + 40) / 24) * 4 + ch * 2 + (FL[i] >> 2 ? 1 : 0); if (!temPonto.has(k)) { temPonto.add(k); pontos.push([x, y, RA[i], ch, VX[i], VY[i], FL[i]]); } };
   function poe(x, y, vx, vy, co, pc, fl, pai, ac, te) {
-    const k = ((((Math.round(x / CX) * NY + Math.max(0, Math.min(NY - 1, Math.round((y + 10) / CY)))) * 5 + Math.max(-2, Math.min(2, Math.round(vx / 130))) + 2) * 37 + Math.max(0, Math.min(36, Math.round((vy + 540) / 30)))) * 48 + (fl & 1) + (fl & 2) + (fl >> 2) * 4 + (co > 0.05 ? 12 : 0) + (pc > 0.2 ? 24 : 0));
+    const k = ((((Math.round(x / CX) * NY + Math.max(0, Math.min(NY - 1, Math.round((y + 10) / CY)))) * 5 + Math.max(-2, Math.min(2, Math.round(vx / 130))) + 2) * 37 + Math.max(0, Math.min(36, Math.round((vy + 540) / 30)))) * 64 + (fl & 1) + (fl & 2) + (fl >> 2) * 4 + (co > 0.05 ? 16 : 0) + (pc > 0.2 ? 32 : 0));
     const b = k >> 3, z = 1 << (k & 7); if (BITS[b] & z || n >= LIM) return -1; BITS[b] |= z;
     X[n] = x; Y[n] = y; VX[n] = vx; VY[n] = vy; CO[n] = co; PC[n] = pc; FL[n] = fl; PAI[n] = pai; RA[n] = pai < 0 ? -1 - pai : RA[pai]; AC[n] = ac; TE[n] = te; return n++;
   }
@@ -71,7 +71,7 @@ function explora(s, cfg, opts) {
         const kc = (((j * 3 + sx) * 8 + sy) * 3 + novo) * 2 + ar; if (chegou.has(kc)) continue;
         const ax = alvos[j][0], ay = alvos[j][1], d2 = (ax - cx) * (ax - cx) + (ay - Y[i] + 16) * (ay - Y[i] + 16);
         if (d2 > M.ALCANCE * M.ALCANCE || d2 < 1600 || !M.linhaLivre(cx, cy, ax, ay, cr)) continue;
-        m.x = cx; m.y = Y[i]; m.vx = VX[i]; m.vy = VY[i]; m.face = VX[i] < 0 ? -1 : 1; M.sai(m, ax, ay, sol); consertaSaida(m, sol);
+        m.x = cx; m.y = Y[i]; m.vx = VX[i]; m.vy = VY[i]; m.face = VX[i] < 0 ? -1 : 1; M.sai(m, ax, ay, sol, false, true); consertaSaida(m, sol);
         if (!M.cabe(m, sol) || perigo(m, s)) continue; chegou.add(kc);
         const z = poe(m.x, m.y, m.vx, m.vy, 0, M.PCD, (fl & 2) + novo * 4, i, 100 + j, TE[i] + 1); if (z >= 0) anota(m.x, m.y, 0, z);
       }

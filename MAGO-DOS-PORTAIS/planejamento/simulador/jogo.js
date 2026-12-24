@@ -68,7 +68,7 @@
       if (e.dentro) { if (db > 38 && dl > 38) e.dentro = false; return false; }
       if (e.pcd > 0 || Math.min(db, dl) > M.RAIO) return false;
       const para = db <= M.RAIO ? P.o : P.b, v = { x: e.x, y: e.y, vx: e.vx, vy: e.vy, face: e.face, a: e.a, l: e.l };
-      M.sai(v, para[0], para[1], this.sol, proj); if (proj && !this.vista(para[0], para[1], v.x, v.y)) { v.x = para[0]; v.y = para[1]; }
+      M.sai(v, para[0], para[1], this.sol, proj, e === this.m); if (proj && !this.vista(para[0], para[1], v.x, v.y)) { v.x = para[0]; v.y = para[1]; }
       if (!proj) {
         for (const r of this.sol) { if (!(v.x - v.l / 2 < r.x + r.l && v.x + v.l / 2 > r.x && v.y > r.y && v.y - v.a < r.y + r.a)) continue; if (v.y - r.y < 22) v.y = r.y; else if (r.y + r.a - (v.y - v.a) < 22) v.y = r.y + r.a + v.a + 0.1; }
         if (!M.cabe(v, this.sol)) { e.pcd = 0.3; this.ev.push("naocabe"); return false; }
