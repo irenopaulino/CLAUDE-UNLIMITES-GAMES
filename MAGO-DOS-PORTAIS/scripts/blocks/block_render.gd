@@ -10,8 +10,9 @@ const DANGER := Color("#ff2a44")
 const BONE := Color("#ebdccf")
 const MAGIC := Color("#56d4f0")
 const PURPLE := Color("#52349a")
-const DEEP := Color("#251736")       # fundo da lava
+const DEEP := Color("#3d1115")       # fundo da lava
 const USE := Color("#ffcf4a")         # contorno dourado = da para usar
+const HOT := [Color("#fff2c4"), Color("#ffcf4a"), Color("#e0502f"), Color("#8b1c2d")]
 const SLIDE := 1500.0                # px por segundo: a grade ja abriu, isto e so o desenho
 const FALL := 1300.0
 const FAR := 320.0                   # peca fora da tela de quem abre: mostra a marca
@@ -69,6 +70,7 @@ func draw_room() -> void:
 	for h in room.buracos:
 		if h[2] == "lava":
 			_lava(h[0], h[1], maxf(bottom, 292.0))
+			_embers(h[0], h[1])
 	for i in range(room.pisca.size()):
 		var left := fposmod(-g.room_time, g.blocks.BLINK)
 		var flick: bool = left < 0.3 and int(g.elapsed * 20.0) % 2 == 0 # vai trocar
@@ -98,6 +100,20 @@ func _lava(from: float, to: float, bottom: float) -> void:
 		x += wide
 	if bottom > 292.0:
 		_box(DEEP, from, 292, to - from, bottom - 292.0)
+
+## Fagulhas que sobem da lava, balancam e esfriam. So conta do relogio: nada para guardar.
+func _embers(from: float, to: float) -> void:
+	var first := int(maxf(from + 4.0, g.cam_x - g.view_w * 0.5) / 13.0)
+	var last_one := int(minf(to - 4.0, g.cam_x + g.view_w * 0.5) / 13.0)
+	for i in range(first + 1, last_one):
+		var luck := fposmod(sin(i * 12.9898) * 43758.5453, 1.0)
+		var age := fposmod(g.elapsed * (0.28 + luck * 0.30) + luck * 7.0, 1.0)
+		if age > 0.92:
+			continue
+		var x := i * 13.0 + luck * 9.0 + sin(age * 9.0 + i) * (2.0 + age * 5.0)
+		var y := 246.0 - age * (38.0 + luck * 70.0)
+		var size := 2.0 if luck > 0.6 and age < 0.4 else 1.0
+		_box(HOT[mini(int(age * 4.0), 3)], roundf(x), roundf(y), size, size)
 
 func _chase(front: float) -> void:
 	var west: float = g.cam_x - g.view_w * 0.5 - 20.0

@@ -6,7 +6,7 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
 C=dict(D='251736',K='1c1024',R='60121d',r='8b1c2d',S='bd3e3c',s='ec847c',G='214f22',g='3e723e',H='6f964d',h='a0bb53',M='2f2f52',m='4d5a86',N='8696c0',n='b9cbe0',E='f2faf8',
  B='5b4d84',b='b8aed2',C='ebdccf',c='fff8e6',O='6a2c30',o='c8701f',Y='ffcf4a',P='141830',W='262a42',Z='3e4262',w='565b7e',x='8a8fb0',t='c8cde4',e='e0502f',f='fff2c4',q='ff2a44',
  u='33246c',v='4a2c86',U='8250c6',i='c48ae4',a='1d74a4',A='56d4f0',z='b4e6f2')
-C.update({'1':'472d1c','2':'714b34','3':'976f4c','4':'cfa06e','5':'502a38','6':'945634','7':'dba04e','8':'ffcf4a'})
+C.update({'#':'3d1115','1':'472d1c','2':'714b34','3':'976f4c','4':'cfa06e','5':'502a38','6':'945634','7':'dba04e','8':'ffcf4a'})
 RGB={k:tuple(int(v[j:j+2],16) for j in(0,2,4))+(255,) for k,v in C.items()}
 def quadro(w,h): return [['.']*w for _ in range(h)]
 def poe(q,t,x,y):
@@ -377,26 +377,26 @@ def crosta(q,w,h,em,folga,quente,topo=lambda x:0,py=None):
         for x in range(w):
             if y<topo(x): continue
             v,k,sorte=em(x,y); fg=folga(x,y); t=quente(x,y)
-            if sorte<.24 and t:                             # poca aberta: massa viva, com veio que corre deitado
-                q[y][x]=('oer' if t==2 else 'eer')[0 if (x//3+y*5+k)%11<4 and y%4==k%4 else 1 if v>1 else 2]; continue
+            if sorte<.30 and t:                             # poca aberta: massa viva, com veio que corre deitado
+                q[y][x]=('fYo' if t==2 else 'Yeo')[0 if (x//3+y*5+k)%11<4 and y%4==k%4 else 1 if v>1 else 2]; continue
             if v>fg: dono[y][x]=k; continue
-            q[y][x]=('Yoe' if v<fg*.45 else 'oer')[2-t] if t else 'r' if v<fg*.45 else 'R'
+            q[y][x]=(('fYo' if v<fg*.35 else 'Yoe' if v<fg*.75 else 'oer')[2-t])   # miolo quase branco, esfria para a pedra
     for y in range(h):
         for x in range(w):
             k=dono[y][x]
             if k is None: continue
             viz=lambda i,j: dono[(y+j)%h if py else min(h-1,max(0,y+j))][(x+i)%w]
             borda=any(viz(i,j)!=k for i,j in((1,0),(-1,0),(0,1),(0,-1)))
-            q[y][x]='D' if borda else 'O' if viz(0,-2)!=k and (x*5//7+k)%6 else 'R' if viz(0,2)!=k else '5'
+            t=quente(x,y); q[y][x]=('S' if t==2 else 'e' if t else 'r') if borda else 'r' if t and (viz(0,2)!=k or viz(0,-2)!=k) and (x*5//7+k)%6 else 'R' if t else '5'   # em brasa na beirada, sem linha escura
 def lava(f,w=128,h=48):
     q=quadro(w,h); em=placas(w,h,4); b=f*math.pi/2
     topo=lambda x:2+round(1.3*math.sin(x/w*8*math.pi+b))
-    crosta(q,w,h,lambda x,y:em(x,y-round(.8*math.sin(x/w*2*math.pi+b))),lambda x,y:max(.7,2.6-y*.055)+.35*math.sin(x/w*4*math.pi-b),lambda x,y:2 if y<13 else 1 if y<27 else 0,topo)
-    ret(q,0,h-3,w,h,'D')                                    # dali para baixo e so pedra fria
+    crosta(q,w,h,lambda x,y:em(x,y-round(.8*math.sin(x/w*2*math.pi+b))),lambda x,y:max(1.3,3.4-y*.05)+.35*math.sin(x/w*4*math.pi-b),lambda x,y:2 if y<19 else 1 if y<36 else 0,topo)
+    ret(q,0,h-2,w,h,'#')
     for x in range(w):                                      # a pele quente de cima: e aqui que mata
         t=topo(x)
-        for i,c in enumerate('fYYoo'): q[t+i][x]=c
-        if (x//5+f)%4==0: q[t+5][x]='o'
+        for i,c in enumerate('ffYYYo'): q[t+i][x]=c
+        if (x//5+f)%4==0: q[t+6][x]='o'
     for x0,fase in((22,0),(71,2),(108,1)):                  # bolha que incha e estoura
         k=(f+fase)%4; t=topo(x0)
         if k==1: ret(q,x0-1,t-1,x0+2,t,'Y')
@@ -407,17 +407,17 @@ salva('lava',[lava(f) for f in range(4)])
 _corpo=placas(128,96,9,96)
 def corpo_lava(f,w=128,h=96):
     q=quadro(w,h); b=f*math.pi/2
-    crosta(q,w,h,_corpo,lambda x,y:1.5+.4*math.sin(x/w*4*math.pi-b),lambda x,y:1,py=96); return q
+    crosta(q,w,h,_corpo,lambda x,y:2+.5*math.sin(x/w*4*math.pi-b),lambda x,y:1,py=96); return q
 def parede_lava(f,w=128,h=96):
     """a mesma crosta, que abre e esquenta perto da frente"""
     q=quadro(w,h); b=f*math.pi/2
     borda=lambda y:w-7+round(4*math.sin(y/h*4*math.pi+b)+2*math.sin(y/h*10*math.pi-b))
-    crosta(q,w,h,_corpo,lambda x,y:1.5+.4*math.sin(x/w*4*math.pi-b)+max(0,(x-76)*.06),lambda x,y:2 if x>98 else 1,py=96)
+    crosta(q,w,h,_corpo,lambda x,y:2+.5*math.sin(x/w*4*math.pi-b)+max(0,(x-76)*.06),lambda x,y:2 if x>88 else 1,py=96)
     for y in range(h):
         for x in range(w):
             d=borda(y)-1-x
             if d<0: q[y][x]='.'
-            elif d<9: q[y][x]='fYYYoooee'[d]
+            elif d<9: q[y][x]='ffYYYYooo'[d]
     return q
 salva('lava-corpo',[corpo_lava(f) for f in range(4)]); salva('lava-frente',[parede_lava(f) for f in range(4)])
 # icones do que fere cada inimigo

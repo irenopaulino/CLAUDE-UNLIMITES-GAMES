@@ -68,6 +68,15 @@ func refresh(room: Dictionary) -> void:
 	if room.persegue > 0.0:
 		_add(Vector2(o.lava_x, 150), 190.0, 1.0 + 0.08 * flicker(now, 3.0), LAVA)
 		_glow(Vector2(o.lava_x, 140), 60.0, 0.5, Color(1.0, 0.45, 0.10), 2.2)
+	for h in room.buracos: # a lava clareia a parede, a borda e quem passa por cima; o calor anda em ondas
+		if h[2] != "lava":
+			continue
+		var x: float = h[0] + 24.0
+		while x < h[1] - 8.0:
+			var wave := flicker(now * 0.35, x * 0.11)
+			_glow(Vector2(x, 252), 104.0, 0.42 + 0.05 * wave, Color(1.0, 0.36, 0.06), 1.0)
+			_glow(Vector2(x, 249), 38.0, 0.40 + 0.08 * wave, Color(1.0, 0.58, 0.14), 0.7)
+			x += 32.0
 	for p in g.projectiles:
 		if p.friendly:
 			_add(p.pos, 56.0, 0.7, BLUE)
