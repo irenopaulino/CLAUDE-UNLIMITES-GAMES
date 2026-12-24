@@ -28,6 +28,8 @@ var hits := 0
 var clock := 0.0            # tempo real na sala, contando mira lenta e mortes
 var cause := "inimigo"      # quem deu o golpe, para o resultado
 var safe_t := 0.0
+var airborne := false
+var drift := true           # inercia no ar ao soltar o direcional (em teste, troca na pausa)
 var found: Dictionary = {}  # baus e segredos ja pegos na sala
 var locked_msg := 0.0
 var held_dir := 0.0
@@ -192,8 +194,9 @@ func after_player(delta: float) -> void:
 		g.drag.current = g.input._screen_to_world(g.drag.screen)
 	if g.drag.get("on_mage", false): # o azul acompanha o mago: caindo, ele sempre abre nele
 		g.drag.start = p.pos + Vector2(0, -14)
-	if p.grounded and not g.portals.blue.active:
+	if p.grounded and (airborne or not g.portals.blue.active): # pousou, recarregou
 		charges = max_charges
+	airborne = not p.grounded
 	if p.pos.y > FLOOR + 14.0 and (p.pos.y > 340.0 or over_hole(p.pos.x, 8.0, "espinho")
 			or over_hole(p.pos.x, 8.0, "lava")):
 		_trap()

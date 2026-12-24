@@ -49,6 +49,8 @@ func _update_player(delta: float) -> void:
 		g.player.vel.x = axis * 150.0
 	elif axis != 0.0 and absf(g.player.vel.x) <= 155.0:
 		g.player.vel.x = axis * 150.0
+	elif axis == 0.0 and g.blocks.on() and not g.blocks.drift and absf(g.player.vel.x) <= 155.0:
+		g.player.vel.x = move_toward(g.player.vel.x, 0.0, 1500.0 * delta) # soltou no ar, parou
 	elif axis != 0.0:
 		var against = signf(g.player.vel.x) != signf(axis)
 		g.player.vel.x = move_toward(g.player.vel.x, axis * 150.0, (1600.0 if against else 700.0) * delta)

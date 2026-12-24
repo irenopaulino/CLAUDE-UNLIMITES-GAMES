@@ -59,8 +59,8 @@
     abre(a, l) {
       const m = this.m; if (!m.chao && m.cargas <= 0) { this.ev.push("semcarga"); return false; }
       const p = this.par(a, l); if (!p.livre) { this.ev.push("corta"); return false; }
-      m.cargas = m.chao ? this.maxCargas - 1 : m.cargas - 1; this.P = { b: p.b, o: p.o, v: M.VIDA_PORTAL }; m.dentro = false;
-      for (const e of this.quem) e.dentro = false; for (const c of this.caixas) c.dentro = false; this.ev.push("portal"); return true;
+      m.cargas = m.chao ? this.maxCargas - 1 : m.cargas - 1; this.P = { b: p.b, o: p.o, v: M.VIDA_PORTAL }; m.dentro = false; m.pcd = 0;
+      for (const e of this.quem.concat(this.caixas)) { e.dentro = false; e.pcd = 0; } this.ev.push("portal"); return true;
     }
     cruza(e, proj) {
       const P = this.P; e.pcd = Math.max(0, (e.pcd || 0) - DT); if (!P) { e.dentro = false; return false; }
@@ -109,7 +109,7 @@
       if (this.P && (this.P.v -= DT) <= 0) this.P = null;
       let sol = this.sol;
       if (this.caixas.length) { sol = sol.slice(); for (const k of this.caixas) if (m.y <= k.y - 19 && m.vy >= 0) sol.push({ x: k.x - 10, y: k.y - 20, l: 20, a: 20 }); }
-      const antes = m.chao; M.passo(m, c.eixo || 0, !!c.pulo, sol, s.larg, this.P ? m.cargas : this.maxCargas); if (antes && !m.chao && m.vy < -200) this.ev.push("pulo");
+      const antes = m.chao; M.passo(m, c.eixo || 0, !!c.pulo, sol, s.larg, this.P && !this.noAr ? m.cargas : this.maxCargas); this.noAr = !m.chao; if (antes && !m.chao && m.vy < -200) this.ev.push("pulo");
       this.cruza(m);
       const bur = (s.buracos || []).find(b => m.x > b[0] - 8 && m.x < b[1] + 8);
       if (m.y > C + 14 && (m.y > 340 || bur && bur[2] !== "fosso")) this.fere(true);

@@ -99,8 +99,11 @@ func _place_pair(start: Vector2, end: Vector2) -> bool:
 	g.player.portal_inside = false
 	for e in g.enemies:
 		e.portal_inside = false
-	for b in (g.block_objects.boxes if g.blocks.on() else []):
-		b.portal_inside = false
+	if g.blocks.on(): # par novo pega na hora: a espera e so contra o vaivem no mesmo par
+		g.player.portal_cd = 0.0
+		for e in g.enemies + g.block_objects.boxes:
+			e.portal_inside = false
+			e.portal_cd = 0.0
 	g.audio.sfx("portal")
 	g.shake = maxf(g.shake, 1.2)
 	if g.tutorial_step == 0:

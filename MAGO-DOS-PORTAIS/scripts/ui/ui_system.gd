@@ -234,11 +234,15 @@ func _show_block_pause(place: int = -1) -> void:
 	_row_button(row, "Refazer a sala", func() -> void:
 		g.blocks.load_room(g.blocks.index)
 		_resume_game(), 150.0)
-	_block_result_row()
+	_block_result_row(true)
 	resume.grab_focus()
 
-func _block_result_row() -> void:
+func _block_result_row(paused: bool = false) -> void:
 	var row := _button_row()
+	if paused:
+		_row_button(row, "Inércia: %s" % ("sim" if g.blocks.drift else "não"), func() -> void:
+			g.blocks.drift = not g.blocks.drift
+			_show_block_pause(), 100.0)
 	_row_button(row, "Copiar resultado", func() -> void:
 		var text: String = "Mago dos Portais, Fase 1 em blocos\n" + g.blocks.report()
 		if OS.has_feature("web") and JavaScriptBridge.get_interface("window").mostraResultado != null:
@@ -246,7 +250,7 @@ func _block_result_row() -> void:
 		else:
 			DisplayServer.clipboard_set(text)
 		g.audio.sfx("gem"), 150.0)
-	_row_button(row, "Menu", _show_title, 150.0)
+	_row_button(row, "Menu", _show_title, 80.0 if paused else 150.0)
 
 func _show_block_end() -> void:
 	_set_state("blockend")
