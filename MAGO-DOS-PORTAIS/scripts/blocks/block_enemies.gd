@@ -150,7 +150,7 @@ func kill(e: Dictionary) -> void:
 		e.pos = e.home
 		e.vel = Vector2.ZERO
 		e.portal_inside = false
-		g.ui._show_message("O goblin voltou para o lugar dele.", 1.8)
+		g.ui._show_message("O %s voltou para o lugar dele." % ("cultista" if e.kind == "cultist" else "goblin"), 1.8)
 		return
 	g.enemies_sys._damage_enemy(e, 9999.0, Vector2.ZERO)
 

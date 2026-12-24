@@ -160,7 +160,8 @@ func _back_to_button() -> void:
 			continue
 		var x: float = room.grade[w.rest.gate] + 6.0
 		var side := signf(w.rest.pos.x - x)
-		if (w.pos.x - x) * side < 0.0 or ((g.player.pos.x - x) * side > 22.0):
+		var locked_in: bool = side > 0.0 and w.pos.x < x and g.player.pos.x > x + 22.0 and not gates[w.rest.gate]
+		if not locked_in and ((w.pos.x - x) * side < 0.0 or (g.player.pos.x - x) * side > 22.0):
 			w.erase("rest") # passou junto com o mago, ou o mago esta do lado do botao
 		elif not gates[w.rest.gate]:
 			w.pos = w.rest.pos
@@ -217,7 +218,7 @@ func hazards(delta: float) -> bool:
 	var pos: Vector2 = g.player.pos
 	for f in g.blocks.room.fogo:
 		if fire_on(f) and absf(pos.x - f[0]) < 17.0 and pos.y > 132.0:
-			g.blocks.cause = "fogo"
+			g.blocks.cause = "fogo" if g.player.invuln <= 0.0 else g.blocks.cause
 			g.player_ctl._damage_player(1.0, Vector2(-g.player.face * 150.0, -150.0))
 	var speed: float = g.blocks.room.persegue
 	if speed > 0.0:

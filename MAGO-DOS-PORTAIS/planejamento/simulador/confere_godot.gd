@@ -2,6 +2,7 @@ extends SceneTree
 ## Joga no jogo de verdade as solucoes que o verificador achou (solucoes.json)
 ## e confere cada regra das salas em blocos.
 ## godot --headless --path . -s planejamento/simulador/confere_godot.gd
+## MACACO=20 joga 20 rodadas de entradas aleatorias em vez de 1 (cada rodada a mais leva uns 25 s).
 const DT := 1.0 / 60.0
 var g: Node2D
 var n := 0
@@ -379,7 +380,200 @@ func _rules() -> void:
 	g.input_lock = 0.0
 	g._physics_process(DT)
 	_check(g.freeze == 0.0, "o golpe parou o jogo")
+	_bars()
+	_locked_in()
+	_small_ones()
+	_monkey(int(OS.get_environment("MACACO")) if OS.has_environment("MACACO") else 1)
 	# voltar ao jogo antigo devolve a vida antiga
 	g.rooms._reset_run()
 	_check(not g.blocks.on() and g.player.hp == 100.0 and g.solids.size() == 17, "sala antiga mudou")
 	fails.pop_front()
+
+## Encostado numa grade fechada ou runa acesa, clicar em cima dela e arrastar nao
+## pode levar o mago para o outro lado.
+func _bars() -> void:
+	var leaks: Array[String] = []
+	var tried := 0
+	for r in g.blocks.Data.ROOMS:
+		_room(r.cod)
+		var bars: Array = r.grade.map(func(x: float) -> Rect2: return g.block_objects.gate_rect(x))
+		bars.append_array(r.runa.map(func(v: Array) -> Rect2: return g.blocks.rect(v)))
+		for bar in bars:
+			for side in [-1.0, 1.0]:
+				for y in [232.0, 190.0, 150.0]:
+					var at := Vector2(bar.position.x - 7.6 if side < 0.0 else bar.end.x + 7.6, y)
+					if at.x < 12.0 or at.x > r.width - 20.0 or not bar.grow(9.0).has_point(at + Vector2(0, -13.5)):
+						continue
+					_room(r.cod)
+					g.enemies.clear()
+					g.player.pos = at
+					g.player.grounded = y == 232.0
+					if not g.portal._fits(at, g.player.size):
+						continue
+					tried += 1
+					var from := at + Vector2(-side * 22.0, -13.5)
+					var to := from + Vector2(-side * 90.0, -40.0)
+					g.input._pointer_down(3, _screen(from))
+					g.input._pointer_move(3, _screen(to))
+					g.input._pointer_up(3, _screen(to))
+					var name := "%s x=%d" % [r.cod, bar.position.x]
+					if (g.player.pos.x - bar.get_center().x) * side < 0.0 and name not in leaks \
+							and g.blocks.line_cut(at + Vector2(0, -13.5), g.portals.blue.pos):
+						leaks.append(name)
+	_check(tried > 200, "o teste das barreiras nao rodou: %d" % tried)
+	_check(leaks.is_empty(), "o clique atravessou %d grades/runas fechadas: %s" % [leaks.size(), leaks])
+
+## Placa do lado de dentro: jogou o peso para fora, a grade fechou com ele dentro.
+func _locked_in() -> void:
+	var o = g.block_objects
+	for t in [["3.5B", 725], ["D6", 575], ["4.3B", 685]]:
+		for guard in [true, false]:
+			_room(t[0])
+			var x: float = g.blocks.room.grade[0]
+			var w: Dictionary = g.enemies[0] if guard else o.boxes[0]
+			if guard:
+				o.boxes[0].pos = Vector2(60, 232)
+			else:
+				g.enemies[0].pos = Vector2(100, 232)
+			w.pos = Vector2(t[1], 176)
+			w.vel = Vector2.ZERO
+			g.player.pos = Vector2(x + 90.0, 232)
+			g.player.invuln = 99.0
+			_frame(4)
+			var name := "%s, %s" % [t[0], "guarda" if guard else "caixa"]
+			_check(o.gates[0], name + ": o peso na placa nao abriu a grade")
+			_check(g.portal._place_pair(w.pos + Vector2(0, -10), Vector2(x - 60.0, 200)), name + ": portal recusado")
+			_frame(120)
+			_check(o.gates[0] or w.pos.x > x, name + ": o mago ficou trancado sem peso")
+
+func _small_ones() -> void:
+	# o celular cancelou o toque (ligacao, gesto do sistema): nao e soltar
+	_room("2.1")
+	g.input._pointer_down(4, _screen(g.player.pos + Vector2(60, -60)))
+	g.input._pointer_move(4, _screen(g.player.pos + Vector2(160, -90)))
+	var ev := InputEventScreenTouch.new()
+	ev.index = 4
+	ev.position = _screen(g.player.pos + Vector2(160, -90))
+	ev.canceled = true
+	g.input._input(ev)
+	_check(not g.portals.blue.active and g.drag.is_empty(), "toque cancelado pelo aparelho abriu portal")
+	g.touch_ui_wanted = false
+	g.ui._update_touch_visibility()
+	# fogo encosta em mago protegido e depois um inimigo acerta: o golpe e do inimigo
+	_room("5.2")
+	var f: Array = g.blocks.room.fogo[0]
+	g.player.pos = Vector2(f[0], 232)
+	g.room_time = f[1] - f[3] + 0.1
+	g.player.invuln = 9.0
+	g.block_objects.hazards(DT)
+	g.player.invuln = 0.0
+	g.player_ctl._damage_player(1.0, Vector2.ZERO)
+	_check(not g.blocks.where.has("fogo"), "golpe de inimigo contado como fogo")
+	# o cultista de peso tem nome proprio
+	_room("4.3B")
+	g.block_enemies.kill(g.enemies[0])
+	_check(not g.message.contains("goblin"), "4.3B: o recado chamou o cultista de goblin")
+
+## Entradas aleatorias (sempre as mesmas) em todas as salas, do comeco de cada uma.
+func _monkey(rounds: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	for turn in rounds:
+		for i in g.blocks.Data.ROOMS.size():
+			rng.seed = turn * 100 + i
+			var what := _monkey_room(i, rng, 1000 if turn == 0 else 3000)
+			_check(what == "", "macaco, rodada %d, %s: %s" % [turn, g.blocks.Data.ROOMS[i].cod, what])
+	g.joy_x = 0.0
+	g.drag = {}
+
+func _monkey_room(i: int, rng: RandomNumberGenerator, frames: int) -> String:
+	_room(g.blocks.Data.ROOMS[i].cod)
+	var room: Dictionary = g.blocks.room
+	var o = g.block_objects
+	var walk := 0
+	var drag := -1
+	var to := Vector2.ZERO
+	var buried := 0
+	var shut := 0
+	var dead := 0
+	for f in frames:
+		walk -= 1
+		if walk < 0:
+			walk = rng.randi_range(5, 70)
+			g.joy_x = [-1.0, 0.0, 1.0, 1.0][rng.randi() % 4]
+		if rng.randf() < 0.03:
+			g.jump_queued = true
+		if rng.randf() < 0.02:
+			g.combat._cast_magic()
+		var things: Array = o.boxes.map(func(b: Dictionary) -> Vector2: return b.pos + Vector2(0, -10))
+		for e in g.enemies:
+			if not e.dead:
+				things.append(e.pos + Vector2(0, -e.size.y * 0.5))
+		var was: Vector2 = g.player.pos
+		if drag < 0 and rng.randf() < 0.05:
+			var from: Vector2 = was + Vector2(rng.randf_range(-20, 20), rng.randf_range(-40, 40))
+			if not things.is_empty() and rng.randf() < 0.45:
+				from = things[rng.randi() % things.size()]
+			to = was + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(30, 262)
+			var marks: Array = things + room.botao.map(func(b: Array) -> Vector2: return Vector2(b[0], b[1] - 20.0))
+			if not marks.is_empty() and rng.randf() < 0.4:
+				to = marks[rng.randi() % marks.size()] + Vector2(0, rng.randf_range(-60, 0))
+			g.input._pointer_down(3, _screen(from))
+			drag = rng.randi_range(1, 20)
+		elif drag > 0:
+			drag -= 1
+			g.input._pointer_move(3, _screen(to))
+		elif drag == 0:
+			drag = -1
+			g.input._pointer_up(3, _screen(to))
+			if was.distance_to(g.player.pos) > 1.0 and g.blocks.line_cut(was + Vector2(0, -13.5), g.portals.blue.pos):
+				return "quadro %d: entrou no portal do outro lado de grade ou runa, em %s" % [f, was]
+		if rng.randf() < 0.002: # pausa com o dedo apertado
+			g.ui._show_pause()
+			g.input._pointer_up(3, Vector2.ZERO)
+			g.ui._resume_game()
+			g.input_lock = 0.0
+			drag = -1
+		_frame()
+		if g.state != "playing":
+			g.ui._resume_game()
+			return ""
+		if g.blocks.index != i:
+			return ""
+		var p: Dictionary = g.player
+		if not p.pos.is_finite() or not p.vel.is_finite():
+			return "quadro %d: posicao invalida" % f
+		if p.pos.x < 0.0 or p.pos.x > room.width or p.pos.y > 350.0 or p.pos.y < 24.0:
+			return "quadro %d: mago fora do mundo, %s" % [f, p.pos]
+		for b in o.boxes:
+			if not b.pos.is_finite() or b.pos.x < 0.0 or b.pos.x > room.width or b.pos.y > 345.0 or b.pos.y < 24.0:
+				return "quadro %d: caixa fora do mundo, %s" % [f, b.pos]
+		dead = dead + 1 if g.mage_death.active() else 0
+		buried = 0 if dead > 0 or g.portal._fits(p.pos, p.size) else buried + 1
+		shut = shut + 1 if dead == 0 and _no_way_out() else 0
+		if dead > 120:
+			return "quadro %d: morte sem fim" % f
+		if buried > 20:
+			return "quadro %d: mago preso num solido, %s" % [f, p.pos]
+		if shut > 300:
+			return "quadro %d: trancado sem peso nem alavanca, %s" % [f, p.pos]
+	return ""
+
+## Entre duas grades fechadas, sem peso e sem alavanca: so refazendo a sala.
+func _no_way_out() -> bool:
+	var o = g.block_objects
+	var left := 0.0
+	var right: float = g.blocks.room.width
+	for k in o.gates.size():
+		var x: float = g.blocks.room.grade[k] + 6.0
+		if o.gates[k]:
+			continue
+		if x <= g.player.pos.x:
+			left = maxf(left, x)
+		else:
+			right = minf(right, x)
+	if left == 0.0 or right == float(g.blocks.room.width):
+		return false
+	var inside := func(x: float) -> bool: return x > left and x < right
+	return not (g.blocks.room.alavanca.any(func(a: Array) -> bool: return inside.call(a[0])) \
+		or o.boxes.any(func(b: Dictionary) -> bool: return inside.call(b.pos.x)) \
+		or g.enemies.any(func(e: Dictionary) -> bool: return not e.dead and e.shield == "weight" and inside.call(e.pos.x)))

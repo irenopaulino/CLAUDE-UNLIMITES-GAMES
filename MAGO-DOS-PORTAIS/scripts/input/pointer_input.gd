@@ -63,6 +63,8 @@ func _input(event: InputEvent) -> void:
 		g.aim_mode = "touch"
 		if _touch_button(event.index, event.position, event.pressed):
 			return
+		if event.canceled and not g.drag.is_empty() and int(g.drag.id) == event.index:
+			g.drag = {} # ligacao ou gesto do aparelho nao e soltar
 		if event.pressed:
 			_pointer_down(event.index, event.position)
 		else:

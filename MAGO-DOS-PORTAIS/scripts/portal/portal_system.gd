@@ -114,6 +114,8 @@ func _place_pair(start: Vector2, end: Vector2) -> bool:
 ## entra, mesmo que tenha andado enquanto o dedo arrastava. O portal nao sai do lugar.
 func enter_clicked() -> void:
 	var at: Vector2 = g.player.pos
+	if g.blocks.line_cut(at + Vector2(0, -13.5), g.portals.blue.pos):
+		return # a grade ou a runa empurrou o azul para o lado de la: nao leva o mago
 	g.player.pos = g.portals.blue.pos + Vector2(0, g.player.size.y * 0.5)
 	if not _check_portal_for(g.player, "player"):
 		g.player.pos = at
