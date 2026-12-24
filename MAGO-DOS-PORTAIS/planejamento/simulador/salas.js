@@ -100,8 +100,8 @@
     { buracos: [[400, 860, "lava"], [1080, 1700, "lava"], [1960, 2380, "lava"]], runa: [[970, 24, 24, 126], [1820, 110, 24, 122]], apagada: [[970, 150, 24, 82]], parede: [[1920, 24, 500, 110]], persegue: 105, cargas: 3 });
   s(6, "5.6", "Prova: a fornalha", "P", 2040, "Tudo junto, até a porta do chefe?", ["portal", "caixa", "alavanca", "inimigo"],
     { runa: [[380, 120, 24, 112], [900, 90, 24, 142]], caixa: [[280, C]], botao: [[520, C, 0]], alavanca: [[1010, 60, 1, null, "magia"]], grade: [680, 1120], buracos: [[1240, 1830, "lava"]], quem: [["cão", 1040, C, "queda"]], bau: [[1980, C]], cargas: 3 });
-  s(7, "O", "O Olho-Polvo", "C", 960, "Devolvo o raio com ele sumindo?", ["portal", "tiro"],
-    { plat: [[150, 182, 92], [434, 140, 92], [720, 182, 92]], quem: [["OLHO-POLVO", 700, 110, "tiro"], ["olhinho", 600, 70, ""], ["olhinho", 790, 60, ""], ["olhinho", 620, 150, ""]], cargas: 3 });
+  s(7, "O", "O Olho-Polvo", "C", 960, "A mira travou: por onde o raio volta para ele?", ["portal", "tiro"],
+    { plat: [[150, 182, 92], [718, 182, 92]], quem: [["OLHO-POLVO", 479, 160, "tiro"], ["olhinho", 262, 84, ""], ["olhinho", 700, 78, ""], ["olhinho", 764, 142, ""]], cargas: 3 });
   // ---------------------------------------------------------------- desvios
   s(8, "D1", "O outro lado", "E", 1300, "Vi o baú na 1.3. Agora eu alcanço?", ["portal", "dois"],
     { buracos: [[240, 900, "fosso"]], runa: [[560, 24, 24, 110]], cargas: 3, bau: [[1240, C]] });

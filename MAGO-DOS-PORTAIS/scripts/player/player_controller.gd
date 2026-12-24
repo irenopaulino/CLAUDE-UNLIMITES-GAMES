@@ -60,6 +60,8 @@ func _update_player(delta: float) -> void:
 	else:
 		g.player.coyote = maxf(0.0, g.player.coyote - delta)
 	var jump_pressed: bool = g.jump_queued or Input.is_action_just_pressed("jump")
+	if g.blocks.on() and g.block_boss.holds():
+		jump_pressed = false
 	g.jump_queued = false
 	if jump_pressed and g.player.air_jump and not g.player.grounded and g.player.coyote <= 0.0:
 		_air_jump()

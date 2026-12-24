@@ -84,7 +84,9 @@ func draw_room() -> void:
 		var flick: bool = left < 0.3 and int(g.elapsed * 20.0) % 2 == 0 # vai trocar
 		g.draw_texture(art.blinks[i][1 if g.blocks.blink_on() != flick else 0], Vector2(room.pisca[i][0], 24))
 	for f in light.fires.get(room.cod, []):
-		_flame(f)
+		if g.block_boss.candle(f) > 0.35:
+			_flame(f)
+	g.block_boss.draw()
 	_objects(room, dt)
 	for key in ["bau", "segredo"]:
 		for b in room[key]:
@@ -321,7 +323,7 @@ func draw_shield() -> void:
 		g.renderer.pixel_circle(g.player.pos + Vector2(0, -20), 28.0, Color(MAGIC, 0.7 * a))
 
 func draw_enemy(e: Dictionary) -> void:
-	if e.hidden > 0.0:
+	if e.hidden > 0.0 or e.kind == "eye": # o Olho e parte da parede: block_boss.gd
 		return
 	var at: Vector2 = e.pos + Vector2(g.juice.pushed(e), 0)
 	var frame := 0
@@ -333,7 +335,7 @@ func draw_enemy(e: Dictionary) -> void:
 			frame = [0, 1, 2, 3][int((g.elapsed + e.home.x) * 10.0) % 4]
 			at.y += 9.0
 		"eyelet": at.y += 3.0
-		"cultist", "eye": pass
+		"cultist": pass
 		_:
 			if e.grounded and absf(e.vel.x) > 1.0:
 				frame = 1 + int((g.elapsed + e.home.x) * (12.0 if e.kind == "hound" else 7.0)) % 4

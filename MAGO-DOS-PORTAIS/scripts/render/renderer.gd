@@ -67,6 +67,8 @@ func draw_world() -> void:
 		g.draw_circle(p.pos, 7.0, Color(p.color, 0.28))
 		g.draw_circle(p.pos, 4.0, p.color)
 		g.draw_circle(p.pos, 2.0, Color.WHITE)
+	if g.blocks.on():
+		g.block_boss.draw_beam()
 	for p in g.particles:
 		g.draw_rect(Rect2(p.pos, Vector2(p.size, p.size * p.tall)),
 			Color(p.color, clampf(p.life * 2.2, 0.0, 1.0)))

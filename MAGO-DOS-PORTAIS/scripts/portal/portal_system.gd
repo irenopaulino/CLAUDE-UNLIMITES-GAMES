@@ -51,7 +51,7 @@ func _snap_target(p: Vector2) -> Vector2:
 			best_d = p.distance_to(gem.pos)
 			best = gem.pos
 	for e in g.enemies:
-		if not e.dead:
+		if not e.dead and e.kind != "eye":
 			var c: Vector2 = e.pos + Vector2(0, -e.size.y * 0.5)
 			if p.distance_to(c) < best_d:
 				best_d = p.distance_to(c)

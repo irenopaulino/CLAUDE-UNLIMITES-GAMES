@@ -168,6 +168,8 @@ func _foes() -> void:
 	for i in range(mini(g.enemies.size(), was.foes.size())):
 		var e: Dictionary = g.enemies[i]
 		var mid: Vector2 = e.pos + Vector2(0, -e.size.y * 0.5)
+		if e.kind == "eye": # block_boss.gd cuida do impacto dele
+			continue
 		if e.dead and not was.dead[i]:
 			if e.pos.y < 250.0:
 				var last := e.duplicate()

@@ -37,7 +37,9 @@ func _draw() -> void:
 	if g == null or g.state in ["title", "help"]:
 		return
 	if g.blocks.on():
-		_plate()
+		if g.block_boss.cinema <= 0.0:
+			_plate()
+		g.block_boss.draw_hud(self)
 		_boss()
 	else:
 		_bar(Rect2(g.hp_bar.position - Vector2(4, 3), Vector2(128, 12)), g.hp_bar.size.x / 120.0, LIFE)
@@ -103,7 +105,12 @@ func _boss() -> void:
 			continue
 		var w := 180.0
 		var x := roundf((size.x - w) * 0.5)
-		_bar(Rect2(x, 23, w, 12), e.hp / e.max_hp, LIFE)
+		var part: float = e.hp / e.max_hp
+		if e.kind == "eye":
+			part *= g.block_boss.bar # enche quando ele ruge
+			if part <= 0.0:
+				return
+		_bar(Rect2(x, 23, w, 12), part, LIFE)
 		draw_texture(skin.tex("caveirinha"), Vector2(x - 14, 23))
 		return
 

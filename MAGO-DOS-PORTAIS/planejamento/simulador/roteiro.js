@@ -26,7 +26,7 @@ const FIM = 1e9, R = {
   "5.3": [["vai", 200], ["bicho", 0, 300, 38], ["vai", 750], ["bicho", 1, 760, 38], ["vai", FIM]],
   "5.4": [["vai", 380], ["caixa", 0, 600, 190], ["vai", 600], ["caixa", 1, 850, 190], ["vai", 850], ["vai", FIM]],
   "5.6": [["vai", 340], ["caixa", 0, 460, 36], ["caixa", 0, 520, 190], ["vai", 1000], ["bicho", 0, 1000, 38], ["magia", 0], ["vai", FIM]],
-  O: [["vai", 480], ["magia", -1, 9], ["devolve", 0, 6], ["vai", FIM]],
+  // O chefe (sala O) tem luta propria no jogo de verdade: luta_chefe.gd.
   "3.5B": [["vai", 200], ["caixa", 0, 295, 150], ["vai", 480], ["bicho", 0, 300, 130, "em"], ["caixa", 0, 640, 190], ["vai", 760], ["caixa", 0, 884, 110], ["vai", FIM]],
   "3.6C": [["vai", 300], ["fresta", 0, 70, 0, 432, 74], ["vai", 420], ["caixa", 0, 580, 190], ["vai", 600], ["caixa", 0, 725, 126], ["vai", 930], ["caixa", 0, 0, 90, "bicho0"], ["vai", FIM]],
   "4.3B": [["vai", 200], ["caixa", 0, 275, 150], ["vai", 470], ["bicho", 0, 230, 218, "em"], ["vai", 400], ["lacre", 0, 0, 372, 74], ["vai", 540], ["caixa", 0, 700, 190], ["vai", 900], ["caixa", 0, 1094, 110], ["vai", FIM]],

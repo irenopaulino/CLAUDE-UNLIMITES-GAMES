@@ -103,12 +103,14 @@ func load_room(i: int) -> void:
 	for e in room.enemies:
 		g.enemies.append(g.block_enemies.make(e))
 	g.rooms._start_room_state([], [])
+	g.block_boss.enter()
 	g.ui.fit_screen()
 	g.block_camera.snap()
 	unused = 0
 	falls = 0
 	g.tutorial_step = 0 if i == 0 else 3
-	g.ui._show_message(g.room_name, 2.4)
+	if not room.cod in ["G", LAST]: # os chefes tem faixa propria
+		g.ui._show_message(g.room_name, 2.4)
 
 func rebuild_solids() -> void:
 	g.solids = _solids()
@@ -248,6 +250,8 @@ func _away_from_edge(pos: Vector2) -> Vector2:
 
 ## Direcao do jogador, sem o dedo que ficou apertado desde antes da queda.
 func filter_axis(axis: float, delta: float) -> float:
+	if g.block_boss.holds():
+		return g.block_boss.axis()
 	if held_t <= 0.0:
 		return axis
 	held_t = held_t - delta if signf(axis) == held_dir else 0.0
@@ -267,6 +271,7 @@ func update(delta: float) -> void:
 	safe_t = maxf(0.0, safe_t - delta)
 	g.block_objects.update(delta)
 	g.block_enemies.update(delta)
+	g.block_boss.update(delta)
 	if g.mage_death.active():
 		return
 	var pos: Vector2 = g.player.pos
@@ -281,12 +286,16 @@ func update(delta: float) -> void:
 	locked_msg = maxf(0.0, locked_msg - delta)
 	if pos.x > g.room_width - 28.0:
 		if not exit_locked():
-			_finish()
+			if not g.block_boss.fade_out():
+				_finish()
 		elif locked_msg <= 0.0:
 			locked_msg = 2.0
-			g.ui._show_message("Trancada: ainda há inimigo de escudo.", 1.6)
+			if g.block_boss.phase != "morte":
+				g.ui._show_message("Trancada: ainda há inimigo de escudo.", 1.6)
 
 func exit_locked() -> bool:
+	if g.block_boss.locks_exit():
+		return true
 	for e in g.enemies:
 		if not e.dead and e.shield not in ["", "weight"]:
 			return true
@@ -346,6 +355,7 @@ func after_death() -> void:
 	for i in range(g.enemies.size()):
 		if not g.enemies[i].dead:
 			g.enemies[i] = g.block_enemies.make(room.enemies[i])
+	g.block_boss.again()
 	g.ui._show_message(room.hint if g.room_deaths >= 3 else "De volta!", 2.0)
 
 # ------------------------------------------------------------ magia

@@ -16,12 +16,11 @@ const STATS := {
 	"hound": {"size": Vector2(26, 20), "hp": 70.0, "speed": 95.0},
 	"eyelet": {"size": Vector2(12, 12), "hp": 30.0, "speed": 0.0},
 	"guardian": {"size": Vector2(30, 48), "hp": 8.0, "speed": 30.0},
-	"eye": {"size": Vector2(44, 44), "hp": 18.0, "speed": 0.0},
+	"eye": {"size": Vector2(112, 92), "hp": 18.0, "speed": 0.0},
 }
 const BOSSES := ["guardian", "eye"]
-const SHOOTERS := ["skeleton", "cultist", "guardian", "eye"]
+const SHOOTERS := ["skeleton", "cultist", "guardian"] # o Olho tem laser: block_boss.gd
 const FLYERS := ["spider", "bat", "eyelet", "eye"]
-const EYE_SPOTS := [Vector2(700, 110), Vector2(260, 100), Vector2(480, 84), Vector2(840, 90), Vector2(140, 110)]
 const DEADLY_FALL := 484.0   # velocidade depois de cair 143 px
 const WAKE := 240.0          # distancia em que o do chao comeca a andar
 const BAT_WAKE := 230.0
@@ -29,7 +28,6 @@ const SHOT_RANGE := 340.0
 const SHOT_SPEED := 165.0
 const SHOT_WARN := 0.4       # aviso antes de atirar
 const SHOT_WAIT := 1.9
-const RAY_SPEED := 300.0
 const BOSS_SAFE := 0.6       # um leque devolvido conta um acerto so
 
 var g: Node2D
@@ -51,8 +49,6 @@ func make(data: Array) -> Dictionary:
 	e.face = -1
 	e.safe = 0.0
 	e.hidden = 0.0
-	e.move_t = 5.0
-	e.feint = false
 	return e
 
 func is_boss(e: Dictionary) -> bool:
@@ -81,7 +77,7 @@ func update(delta: float) -> void:
 			var turn: float = g.room_time * 1.5 + e.home.y
 			e.pos = e.home + Vector2(cos(turn) * 26.0, sin(turn) * 20.0)
 		elif e.kind == "eye":
-			_blink_away(e, player, delta)
+			pass # parado no buraco; quem luta por ele e block_boss.gd
 		elif not _walk(e, player, delta):
 			continue
 		if e.kind in SHOOTERS:
@@ -157,30 +153,8 @@ func kill(e: Dictionary) -> void:
 func _eyelets_alive() -> bool:
 	return g.enemies.any(func(o: Dictionary) -> bool: return o.kind == "eyelet" and not o.dead)
 
-## O Olho some e aparece em outro ponto. Abaixo da metade da vida, uma vez
-## sim, uma nao, ele some e volta no mesmo lugar.
-func _blink_away(e: Dictionary, player: Vector2, delta: float) -> void:
-	e.move_t -= delta
-	if e.move_t > 0.0:
-		return
-	e.aim = 0.0
-	e.hidden = 0.5
-	g.audio.sfx("some")
-	g.fx._burst(e.pos + Vector2(0, -22), 18, Color.html("#c56bff"), 90.0)
-	e.feint = e.hp <= 9.0 and not e.feint
-	if e.feint:
-		e.move_t = 1.6
-		e.attack_cd = 0.7
-		return
-	var spots: Array = EYE_SPOTS.filter(func(p: Vector2) -> bool:
-		return p.distance_to(player) > 150.0 and absf(p.x - e.pos.x) > 30.0)
-	e.pos = spots[int(g.room_time * 7.0) % spots.size()] + Vector2(0, 22)
-	e.move_t = 5.0
-	e.attack_cd = 1.1
-
 func _shoot(e: Dictionary, player: Vector2, delta: float) -> void:
-	var ray: bool = e.kind == "eye"
-	var from: Vector2 = e.pos + Vector2(0, -e.size.y * 0.5 - (0.0 if ray else 1.0))
+	var from: Vector2 = e.pos + Vector2(0, -e.size.y * 0.5 - 1.0)
 	var chest := player + Vector2(0, -15)
 	if e.aim > 0.0:
 		e.aim -= delta
@@ -189,18 +163,15 @@ func _shoot(e: Dictionary, player: Vector2, delta: float) -> void:
 			if e.kind == "guardian" and e.hp <= 5.0:
 				angles = [-0.22, 0.0, 0.22] if e.hp > 2.0 else [-0.42, -0.21, 0.0, 0.21, 0.42]
 			for a in angles:
-				g.projectiles.append(shot(from, (chest - from).normalized().rotated(a) * (RAY_SPEED if ray else SHOT_SPEED),
-					4.0, "ray" if ray else ""))
-			g.audio.sfx("raio" if ray else "tiro", e.pos)
+				g.projectiles.append(shot(from, (chest - from).normalized().rotated(a) * SHOT_SPEED, 4.0))
+			g.audio.sfx("tiro", e.pos)
 		return
 	e.attack_cd -= delta
 	if e.attack_cd <= 0.0 and from.distance_to(chest) < (700.0 if is_boss(e) else SHOT_RANGE) \
 			and not g.combat._segment_blocked(from, chest):
-		e.aim = 0.6 if ray else SHOT_WARN
+		e.aim = SHOT_WARN
 		e.attack_cd = SHOT_WAIT
-		if ray:
-			e.attack_cd = 1.2 if e.hp <= 9.0 else 2.2
-		elif is_boss(e):
+		if is_boss(e):
 			e.attack_cd = 1.2 if e.hp <= 2.0 else 1.7
 
 # ------------------------------------------------------------ levar tiro
@@ -218,16 +189,13 @@ func take_shot(p: Dictionary) -> bool:
 		elif e.shield == "redirected" and p.redirected:
 			if not is_boss(e):
 				kill(e)
-			elif e.kind == "eye" and _eyelets_alive():
-				_blocked(p, "Os olhinhos protegem o Olho!")
-			elif e.safe <= 0.0:
+			elif e.safe <= 0.0 and e.kind != "eye": # o Olho so sente o proprio laser
 				e.safe = BOSS_SAFE
-				g.enemies_sys._damage_enemy(e, 3.0 if e.kind == "eye" else 1.0, Vector2.ZERO)
+				g.enemies_sys._damage_enemy(e, 1.0, Vector2.ZERO)
 				e.flash = 0.3
-				e.move_t = 0.4
 		else:
 			_blocked(p, {"fall": "Escudo arcano! Derrube ele pelo portal!",
-				"redirected": "Escudo arcano! Só tiro inimigo fere ele!",
+				"redirected": "Só o próprio raio fere ele!" if e.kind == "eye" else "Escudo arcano! Só tiro inimigo fere ele!",
 				"heavy": "Escudo arcano! E ele é pesado demais para o portal.",
 				"weight": "Escudo arcano! A magia não fere ele."}[e.shield])
 			g.juice.blocked(p.pos, e)

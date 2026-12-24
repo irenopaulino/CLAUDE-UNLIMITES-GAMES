@@ -47,6 +47,7 @@ const BlockRooms := preload("res://scripts/blocks/block_rooms.gd")
 const BlockEnemies := preload("res://scripts/blocks/block_enemies.gd")
 const BlockCamera := preload("res://scripts/blocks/block_camera.gd")
 const BlockObjects := preload("res://scripts/blocks/block_objects.gd")
+const BlockBoss := preload("res://scripts/blocks/block_boss.gd")
 const BlockRender := preload("res://scripts/blocks/block_render.gd")
 
 # Sistemas (instanciados no _ready)
@@ -72,6 +73,7 @@ var block_enemies: RefCounted
 var block_camera: RefCounted
 var block_objects: RefCounted
 var block_render: RefCounted
+var block_boss: RefCounted
 
 # Estado do jogo (unica fonte; sistemas leem/escrevem aqui)
 var state := "title" # title | help | playing | paused | hint | roomclear | gameover | win | blockend
@@ -204,6 +206,7 @@ func _ready() -> void:
 	block_enemies = BlockEnemies.new(self)
 	block_camera = BlockCamera.new(self)
 	block_objects = BlockObjects.new(self)
+	block_boss = BlockBoss.new(self)
 	block_render = BlockRender.new(self)
 	InputSetup.setup()
 	sprites = PixelArt.sprites()
@@ -301,6 +304,8 @@ func _update_playing(delta: float) -> void:
 			portals.blue.active = false
 			portals.orange.active = false
 			audio.sfx("portal_close")
+	if blocks.on():
+		block_boss.before(delta)
 	if input_lock <= 0.0:
 		if Input.is_action_just_pressed("pause"):
 			ui._show_pause()

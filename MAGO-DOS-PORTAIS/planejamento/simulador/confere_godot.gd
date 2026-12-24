@@ -50,6 +50,7 @@ func _screen(world: Vector2) -> Vector2:
 func _replay(s: Dictionary) -> float:
 	_room(s.cod)
 	var index: int = g.blocks.index
+	g.block_boss.skip()
 	g.enemies.clear()
 	g.blocks.room = g.blocks.room.duplicate(true) # so movimento
 	g.blocks.room.fogo = []
@@ -83,8 +84,10 @@ func _replay(s: Dictionary) -> float:
 		if g.blocks.index != index or g.state != "playing":
 			break
 		worst = maxf(worst, p.pos.distance_to(Vector2(a[-2], a[-1])))
-	if g.blocks.index == index and g.state == "playing": # o ultimo portal ja da na porta: um passo para ela contar
-		_frame(4)
+	if g.blocks.index == index and g.state == "playing": # o ultimo portal ja da na porta: um passo para ela contar (antes e depois do chefe a tela apaga)
+		for k in range(40):
+			if g.blocks.index == index and g.state == "playing":
+				_frame()
 	g.joy_x = 0.0
 	var r: Dictionary = g.save.get_value("blocos", s.cod, {})
 	_check(g.blocks.index != index or g.state != "playing", "%s: nao chegou na saida" % s.cod)

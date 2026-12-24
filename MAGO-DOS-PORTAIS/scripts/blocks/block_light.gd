@@ -88,6 +88,7 @@ func refresh(room: Dictionary) -> void:
 		if g.portals[key].active:
 			_add(g.portals[key].pos, 64.0, 0.5, BLUE if key == "blue" else ORANGE, 1.2)
 			_glow(g.portals[key].pos, 34.0, 0.22, Color(0.22, 0.6, 1.0) if key == "blue" else Color(1.0, 0.5, 0.15), 1.5)
+	g.block_boss.light(self)
 	if not g.blocks.exit_locked(): # a saida aberta chama: respira devagar
 		_glow(Vector2(g.room_width - 34.0, 200.0), 58.0, 0.34 + 0.05 * sin(now * 2.2), GOLD, 1.2)
 	for f in g.juice.flashes: # clarao curto de impacto
@@ -97,12 +98,15 @@ func refresh(room: Dictionary) -> void:
 		if a[4] == "corrente" and o.levers[i] <= 0.0:
 			_add(Vector2(a[3][0] + a[3][2] * 0.5, 40), 105.0, 0.75 + 0.06 * flicker(now, a[0]), FIRE)
 	for f in fires.get(room.cod, []): # por ultimo: se faltar vaga, quem perde e o tremor
+		var lit: float = g.block_boss.candle(f)
+		if lit <= 0.0:
+			continue
 		var kind: Array = KINDS[f[0]]
 		var shake := flicker(now, f[1])
 		var at := Vector2(f[1], f[2] - kind[3])
-		_add(at, kind[0], 0.13 * shake, FIRE)
-		_glow(at, kind[1], 0.78 + 0.06 * shake, GOLD)
-		_glow(at, kind[2], 0.36 + 0.03 * shake, Color(1.0, 0.56, 0.14))
+		_add(at, kind[0], 0.13 * shake * lit, FIRE)
+		_glow(at, kind[1], (0.78 + 0.06 * shake) * lit, GOLD)
+		_glow(at, kind[2], (0.36 + 0.03 * shake) * lit, Color(1.0, 0.56, 0.14))
 	var where := PackedVector4Array()
 	var tints := PackedVector3Array()
 	var tall := PackedFloat32Array()

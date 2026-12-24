@@ -21,7 +21,8 @@ const EFFECTS := ["passo0", "passo1", "passo2", "jump", "air_jump", "land", "por
 	"eyelet_dor", "eyelet_morre", "guardian_dor", "guardian_morre", "eye_dor", "eye_morre",
 	"skeleton_mira", "cultist_mira", "guardian_mira", "eye_mira", "tiro", "raio", "devolve", "dardo",
 	"caixa", "caixa_volta", "placa_baixa", "placa_sobe", "grade_abre", "grade_fecha", "alavanca", "lacre",
-	"corrente", "runa_liga", "runa_apaga", "fogo", "lava", "gem", "bau", "segredo", "saida", "gate", "win", "menu"]
+	"corrente", "runa_liga", "runa_apaga", "fogo", "lava", "gem", "bau", "segredo", "saida", "gate", "win", "menu",
+	"rugido", "laser", "coracao", "porta_bate", "parede", "chefe_cai"]
 ## Variacao de tom: quanto mais o som se repete, mais ele muda.
 const WOBBLE := {"passo0": 0.10, "passo1": 0.10, "passo2": 0.10, "cast": 0.06, "hit": 0.07, "land": 0.07,
 	"jump": 0.04, "caixa": 0.06, "tiro": 0.05, "dardo": 0.05, "fogo": 0.05, "lava": 0.07, "escudo": 0.03}

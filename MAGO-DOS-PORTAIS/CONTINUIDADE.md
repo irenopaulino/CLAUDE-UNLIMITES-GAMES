@@ -148,3 +148,11 @@ tecnologia (botão, lâmpada, tela); tudo funciona por mecânica ou por magia. S
 entrega inteiro, limite dito antes. Teste em HTML leve com nome novo para
 ele jogar no celular; refazer fase/arte é com calma, conferido antes de
 mandar. Corrigir só o ponto reclamado, preservando o aprovado.
+
+Chefe da fase (V33, sala O): o Olho-Polvo grande arromba a parede. Entrada, laser, queda e parede aberta para
+a noite em `scripts/blocks/block_boss.gd`; pecas em `arte/inimigos/chefe/`, geradas por
+`arte/inimigos/olho-polvo/chefe.py` (desenho aprovado pelo Ireno: nao redesenhar). Ele nao anda. A mira segue,
+TRAVA 0,55 s e o raio sai: portal azul no caminho do raio e laranja do outro lado da cabeca devolve (6 acertos).
+Correr na trava ou por o portal como escudo tambem salva. Depois de 2 acertos o raio varre; nos 2 ultimos, sao
+dois seguidos. Pular adianta a entrada. Antes disso o olho espia por janelas da fase (`WINDOWS`).
+`simulador/luta_chefe.gd` joga a luta por toques com reacao e erro de gente: treinada e comum vencem, lenta nao.
