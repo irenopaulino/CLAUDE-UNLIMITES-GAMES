@@ -81,7 +81,7 @@
   s(6, "5.1", "Dois pares no ar", "E", 1200, "Até onde vai o poder novo?", ["portal", "dois"],
     { buracos: [[220, 820, "fosso"]], cargas: 2 });
   s(6, "5.2", "O fogo respira", "E", 1480, "Corro ou espero?", ["portal", "dois"],
-    { buracos: [[500, 1180, "lava"]], fogo: [[230, 1.6, 1.4, 0], [370, 1.6, 1.4, 1.5], [1310, 1.6, 1.4, 0]], cargas: 2 });
+    { buracos: [[500, 1080, "lava"]], fogo: [[230, 1.6, 1.4, 0], [370, 1.6, 1.4, 1.5], [1310, 1.6, 1.4, 0]], cargas: 2 });
   s(6, "5.3", "Cão na lava", "R", 1300, "Ele é mais rápido. Onde abro o azul?", ["portal", "inimigo"],
     { buracos: [[520, 690, "lava"], [880, 1050, "lava"]], plat: [[1140, 84, 70]], quem: [["cão", 380, C, "queda"], ["cão", 800, C, "queda"]], segredo: [[1175, 84]], cargas: 2 });
   s(6, "5.4", "A caixa boia", "P", 1600, "E se eu levar o meu próprio chão?", ["portal", "caixa"],
