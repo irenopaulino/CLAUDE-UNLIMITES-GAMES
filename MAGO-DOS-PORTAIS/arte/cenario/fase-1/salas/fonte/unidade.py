@@ -149,12 +149,39 @@ def saida(w,y0=150):
     for y in range(TETO,LAB): p(w-14,y,'x' if (y//9)%4 else 'X'); p(w-15,y,'D')
     x=w-52; arcada(x,('w','x','Z'),('X','E','w')); V=vao_arco(x)
     for q in V: p(*q,'k')
-    for k,c in enumerate(('k','5','6','7','8')):          # corredor que clareia, um degrau por vez
-        S=vao_arco(x,1+k*3,k*7)
-        for q in S: p(*q,c)
-        if k:
-            y=LAB-k*7
-            for i in range(x+1+(k-1)*3,x+35-(k-1)*3): p(i,y,'8' if k<4 else 'Y' if 'Y' in RGB else '8'); p(i,y+1,'7'); [p(i,y+2+j,'6' if j<2 else '5') for j in range(4)]; p(i,y+6,'k')
+    c=x+18; R=random.Random(5)                             # semente fixa: a passagem e igual em toda sala
+    for i,j in vao_arco(x,2): p(i,j,'5')
+    # paredes e abobada do corredor: aduelas de pedra com junta, quina acesa e lasca
+    fora,dentro=vao_arco(x,3),vao_arco(x,10)
+    def pedra_de(i,j):                                     # qual pedra e este ponto
+        if j>=176: k=(j-176)//8; return (i<c,k,(j-176)%8==7)
+        u=(math.atan2(j-176,i+.5-c)+math.pi)/math.pi*7; return ('arco',int(u),u%1<.13)
+    for i,j in fora-dentro:
+        lado,k,junta=pedra_de(i,j)
+        if junta: p(i,j,'5'); continue
+        borda=(i,j+1) in dentro or (i+1,j) in dentro or (i-1,j) in dentro
+        p(i,j,'7' if borda else '6')
+        if not borda and (i*7+j*13+k*5)%11==0: p(i,j,'5')
+    # fundo: parede iluminada, com fiadas gastas que somem na luz
+    for i,j in dentro:
+        p(i,j,'8'); d=min(i-(x+10),x+25-i); fi=(j-158)//7
+        if d<2 or j<171 and (i+j)%2 and d<5: p(i,j,'7')
+        elif (j-158)%7==6 and (i*3+fi*5)%7<4 and d<6: p(i,j,'7')
+        elif (i-x+fi*5)%11==0 and (j-158)%7 in(2,3,4,5) and d<6: p(i,j,'7')
+    # escada: degraus de bloco, piso gasto em cima e espelho na sombra
+    for k in range(5):
+        y=LAB-7*(k+1); m=3+k; x0,x1=x+m,x+36-m
+        for i in range(x0,x1):
+            p(i,y,'8'); p(i,y+1,'8' if (i*5+k*3)%9 else '7'); p(i,y+2,'7')
+            for j in range(3,7): p(i,y+j,'6')
+            p(i,y+6,'5')
+            if (i*11+k*7)%13==0: p(i,y+4,'5'); p(i+1 if i+1<x1 else i,y+4,'5')
+            if (i*7+k*5)%17==0: p(i,y+3,'7')
+        for q in range(x0+4+(k%2)*5,x1-2,11):              # junta entre blocos
+            for j in range(2,7): p(q,y+j,'5')
+            p(q+1,y+3,'7')
+        q=R.randrange(x0+3,x1-6)                           # lasca na quina
+        for d in range(R.choice((2,3,4))): p(q+d,y,'7'); p(q+d,y+1,'6')
     linha_fora(V,'D',1); PASSAGEM.append((x,156,x+36,LAB))
 def grade_saida():
     """grade de ferro que fecha a saida enquanto houver guarda de escudo"""

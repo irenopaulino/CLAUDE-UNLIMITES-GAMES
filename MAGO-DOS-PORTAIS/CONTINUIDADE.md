@@ -66,7 +66,8 @@ inteiros no jogo) e `bug_portal.gd` (saída do portal nunca dentro da pedra).
 
 Contorno dourado = da para usar (caixa, bau, alavanca, lacre, gancho, placa). Sai do
 proprio desenho (`_rim` em `block_art.gd`) e apaga depois de usado. Cenario nunca usa.
-Contorno vermelho = machuca (inimigo, seteira, grelha; o espinho tem a ponta vermelha).
+Vermelho = machuca: contorno na seteira e na grelha, ponta no espinho, e nevoa fraca em volta do
+inimigo (`_mist` em `block_art.gd`; sem contorno duro, pedido do usuario).
 Roxo = runa que barra portal. A fase inteira usa a mesma parede, sem pilar de enfeite, e o
 cenario so usa pedra fria: quem manda nisso e `salas/fonte/unidade.py`, que vem por ultimo.
 

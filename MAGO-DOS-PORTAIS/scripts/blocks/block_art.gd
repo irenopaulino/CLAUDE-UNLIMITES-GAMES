@@ -16,9 +16,10 @@ const USABLE := ["caixa", "bau", "alavanca", "lacre", "gancho", "placa-40", "pla
 
 const HARMFUL := ["seteira", "grelha"]
 const DANGER := Color("#ff2a44")
+const MIST := 8 # ate onde vai a nevoa vermelha do inimigo
 
 var things: Dictionary = {}
-var foe_rims: Dictionary = {}
+var foe_mist: Dictionary = {} # nevoa em volta de cada inimigo, em branco
 var rims: Dictionary = {}    # so o contorno, em branco, de cada coisa que da para usar
 var foes: Dictionary = {}
 var room_code := ""
@@ -41,7 +42,7 @@ func _init() -> void:
 		rims[file] = _rim(things[file], 1)
 	for kind in ["goblin", "skeleton", "spider", "bat", "cultist", "hound", "eyelet", "guardian", "eye"]:
 		foes[kind] = load(FOES + kind + ".png")
-		foe_rims[kind] = _rim(foes[kind], FOE_FRAMES.get(kind, 1))
+		foe_mist[kind] = _mist(foes[kind], FOE_FRAMES.get(kind, 1))
 	margin = load(ROOMS + "margem.png")
 
 ## O fundo entra na memoria ao entrar na sala; o da anterior sai.
@@ -89,6 +90,40 @@ func _rim(tex: Texture2D, count: int, only: int = 0) -> Texture2D:
 					out.set_pixel(f * (s.x + 2) + x + 1, y + 1, Color.WHITE)
 	return ImageTexture.create_from_image(out)
 
+## Nevoa em volta de cada quadro: forte junto do corpo, some em MIST pixels, com falhas de fumaca.
+func _mist(tex: Texture2D, count: int) -> Texture2D:
+	var src: Image = tex.get_image()
+	if src.is_compressed():
+		src.decompress()
+	src.convert(Image.FORMAT_RGBA8)
+	var s := Vector2i(src.get_width() / count, src.get_height())
+	var bw := s.x + MIST * 2
+	var bh := s.y + MIST * 2
+	var out := Image.create(bw * count, bh, false, Image.FORMAT_RGBA8)
+	var smoke := FastNoiseLite.new()
+	smoke.frequency = 0.16
+	for f in range(count):
+		var far := PackedInt32Array() # distancia ate o corpo, em tercos de pixel
+		far.resize(bw * bh)
+		far.fill(999)
+		for y in range(s.y):
+			for x in range(s.x):
+				if src.get_pixel(f * s.x + x, y).a > 0.5:
+					far[(y + MIST) * bw + x + MIST] = 0
+		for y in range(1, bh):
+			for x in range(1, bw - 1):
+				var i := y * bw + x
+				far[i] = mini(mini(far[i], far[i - 1] + 3), mini(far[i - bw] + 3, mini(far[i - bw - 1], far[i - bw + 1]) + 4))
+		for y in range(bh - 2, -1, -1):
+			for x in range(bw - 2, 0, -1):
+				var i := y * bw + x
+				far[i] = mini(mini(far[i], far[i + 1] + 3), mini(far[i + bw] + 3, mini(far[i + bw - 1], far[i + bw + 1]) + 4))
+				var near := 1.0 - far[i] / 3.0 / MIST
+				if far[i] > 0 and near > 0.0:
+					var puff := clampf(0.75 + smoke.get_noise_2d(x, y) * 0.9, 0.25, 1.0)
+					out.set_pixel(f * bw + x, y, Color(1, 1, 1, near * near * puff))
+	return ImageTexture.create_from_image(out)
+
 func size_of(file: String) -> Vector2:
 	var s: Vector2 = things[file].get_size()
 	return Vector2(s.x / FRAMES.get(file, 1), s.y)
@@ -102,7 +137,11 @@ func foe(g: Node2D, kind: String, at: Vector2, frame: int, flip: bool, tint: Col
 	var tex: Texture2D = foes[kind]
 	var s := Vector2(tex.get_width() / float(FOE_FRAMES.get(kind, 1)), tex.get_height())
 	g.draw_set_transform(at, 0.0, Vector2(-1.0 if flip else 1.0, 1.0))
-	var big := s + Vector2(2, 2)
-	g.draw_texture_rect_region(foe_rims[kind], Rect2(Vector2(-s.x * 0.5 - 1.0, -s.y - 1.0), big), Rect2(Vector2(big.x * frame, 0), big), DANGER)
+	var big := s + Vector2.ONE * MIST * 2.0
+	var cut := Rect2(Vector2(big.x * frame, 0), big)
+	var home := Vector2(-s.x * 0.5, -s.y) - Vector2.ONE * MIST
+	var beat: float = sin(g.elapsed * 1.7 + at.x * 0.01)
+	g.draw_texture_rect_region(foe_mist[kind], Rect2(home, big), cut, Color(DANGER, 0.42 + 0.06 * beat))
+	g.draw_texture_rect_region(foe_mist[kind], Rect2(home + Vector2(roundf(beat), -2.0), big), cut, Color(DANGER, 0.2)) # a fumaca sobe
 	g.draw_texture_rect_region(tex, Rect2(Vector2(-s.x * 0.5, -s.y), s), Rect2(Vector2(s.x * frame, 0), s), tint)
 	g.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
