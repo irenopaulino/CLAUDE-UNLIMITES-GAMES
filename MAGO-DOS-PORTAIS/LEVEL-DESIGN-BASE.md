@@ -110,6 +110,8 @@ No celular o jogo ocupa a tela toda.
 7. Goblin que serve de peso volta ao lugar se morrer.
 8. Fresta menor que o mago só deixa passar magia.
 9. Botão "Refazer a sala" sempre à mão.
+10. É um reino: nada de tecnologia. Tudo funciona por mecânica ou por magia
+    (peças em `FASE-1-LEVEL-DESIGN.md`).
 
 ## 6. Como criar uma sala nova
 

@@ -1,6 +1,6 @@
 # Fase 1 · O Calabouço — level design
 
-> Versão 2, de 2026-12-23: 31 salas no caminho e 5 desvios. Regras aprovadas
+> Versão 3, de 2026-12-24: 43 salas no caminho (com os 2 chefes) e 7 desvios. Regras aprovadas
 > pelo Ireno, com a fase inteira já em blocos no Godot. Princípios, medidas e regras: `LEVEL-DESIGN-BASE.md`.
 > Jogável em blocos: `fase-1-blocos.html`. Mapas: `planejamento/fase-1/`.
 > Dados: `planejamento/simulador/salas.js`.
@@ -23,7 +23,7 @@
 | 3.1: a caixa podia ficar presa atrás da grade | Caixa volta ao lugar |
 | 4.2: dava para acertar a alavanca sem usar a fresta | Alavanca dentro de pedra oca |
 | 2.6: a corrente estava longe demais para a magia | Corrente mais perto |
-| 3.5: o goblin saía de cima do botão | O cercado inteiro virou botão |
+| 3.5: o goblin saía de cima da placa | O cercado inteiro virou placa |
 | 4.1: o cultista do alto não via o mago | Foi para a beira |
 | Guardião nascia entalado na plataforma | Plataformas mais altas |
 | Quase todas as travessias com 97% de acerto | Vãos maiores, túneis, dois pares |
@@ -83,15 +83,32 @@ Seis salas de 4 a 8 jogadas, sem mecânica nova: 3.5B, 3.6C, 4.3B, 5.4C, D6 e D7
 Difícil de pensar, fácil de executar. Usam duas combinações das regras atuais:
 
 - **Fresta de pedra:** nela cabe a caixa, não cabe o goblin nem o mago.
-- **Cultista com escudo de peso:** não morre, atira, aperta botão e pode ser
+- **Cultista com escudo de peso:** não morre, atira, afunda a placa e pode ser
   carregado pelo portal. O tiro sai na direção em que entrou.
 
-Sala com mais de uma grade mostra bolinhas: a mesma quantidade no botão (ou
+Sala com mais de uma grade mostra bolinhas: a mesma quantidade na placa (ou
 alavanca) e na grade que ele abre.
 
 **Arremesso curto não prende (24/12):** se o mago passou da grade, puxou a caixa
-do botão e ela caiu do lado de lá, a caixa volta ao botão. Vale para goblin e
+da placa e ela caiu do lado de lá, a caixa volta à placa. Vale para goblin e
 cultista de peso, em todas as salas.
+
+### Regra do reino (24/12, do Ireno)
+
+**Nada de tecnologia.** Tudo funciona por mecânica ou por magia, e quem olha a
+peça entende para que ela serve. Em texto para o jogador, nunca "botão".
+
+| Peça (nome nos dados) | O que é no reino | Move por |
+|---|---|---|
+| `botao` | Placa de pedra que afunda com o peso | Mecânica |
+| `grade` | Grade de ferro puxada por corrente | Mecânica |
+| `alavanca` tipo magia | Alavanca de ferro, virada pela magia do mago | Mecânica |
+| `alavanca` tipo lacre | Lacre mágico; só tiro inimigo quebra | Magia |
+| `alavanca` tipo corrente | Corrente que, solta, derruba o lustre ou a ponte | Mecânica |
+| `tempo` | Contrapeso: a grade desce sozinha | Mecânica |
+| `dardo` | Fresta na parede que solta flecha | Mecânica |
+| `fogo` | Grelha no chão; o fogo sobe de tempo em tempo | Mecânica |
+| `runa`, `apagada`, `pisca` | Runa: acesa corta o portal, apagada deixa passar | Magia |
 
 ## 3. As 50 salas
 
@@ -110,16 +127,16 @@ cultista de peso, em todas as salas.
 | **2.6 O candelabro** | Puzzle | O que nesta sala pode virar chão? |
 | **2.7 Prova: a ronda** | Precisão | Tudo isso com guarda e runa piscando? |
 | **3.1 A caixa atravessa** | Puzzle | E se não for eu a atravessar? |
-| **3.1B Fora do caminho** | Puzzle | O botão ficou lá atrás. Quem volta? |
+| **3.1B Fora do caminho** | Puzzle | A placa ficou lá atrás. Quem volta? |
 | **3.2 Eu ou a caixa?** | Puzzle | Quem vai primeiro? |
 | **3.3 Que tombo** | Combate | De que altura ele precisa cair? |
 | **3.4 Caixa na cabeça** | Puzzle | Este é pesado demais para o portal. E a caixa? |
 | **3.4B Duas serventias** | Puzzle | Uma caixa só. Quantos problemas ela resolve? |
-| **3.5 O goblin no botão** | Puzzle | Não tem caixa. O que mais pesa? |
+| **3.5 O goblin na placa** | Puzzle | Não tem caixa. O que mais pesa? |
 | **3.5B Troca de guarda** | Puzzle | A caixa abre a porta. E quem segura a porta? |
-| **3.6 Prova: a mesma caixa** | Puzzle | Dois botões e uma caixa só? |
+| **3.6 Prova: a mesma caixa** | Puzzle | Duas placas e uma caixa só? |
 | **3.6B Duas caixas, três portas** | Puzzle | Qual caixa fica e qual vem comigo? |
-| **3.6C O botão no ar** | Puzzle | O botão existe. E o chão dele? |
+| **3.6C A placa no ar** | Puzzle | A placa existe. E o chão dela? |
 | **3.7 Devolva o dardo** | Armadilha | A armadilha pode trabalhar para mim? |
 | **O Guardião** | Chefe | Só o tiro dele fere ele. Como? |
 | **4.1 Laranja atrás dele** | Combate | De que lado o tiro precisa sair? |
@@ -142,7 +159,7 @@ cultista de peso, em todas as salas.
 | **O Olho-Polvo** | Chefe | Devolvo o raio com ele sumindo? |
 | **D1 O outro lado** | Precisão | Vi o baú na 1.3. Agora eu alcanço? |
 | **D2 Três batidas** | Precisão | Consigo entrar no ritmo das runas? |
-| **D3 Um pesa, outro cai** | Puzzle | Caixa e goblin: quem fica em qual botão? |
+| **D3 Um pesa, outro cai** | Puzzle | Caixa e goblin: quem fica em qual placa? |
 | **D4 Contra o relógio** | Precisão | E com o dobro do caminho? |
 | **D5 Sem chão** | Precisão | Dois pares, três ilhas, nenhum erro? |
 | **D6 A sala grande** | Puzzle | Quem fica, quem vai e quem atira? |
@@ -175,6 +192,8 @@ Aparecem antes de dar para resolver, ficam fora do caminho e voltam por atalho.
 | D3 Um pesa, outro cai | 3.6 | Nada, só cabeça |
 | D4 Contra o relógio | 4.5 | Nada, só habilidade |
 | D5 Sem chão | 5.2 | Dois pares |
+| D6 A sala grande | a definir | Nada, só cabeça |
+| D7 Um vigia, três serviços | a definir | Nada, só cabeça |
 
 As 5 primeiras gemas ficam no caminho (baús 1.2, 2.7, 3.6 e 2 do Guardião),
 porque a Fornalha depende da habilidade. Depois: baús 4.6 e 5.6 (vale 2) e 2 do

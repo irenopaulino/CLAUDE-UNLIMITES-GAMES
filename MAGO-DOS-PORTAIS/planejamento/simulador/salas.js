@@ -40,7 +40,7 @@
   // ---------------------------------------------------------------- 3 Deposito
   s(3, "3.1", "A caixa atravessa", "P", 1060, "E se não for eu a atravessar?", ["portal", "caixa"],
     { runa: [[420, 120, 24, 112]], caixa: [[300, C]], botao: [[500, C, 0]], grade: [800] });
-  s(3, "3.1B", "Fora do caminho", "P", 1300, "O botão ficou lá atrás. Quem volta?", ["portal", "caixa"],
+  s(3, "3.1B", "Fora do caminho", "P", 1300, "A placa ficou lá atrás. Quem volta?", ["portal", "caixa"],
     { runa: [[420, 120, 24, 112]], buracos: [[560, 700, "fosso"]], caixa: [[860, C]], botao: [[260, C, 0]], grade: [1060], quem: [["goblin", 780, C, ""]] });
   s(3, "3.2", "Eu ou a caixa?", "P", 1360, "Quem vai primeiro?", ["portal", "caixa"],
     { parede: [[340, 24, 300, 150]], buracos: [[380, 600, "fosso"], [1160, 1260, "espinho"]], caixa: [[260, C]], botao: [[760, C, 0]], grade: [960], quem: [["goblin", 1060, C, ""]] });
@@ -50,15 +50,15 @@
     { plat: [[920, 170, 100]], caixa: [[460, C]], quem: [["caveira", 640, C, "pesado"], ["cultista", 970, 170, "pesado"]] });
   s(3, "3.4B", "Duas serventias", "P", 1400, "Uma caixa só. Quantos problemas ela resolve?", ["portal", "caixa"],
     { runa: [[760, 110, 24, 122]], caixa: [[300, C]], botao: [[920, C, 0]], grade: [1120], quem: [["caveira", 560, C, "pesado"]] });
-  s(3, "3.5", "O goblin no botão", "P", 1400, "Não tem caixa. O que mais pesa?", ["portal", "inimigo"],
+  s(3, "3.5", "O goblin na placa", "P", 1400, "Não tem caixa. O que mais pesa?", ["portal", "inimigo"],
     { plat: [[420, 120, 70]], runa: [[560, 108, 20, 124], [690, 108, 20, 124]], botao: [[635, C, 0, 56]], grade: [960], quem: [["goblin", 300, C, "peso"]] });
   s(3, "3.5B", "Troca de guarda", "P", 1240, "A caixa abre a porta. E quem segura a porta?", ["portal", "caixa", "inimigo"],
     { plat: [[250, 176, 90], [560, 176, 70], [690, 176, 70]], parede: caixote(830, 89), caixa: [[150, C]], botao: [[295, 176, 0, 42], [295, 176, 2, 42], [725, 176, 0, 36], [884, 121, 1, 44]], grade: [440, 1050, 1090], quem: [["goblin", 595, 176, "peso"]] });
-  s(3, "3.6", "Prova: a mesma caixa", "P", 1500, "Dois botões e uma caixa só?", ["portal", "caixa"],
+  s(3, "3.6", "Prova: a mesma caixa", "P", 1500, "Duas placas e uma caixa só?", ["portal", "caixa"],
     { runa: [[380, 120, 24, 112]], caixa: [[280, C]], botao: [[520, C, 0], [1120, C, 1]], grade: [760, 1260], buracos: [[900, 1020, "espinho"]], bau: [[1440, C]] });
   s(3, "3.6B", "Duas caixas, três portas", "P", 1760, "Qual caixa fica e qual vem comigo?", ["portal", "caixa"],
     { runa: [[840, 120, 24, 112]], caixa: [[230, C], [290, C]], botao: [[430, C, 0], [960, C, 1], [1330, C, 2]], grade: [620, 1140, 1500], bau: [[1700, C]] });
-  s(3, "3.6C", "O botão no ar", "P", 1360, "O botão existe. E o chão dele?", ["portal", "caixa", "alavanca", "fresta"],
+  s(3, "3.6C", "A placa no ar", "P", 1360, "A placa existe. E o chão dela?", ["portal", "caixa", "alavanca", "fresta"],
     { parede: caixote(400, 53), alavanca: [[488, 74, -1, [680, 150, 90], "corrente"]], caixa: [[180, C]], botao: [[725, 150, 0, 42]], grade: [880], quem: [["caveira", 1120, C, "pesado"]] });
   s(3, "3.7", "Devolva o dardo", "D", 1060, "A armadilha pode trabalhar para mim?", ["portal", "alavanca"],
     { parede: [[640, 130, 24, 102]], dardo: [[640, 200, -1, 2.2]], alavanca: [[760, 200, 0, null, "lacre"]], grade: [900] });
@@ -107,7 +107,7 @@
     { buracos: [[240, 900, "fosso"]], runa: [[560, 24, 24, 110]], cargas: 2, bau: [[1240, C]] });
   s(8, "D2", "Três batidas", "E", 1500, "Consigo entrar no ritmo das runas?", ["portal"],
     { pisca: [[360, 24, 24, 208], [700, 24, 24, 208], [1040, 24, 24, 208]], buracos: [[430, 650, "espinho"], [770, 990, "espinho"]], bau: [[1440, C]] });
-  s(8, "D3", "Um pesa, outro cai", "P", 1700, "Caixa e goblin: quem fica em qual botão?", ["portal", "caixa", "inimigo"],
+  s(8, "D3", "Um pesa, outro cai", "P", 1700, "Caixa e goblin: quem fica em qual placa?", ["portal", "caixa", "inimigo"],
     { plat: [[420, 120, 70]], runa: [[560, 108, 20, 124], [690, 108, 20, 124], [1060, 120, 24, 112]], botao: [[635, C, 0, 56], [1180, C, 1]], grade: [900, 1420], caixa: [[1000, C]], quem: [["goblin", 260, C, "peso"]], bau: [[1640, C]] });
   s(8, "D4", "Contra o relógio", "E", 1700, "E com o dobro do caminho?", ["portal", "alavanca"],
     { runa: [[330, 24, 16, 70], [900, 24, 24, 126]], apagada: [[900, 150, 24, 82]], alavanca: [[400, 56, 0, null, "magia"]], buracos: [[480, 800, "espinho"], [1040, 1240, "espinho"]], grade: [1420], tempo: 6, bau: [[1640, C]] });

@@ -1,115 +1,176 @@
 extends Node
-## Audio 100% sintetizado por codigo (nenhum asset de audio antigo).
-## Ideia reaproveitada do audio.gd do framework: vozes independentes de SFX
-## + um player de musica, reimplementada para este jogo.
+## Som do jogo. Tudo sintetizado por arte/som/fonte/som.py e guardado em
+## assets/som/ (efeitos .wav, musicas .ogg): nada e gerado com o jogo aberto.
+## Efeitos tem vozes limitadas, tom que varia um pouco e volume pela distancia
+## da camera. Cada lugar tem a sua musica e o seu ambiente, com troca suave.
 
+const Watch = preload("res://scripts/audio/sound_watch.gd")
+const DIR := "res://assets/som/"
+const VOICES := 14
+const SAME_GAP := 45          # ms: o mesmo som nao se empilha
+const SFX_DB := -5.0
+const MUSIC_DB := -11.0
+const AMBIENT_DB := -13.0
+const SILENCE_DB := -60.0
+const FADE := 1.2
+
+const EFFECTS := ["passo0", "passo1", "passo2", "jump", "air_jump", "land", "portal", "portal_close",
+	"passa_azul", "passa_laranja", "portal_nega", "cast", "magia_bate", "hit", "escudo", "hurt", "morte",
+	"some", "volta", "die", "goblin_dor", "goblin_morre", "skeleton_dor", "skeleton_morre", "bat_dor",
+	"bat_morre", "spider_dor", "spider_morre", "cultist_dor", "cultist_morre", "hound_dor", "hound_morre",
+	"eyelet_dor", "eyelet_morre", "guardian_dor", "guardian_morre", "eye_dor", "eye_morre",
+	"skeleton_mira", "cultist_mira", "guardian_mira", "eye_mira", "tiro", "raio", "devolve", "dardo",
+	"caixa", "caixa_volta", "placa_baixa", "placa_sobe", "grade_abre", "grade_fecha", "alavanca", "lacre",
+	"corrente", "runa_liga", "runa_apaga", "fogo", "lava", "gem", "bau", "segredo", "saida", "gate", "win", "menu"]
+## Variacao de tom: quanto mais o som se repete, mais ele muda.
+const WOBBLE := {"passo0": 0.10, "passo1": 0.10, "passo2": 0.10, "cast": 0.06, "hit": 0.07, "land": 0.07,
+	"jump": 0.04, "caixa": 0.06, "tiro": 0.05, "dardo": 0.05, "fogo": 0.05, "lava": 0.07, "escudo": 0.03}
+## lugar -> [musica, ambiente]
+const PLACES := {"Cela": ["cela", "amb_pedra"], "Corredor": ["corredor", "amb_pedra"],
+	"Depósito": ["deposito", "amb_pedra"], "Guardião": ["guardiao", ""], "Posto": ["posto", "amb_pedra"],
+	"Fornalha": ["fornalha", "amb_fogo"], "Olho-Polvo": ["olho", ""], "Desvios": ["desvios", "amb_pedra"]}
+
+var enabled := true: set = set_enabled
+var music_enabled := true: set = set_music_enabled
 var _voices: Array[AudioStreamPlayer] = []
-var _music: AudioStreamPlayer
 var _sounds: Dictionary = {}
+var _last: Dictionary = {}     # som -> quando tocou, em ms
 var _cursor := 0
-var enabled := true
+var _step := 0
+var _music: AudioStreamPlayer
+var _ambient: AudioStreamPlayer
+var _playing := {}             # player -> nome da faixa
+var _tracks := {}              # nome da faixa -> som
+var _fades := {}               # player -> Tween
+var _place := ""
+var _watch: RefCounted
 
 func _ready() -> void:
-	for i in range(10):
+	for i in range(VOICES):
 		var v := AudioStreamPlayer.new()
-		v.volume_db = -6.0
 		add_child(v)
 		_voices.append(v)
 	_music = AudioStreamPlayer.new()
-	_music.volume_db = -17.0
+	_ambient = AudioStreamPlayer.new()
+	for p in [_music, _ambient]:
+		p.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	add_child(_music)
-	_sounds["cast"] = _tone(880.0, 320.0, 0.16, 0.5)
-	_sounds["portal"] = _tone(240.0, 980.0, 0.28, 0.55)
-	_sounds["portal_close"] = _tone(900.0, 220.0, 0.2, 0.4)
-	_sounds["gem"] = _tone(1180.0, 1760.0, 0.18, 0.5)
-	_sounds["hit"] = _tone(220.0, 70.0, 0.14, 0.65)
-	_sounds["hurt"] = _tone(330.0, 110.0, 0.2, 0.6)
-	_sounds["jump"] = _tone(300.0, 620.0, 0.14, 0.35)
-	# Som seco e direto, sem ecos (sem reverb/delay), como no HTML.
-	_sounds["land"] = _tone(160.0, 70.0, 0.12, 0.4)
-	_sounds["die"] = _tone(500.0, 60.0, 0.45, 0.6)
-	_sounds["win"] = _melody([523.0, 659.0, 784.0, 1046.0], 0.16)
-	_sounds["gate"] = _melody([392.0, 523.0, 659.0], 0.2)
-	_music.stream = _music_loop()
+	add_child(_ambient)
+	for n in EFFECTS:
+		_sounds[n] = load(DIR + n + ".wav")
+		_ready_to_play(_sounds[n])
+	_watch = Watch.new(self)
+	get_tree().node_added.connect(_on_node)
 
-func start_music() -> void:
-	if enabled and not _music.playing:
-		_music.play()
+# ------------------------------------------------------------ efeitos
 
-func sfx(sound_name: String) -> void:
+## Toca ja. Com `at`, enfraquece longe da camera e cala fora da tela.
+func sfx(sound_name: String, at: Vector2 = Vector2.INF, volume_db: float = 0.0) -> void:
 	if not enabled or not _sounds.has(sound_name):
 		return
-	var voice: AudioStreamPlayer = null
-	for v in _voices:
-		if not v.playing:
-			voice = v
-			break
-	if voice == null:
-		voice = _voices[_cursor]
-		_cursor = (_cursor + 1) % _voices.size()
-		voice.stop()
+	var now := Time.get_ticks_msec()
+	if now - int(_last.get(sound_name, -1000)) < SAME_GAP:
+		return
+	if at != Vector2.INF:
+		var g := get_parent()
+		var far: float = absf(at.x - g.cam_x) - g.view_w * 0.5
+		if far > 60.0:
+			return
+		volume_db -= clampf(far + 160.0, 0.0, 220.0) * 0.05
+	_last[sound_name] = now
+	var voice := _free_voice()
 	voice.stream = _sounds[sound_name]
+	voice.volume_db = SFX_DB + volume_db
+	var w: float = WOBBLE.get(sound_name, 0.02)
+	voice.pitch_scale = randf_range(1.0 - w, 1.0 + w)
 	voice.play()
 
-func _wav(samples: PackedFloat32Array, mix_rate: int = 22050) -> AudioStreamWAV:
-	var stream := AudioStreamWAV.new()
-	stream.format = AudioStreamWAV.FORMAT_16_BITS
-	stream.mix_rate = mix_rate
-	var bytes := PackedByteArray()
-	bytes.resize(samples.size() * 2)
-	for i in range(samples.size()):
-		bytes.encode_s16(i * 2, int(clampf(samples[i], -0.95, 0.95) * 28000.0))
-	stream.data = bytes
-	return stream
+## Todo botao de menu estala ao ser tocado, sem a interface precisar pedir.
+func _on_node(n: Node) -> void:
+	if n is Button:
+		n.pressed.connect(sfx.bind("menu"))
 
-func _tone(from_hz: float, to_hz: float, duration: float, volume: float) -> AudioStreamWAV:
-	var rate := 22050
-	var count := int(duration * rate)
-	var samples := PackedFloat32Array()
-	samples.resize(count)
-	var phase := 0.0
-	for i in range(count):
-		var u := float(i) / float(maxi(count, 1))
-		phase += TAU * lerpf(from_hz, to_hz, u) / rate
-		var env := sin(PI * pow(u, 0.6)) * pow(1.0 - u, 0.8)
-		samples[i] = (sin(phase) * 0.82 + sin(phase * 2.0) * 0.18) * env * volume
-	return _wav(samples, rate)
+## No navegador o Godot decodifica o som inteiro na primeira vez que toca.
+## Fazemos isso ao abrir, nunca no jogo. So os efeitos: a musica vai em fluxo,
+## porque o modo do navegador emenda o laco com um buraco e gasta muita memoria.
+func _ready_to_play(stream: AudioStream) -> void:
+	if OS.has_feature("web") and not AudioServer.is_stream_registered_as_sample(stream):
+		AudioServer.register_stream_as_sample(stream)
 
-func _melody(notes: Array, step: float) -> AudioStreamWAV:
-	var rate := 22050
-	var count := int(step * notes.size() * rate)
-	var samples := PackedFloat32Array()
-	samples.resize(count)
-	for n in range(notes.size()):
-		var hz := float(notes[n])
-		var start := int(n * step * rate)
-		var length := int(step * rate)
-		for i in range(length):
-			var u := float(i) / float(length)
-			var t := float(i) / rate
-			samples[start + i] += (sin(TAU * hz * t) * 0.7 + sin(TAU * hz * 2.0 * t) * 0.2) * (1.0 - u * 0.6) * 0.45
-	return _wav(samples, rate)
+func _track(track: String) -> AudioStream:
+	if not _tracks.has(track):
+		var stream: AudioStreamOggVorbis = load(DIR + track + ".ogg")
+		stream.loop = true
+		_tracks[track] = stream
+	return _tracks[track]
 
-func _music_loop() -> AudioStreamWAV:
-	# Arpejo menor simples em loop, gerado por codigo.
-	var rate := 22050
-	var notes := [220.0, 261.6, 329.6, 440.0, 329.6, 261.6, 196.0, 261.6,
-		174.6, 220.0, 261.6, 349.2, 261.6, 220.0, 164.8, 220.0]
-	var step := 0.34
-	var count := int(step * notes.size() * rate)
-	var samples := PackedFloat32Array()
-	samples.resize(count)
-	for n in range(notes.size()):
-		var hz := float(notes[n])
-		var start := int(n * step * rate)
-		var length := int(step * rate * 1.8)
-		for i in range(length):
-			var idx := (start + i) % count
-			var u := float(i) / float(length)
-			var t := float(i) / rate
-			samples[idx] += (sin(TAU * hz * t) * 0.55 + sin(TAU * hz * 0.5 * t) * 0.35) * pow(1.0 - u, 1.4) * 0.32
-	var stream := _wav(samples, rate)
-	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	stream.loop_begin = 0
-	stream.loop_end = count
-	return stream
+func step() -> void:
+	_step = (_step + 1 + randi() % 2) % 3
+	sfx("passo%d" % _step)
+
+func _free_voice() -> AudioStreamPlayer:
+	for v in _voices:
+		if not v.playing:
+			return v
+	_cursor = (_cursor + 1) % _voices.size()
+	return _voices[_cursor]
+
+## Uma vez por quadro de jogo: percebe o que mudou (placa, runa, fogo, passo...).
+func watch() -> void:
+	if enabled:
+		_watch.look(get_parent())
+
+# ------------------------------------------------------------ musica
+
+## Jogo antigo e menu: se nada toca, toca a primeira.
+func start_music() -> void:
+	if _place == "":
+		place("Cela")
+	else:
+		_refresh()
+
+## Entrou num lugar: troca a musica so se ela mudou.
+func place(where: String) -> void:
+	_place = where
+	_watch.forget()
+	_refresh()
+
+func _refresh() -> void:
+	var want: Array = PLACES.get(_place, ["", ""]) if enabled else ["", ""]
+	_swap(_music, want[0] if music_enabled else "", MUSIC_DB)
+	_swap(_ambient, want[1], AMBIENT_DB)
+
+func _swap(p: AudioStreamPlayer, track: String, db: float) -> void:
+	if _playing.get(p, "") == track:
+		return
+	var old: bool = _playing.get(p, "") != ""
+	_playing[p] = track
+	if _fades.has(p):
+		_fades[p].kill()
+	var t := create_tween()
+	_fades[p] = t
+	if old:
+		t.tween_property(p, "volume_db", SILENCE_DB, FADE * 0.5)
+		t.tween_callback(p.stop)
+	if track == "":
+		return
+	var stream := _track(track)
+	t.tween_callback(func() -> void:
+		p.stream = stream
+		p.volume_db = db - 24.0
+		p.play())
+	t.tween_property(p, "volume_db", db, FADE)
+
+func set_enabled(on: bool) -> void:
+	enabled = on
+	if not is_inside_tree():
+		return
+	if not on:
+		for v in _voices:
+			v.stop()
+	_refresh()
+
+func set_music_enabled(on: bool) -> void:
+	music_enabled = on
+	if is_inside_tree():
+		_refresh()

@@ -1,0 +1,19 @@
+@ancora 8 8
+.....PPPPPQQ.....
+...PPabbbbcccQ...
+..PiabbbbbcccdQ..
+.PiaPPbbbbcPPddQ.
+.PiPxPPPbPPPwPdQ.
+.PaPxWsPPPsswPdQ.
+.PaPxWrgoogrwPdQ.
+.PaPxWrhowhrwPcQ.
+.PaPxWrhoohrwPcQ.
+.PaaPxWrhhrwPccP.
+..PaaPPWrrwPbcP..
+..PbaaaPPPPbbcP..
+..PbbPabbcPbbcP..
+.PabP.PabcP.PbcP.
+.PabPPPabcP.PbcP.
+..PPbP.PabcPbcP..
+....P...PbcPPP...
+.........PP......

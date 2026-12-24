@@ -28,6 +28,7 @@ func start() -> void:
 		g.player_ctl._die_and_respawn()
 		return
 	g.player.hp = 0.0
+	g.audio.sfx("morte")
 	g.drag = {}
 	Engine.time_scale = 1.0
 	g.jump_queued = false
@@ -61,7 +62,7 @@ func update(delta: float) -> void:
 		d.frame_t -= Clips.DEATH[d.frame][0]
 		d.frame += 1
 		if d.frame == VANISH_FRAME:
-			g.audio.sfx("portal")
+			g.audio.sfx("some")
 	if d.frame >= Clips.DEATH.size():
 		_finish()
 

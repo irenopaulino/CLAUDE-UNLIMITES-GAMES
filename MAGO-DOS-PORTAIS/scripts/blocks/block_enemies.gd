@@ -165,7 +165,7 @@ func _blink_away(e: Dictionary, player: Vector2, delta: float) -> void:
 		return
 	e.aim = 0.0
 	e.hidden = 0.5
-	g.audio.sfx("portal")
+	g.audio.sfx("some")
 	g.fx._burst(e.pos + Vector2(0, -22), 18, Color.html("#c56bff"), 90.0)
 	e.feint = e.hp <= 9.0 and not e.feint
 	if e.feint:
@@ -191,7 +191,7 @@ func _shoot(e: Dictionary, player: Vector2, delta: float) -> void:
 			for a in angles:
 				g.projectiles.append(shot(from, (chest - from).normalized().rotated(a) * (RAY_SPEED if ray else SHOT_SPEED),
 					4.0, "ray" if ray else ""))
-			g.audio.sfx("cast")
+			g.audio.sfx("raio" if ray else "tiro", e.pos)
 		return
 	e.attack_cd -= delta
 	if e.attack_cd <= 0.0 and from.distance_to(chest) < (700.0 if is_boss(e) else SHOT_RANGE) \
@@ -242,5 +242,5 @@ func _touches(at: Vector2, e: Dictionary) -> bool:
 
 func _blocked(p: Dictionary, text: String) -> void:
 	g.fx._burst(p.pos, 10, Color.html("#73ffe0"), 80.0)
-	g.audio.sfx("hit")
+	g.audio.sfx("escudo")
 	g.ui._show_message(text, 1.8)

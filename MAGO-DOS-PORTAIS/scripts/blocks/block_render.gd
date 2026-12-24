@@ -1,26 +1,25 @@
 extends RefCounted
-## Desenho provisorio da fase em blocos: cor chapada, sem arte.
-## Mesmas cores do teste em HTML. A arte so entra depois das salas testadas.
+## Desenho da Fase 1. O fundo de cada sala e uma imagem com a luz pronta;
+## por cima vem o que se mexe. Tudo aqui so le o estado: nada muda a jogada.
 
-const STONE := Color("#3b3150")
-const EDGE := Color("#6a5a8c")
-const RUNE := Color("#c56bff")
-const RUNE_OFF := Color("#7d68a6")
-const FRAME := Color("#241a36")
-const DANGER := Color("#ff3b4e")
-const BONE := Color("#efe6d2")
-const GOLD := Color("#d9a53a")
-const ENEMY := {"goblin": Color("#6db04a"), "skeleton": Color("#d8cfb8"),
-	"spider": Color("#b06a6a"), "bat": Color("#8a7ac8"),
-	"cultist": Color("#9a4a6a"), "hound": Color("#c8552a"), "eyelet": Color("#b98ad8"),
-	"guardian": Color("#8f86a8"), "eye": Color("#9b5fc0")}
-const BRASS := Color("#d9c24a")
-const MAGIC := Color("#8ce6ff")
-const LAVA := Color("#ff5a2a")
-const WOOD := Color("#a8743c")
+const BlockArt = preload("res://scripts/blocks/block_art.gd")
+const NIGHT := Color("#141830")      # fora da sala
+const FRAME := Color("#251736")
+const DANGER := Color("#ff2a44")
+const BONE := Color("#ebdccf")
+const MAGIC := Color("#56d4f0")
+const PURPLE := Color("#52349a")
+const DEEP := Color("#60121d")       # fundo da lava
+const SLIDE := 1500.0                # px por segundo: a grade ja abriu, isto e so o desenho
+const FALL := 1300.0
+const FAR := 320.0                   # peca fora da tela de quem abre: mostra a marca
+const ICONS := {"fall": 0, "redirected": 1, "heavy": 2, "weight": 3}
 
 var g: Node2D
-var spike: Texture2D
+var art := BlockArt.new()
+var gate_up: Array = []              # quanto cada grade ja subiu no desenho
+var drop: Array = []                 # altura desenhada de cada lustre
+var last := 0.0
 
 func _init(game: Node2D) -> void:
 	g = game
@@ -29,219 +28,273 @@ func _init(game: Node2D) -> void:
 func _box(c: Color, x: float, y: float, w: float, h: float) -> void:
 	g.draw_rect(Rect2(x, y, w, h), c)
 
-## Um espinho em textura, repetido num desenho so (eram mais de cem por quadro).
-func _spike() -> Texture2D:
-	if spike == null:
-		var img := Image.create(10, 18, false, Image.FORMAT_RGBA8)
-		for y in range(18):
-			var reach := (y + 1) * 5.0 / 18.0
-			for x in range(10):
-				if absf(x - 4.5) < reach:
-					img.set_pixel(x, y, DANGER)
-		spike = ImageTexture.create_from_image(img)
-	return spike
+func _tick(fps: float, count: int) -> int:
+	return int(g.elapsed * fps) % count
 
 func draw_room() -> void:
 	var room: Dictionary = g.blocks.room
+	if art.room_code != room.cod:
+		art.enter(room.cod, room.pisca.size())
+		gate_up = g.block_objects.gates.map(func(o: bool) -> float: return 200.0 if o else 0.0)
+		drop = room.alavanca.map(func(_a: Array) -> float: return 44.0)
+	var dt := clampf(g.elapsed - last, 0.0, 0.1)
+	last = g.elapsed
 	var w: float = g.room_width
 	var bottom: float = 135.0 + g.cam_y + g.view_h * 0.5 + 20.0
 	var top: float = bottom - g.view_h - 40.0
 	var west: float = g.cam_x - g.view_w * 0.5 - 20.0
 	var east: float = west + g.view_w + 40.0
-	# fora da sala e pedra, em faixas: pintar por baixo do que ja cobre pesa em PC fraco
-	_box(STONE, west, top, east - west, 24.0 - top)
-	_box(STONE, west, 232, east - west, bottom - 232.0)
+	if top < 0.0:
+		_box(NIGHT, west, top, east - west, -top)
+	if bottom > 290.0:
+		_box(NIGHT, west, 290, east - west, bottom - 290.0)
 	if west < 0.0:
-		_box(STONE, west, 24, -west, 208)
+		_box(NIGHT, west, 0, -west, 290)
+		g.draw_texture(art.margin, Vector2(-48, 0))
 	if east > w:
-		_box(STONE, w, 24, east - w, 208)
-	for i in range(maxi(0, int(west / 60.0)), mini(int(w / 60.0), int(east / 60.0)) + 1):
-		_box(Color("#1c1529") if i % 2 else Color("#1a1326"), i * 60.0, 24, minf(60.0, w - i * 60.0), 208)
+		_box(NIGHT, w, 0, east - w, 290)
+		g.draw_texture(art.margin, Vector2(w, 0))
+	g.draw_texture(art.room_tex, Vector2.ZERO)
 	for h in room.buracos:
-		_box(Color("#171122"), h[0], 232, h[1] - h[0], 40)
-		if h[2] == "espinho":
-			g.draw_texture_rect(_spike(), Rect2(h[0], 244, h[1] - h[0], 18), true)
-			_box(DANGER, h[0], 262, h[1] - h[0], bottom - 262)
-		elif h[2] == "lava":
-			var y: float = 246.0 + sin(g.elapsed * 3.0)
-			_box(LAVA, h[0], y, h[1] - h[0], bottom - y)
-			_box(Color("#ffb347"), h[0], y, h[1] - h[0], 2)
-		else:
-			_box(Color("#05030a"), h[0], 232, h[1] - h[0], bottom - 232)
-	for s in g.solids:
-		g.draw_rect(s, STONE)
-		_box(EDGE, s.position.x, s.position.y, s.size.x, 2)
-	_box(EDGE, 0, 22, w, 2)
-	for r in room.runa:
-		_rune(r, true)
-	for r in room.apagada:
-		_rune(r, false)
-	for r in room.pisca:
+		if h[2] == "lava":
+			_lava(h[0], h[1], maxf(bottom, 292.0))
+	for i in range(room.pisca.size()):
 		var left := fposmod(-g.room_time, g.blocks.BLINK)
 		var flick: bool = left < 0.3 and int(g.elapsed * 20.0) % 2 == 0 # vai trocar
-		_rune(r, g.blocks.blink_on() != flick)
-	_objects(room)
+		g.draw_texture(art.blinks[i][1 if g.blocks.blink_on() != flick else 0], Vector2(room.pisca[i][0], 24))
+	_objects(room, dt)
 	for key in ["bau", "segredo"]:
 		for b in room[key]:
-			if not g.blocks.found.has("%s%d" % [key, b[0]]):
-				_box(GOLD, b[0] - 9, b[1] - 13, 18, 13)
-				_box(Color("#5a3a18"), b[0] - 9, b[1] - 8, 18, 2)
-	var locked: bool = g.blocks.exit_locked()
-	_box(DANGER if locked else Color("#6fd08c"), w - 14, 150, 14, 82)
-	if locked:
-		_box(Color("#171122"), w - 10, 186, 6, 10)
+			art.thing(g, "bau", Vector2(b[0] - 13, b[1] - 18), 1 if g.blocks.found.has("%s%d" % [key, b[0]]) else 0, light_at(Vector2(b[0], b[1] - 9)))
+	if g.blocks.exit_locked():
+		art.thing(g, "porta", Vector2(w - 15, 149))
+	if room.persegue > 0.0:
+		_chase(g.block_objects.lava_x)
 
-## Acesa: cheia e brilhante, com riscos. Apagada: so o contorno.
-func _rune(r: Array, lit: bool) -> void:
-	_box(FRAME, r[0], r[1], r[2], r[3])
-	if not lit:
-		g.draw_rect(Rect2(r[0] + 3, r[1] + 3, r[2] - 6, r[3] - 6), RUNE_OFF, false, 2.0)
+## So os azulejos que aparecem na tela, na mesma grade de 64 px.
+func _lava(from: float, to: float, bottom: float) -> void:
+	var tex: Texture2D = art.things["lava"]
+	var frame := _tick(5.0, 4) * 64.0
+	var west: float = maxf(from, g.cam_x - g.view_w * 0.5 - 20.0)
+	var east: float = minf(to, g.cam_x + g.view_w * 0.5 + 20.0)
+	var x := west
+	while x < east:
+		var inside := fposmod(x, 64.0)
+		var wide := minf(64.0 - inside, east - x)
+		g.draw_texture_rect_region(tex, Rect2(x, 244, wide, 48), Rect2(frame + inside, 0, wide, 48))
+		x += wide
+	if bottom > 292.0:
+		_box(DEEP, from, 292, to - from, bottom - 292.0)
+
+func _chase(front: float) -> void:
+	var west: float = g.cam_x - g.view_w * 0.5 - 20.0
+	if front < west:
 		return
-	_box(Color(RUNE, 0.16), r[0] - 4, r[1], r[2] + 8, r[3])
-	_box(RUNE, r[0] + 3, r[1] + 2, r[2] - 6, r[3] - 4)
-	var y: float = r[1] + 10
-	while y < r[1] + r[3] - 10:
-		_box(FRAME, r[0] + 6, y, r[2] - 12, 3)
-		_box(FRAME, r[0] + r[2] * 0.5 - 1, y, 3, 9)
-		y += 18.0
+	var frame := _tick(6.0, 4)
+	var body: Texture2D = art.things["lava"]
+	var x := front - 57.0
+	for y in [24.0, 120.0, 216.0]:
+		var tall := minf(96.0, 292.0 - y)
+		g.draw_texture_rect_region(art.things["lava-frente"], Rect2(x, y, 64, tall), Rect2(frame * 64.0, 0, 64, tall))
+	while x > west:
+		x -= 64.0
+		var y := 24.0
+		while y < 292.0:
+			var tall := minf(36.0, 292.0 - y)
+			g.draw_texture_rect_region(body, Rect2(x, y, 64, tall), Rect2(frame * 64.0, 12, 64, tall))
+			y += 36.0
 
-func _chandelier(c: Array, down: bool) -> void:
-	var fall: Array = c[3]
-	var y: float = fall[1] if down else 44.0
-	var mid: float = fall[0] + fall[2] * 0.5
-	if not down:
-		g.draw_line(Vector2(mid, 24), Vector2(mid, y), EDGE, 2.0)
-		g.draw_line(Vector2(c[0], c[1]), Vector2(mid, 26), Color("#b7a6d8"), 2.0)
-		g.draw_circle(Vector2(c[0], c[1]), 6.0, Color("#d9c24a"))
-	_box(BRASS, fall[0], y, fall[2], 6 if not down else 10)
+# ------------------------------------------------------------ mecanismos
 
-func _objects(room: Dictionary) -> void:
+func _objects(room: Dictionary, dt: float) -> void:
 	var o: RefCounted = g.block_objects
+	for i in range(room.alavanca.size()):
+		if room.alavanca[i][4] == "corrente":
+			_chandelier(i, room.alavanca[i], o.levers[i] > 0.0, dt)
 	for i in range(room.grade.size()):
-		var x: float = room.grade[i]
-		_box(Color("#171122"), x, 24, 12, 208)
-		for k in range(3): # aberta: so a ponta das barras, no teto
-			_box(RUNE, x + k * 5, 24, 2, 12 if o.gates[i] else 208)
+		_gate(i, room.grade[i], o.gates[i], dt)
+	for d in room.dardo:
+		_arrow_slit(d)
 	for b in room.botao:
-		var reach: float = b[3] if b.size() > 3 else 20.0
-		var down: bool = o.button_down(b)
-		_box(MAGIC if down else BRASS, b[0] - reach, b[1] - (2 if down else 5), reach * 2.0, 2 if down else 5)
+		_plate(room, b)
 	for i in range(room.alavanca.size()):
 		_lever(room.alavanca[i], o.levers[i], room.tempo)
-	if room.grade.size() > 1: # mais de uma grade: bolinhas iguais ligam botao, alavanca e grade
-		_pairs(room, o)
+	_pairs(room, o)
 	for f in room.fogo:
-		_box(FRAME, f[0] - 12, 228, 24, 4)
 		if o.fire_on(f):
-			_box(DANGER, f[0] - 11, 132, 22, 98)
-			_box(Color("#ffb347"), f[0] - 6, 150, 12, 80)
+			art.thing(g, "chama", Vector2(f[0] - 15, 128), _tick(12.0, 4))
 		elif o.fire_on(f, 0.4): # aviso: vai acender
-			_box(DANGER, f[0] - 9, 218, 18, 12)
-	for d in room.dardo:
-		_box(FRAME, d[0] - (0 if d[2] > 0 else 10), d[1] - 9, 10, 18)
-		_box(DANGER, d[0] - (0 if d[2] > 0 else 10) + 3, d[1] - 3, 5, 6)
+			art.thing(g, "chama-aviso", Vector2(f[0] - 13, 211), _tick(12.0, 4))
+		art.thing(g, "grelha", Vector2(f[0] - 13, 229))
 	for b in o.boxes:
-		var at: Vector2 = b.pos + Vector2(-10, -20)
-		_box(WOOD, at.x, at.y, 20, 20)
-		g.draw_rect(Rect2(at + Vector2(1, 1), Vector2(18, 18)), Color("#5a3a18"), false, 2.0)
-		g.draw_line(at + Vector2(1, 1), at + Vector2(19, 19), Color("#5a3a18"), 2.0)
-	if room.persegue > 0.0:
-		_box(LAVA, o.lava_x - 900, 24, 900, 246)
-		_box(Color("#ffb347"), o.lava_x - 3, 24, 3, 246)
+		art.thing(g, "caixa", (b.pos + Vector2(-10, -20)).round(), 0, light_at(b.pos - Vector2(0, 10)))
 
-## Quem abre o que: a grade 1 tem uma bolinha, a 2 tem duas... e o botao dela tambem.
+## Sobe para dentro do teto, puxada por corrente. A colisao ja mudou antes do desenho.
+func _gate(i: int, x: float, open: bool, dt: float) -> void:
+	gate_up[i] = move_toward(gate_up[i], 200.0 if open else 0.0, SLIDE * dt)
+	var up: float = gate_up[i]
+	_box(FRAME, x - 4, 20, 20, 5)
+	g.draw_texture_rect_region(art.things["grade"], Rect2(x - 2, 24, 16, 214.0 - up), Rect2(0, up, 16, 214.0 - up),
+		light_at(Vector2(x + 6, 130)))
+
+func _plate(room: Dictionary, b: Array) -> void:
+	var reach: float = b[3] if b.size() > 3 else 20.0
+	var file := "placa-%d" % int(reach * 2.0)
+	if _hanging(room, b):
+		for side in [-1.0, 1.0]:
+			_chain(b[0] + side * (reach - 4.0), 24.0, b[1] - 4.0)
+	art.thing(g, file, Vector2(b[0] - reach, b[1] - 6), 1 if g.block_objects.button_down(b) else 0)
+
+## Placa sem chao nem prateleira embaixo: pende do teto.
+func _hanging(room: Dictionary, b: Array) -> bool:
+	if b[1] > 230:
+		return false
+	for s in room.plat + room.parede:
+		if s[0] <= b[0] and b[0] <= s[0] + s[2] and s[1] == b[1]:
+			return false
+	return true
+
+func _chain(x: float, from: float, to: float) -> void:
+	var y := from
+	while y < to:
+		var tall := minf(9.0, to - y)
+		g.draw_texture_rect_region(art.things["elo"], Rect2(x - 2.5, y, 5, tall), Rect2(0, 0, 5, tall))
+		y += 9.0
+
+## Lustre preso por corrente: o gancho segura; solto, ele desce e para na altura da corrente.
+func _chandelier(i: int, a: Array, down: bool, dt: float) -> void:
+	var fall: Array = a[3]
+	drop[i] = move_toward(drop[i], fall[1] if down else 44.0, FALL * dt)
+	var y: float = drop[i]
+	for x in [fall[0] + 6.0, fall[0] + fall[2] - 6.0]:
+		_chain(x, 24.0, y)
+	if not down:
+		_chain(a[0], 24.0, a[1] - 8.0)
+		var west: float = minf(a[0], fall[0] + 6.0)
+		var east: float = maxf(a[0], fall[0] + 6.0)
+		var x := west
+		while x < east:
+			var wide := minf(9.0, east - x)
+			g.draw_texture_rect_region(art.things["elo-deitado"], Rect2(x, 24, wide, 5), Rect2(0, 0, wide, 5))
+			x += 9.0
+	art.thing(g, "lustre-%d" % int(fall[2]), Vector2(fall[0], y - 18), 2 if down else _tick(8.0, 2))
+
+func _arrow_slit(d: Array) -> void:
+	var x: float = d[0] - 12.0 if d[2] > 0 else minf(d[0] - 2.0, g.room_width - 14.0)
+	g.draw_set_transform(Vector2(x + (0.0 if d[2] > 0 else 14.0), d[1] - 10), 0.0, Vector2(d[2], 1))
+	art.thing(g, "seteira", Vector2.ZERO)
+	g.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+func _lever(a: Array, left: float, time: float) -> void:
+	var at := Vector2(a[0], a[1])
+	var on := 1 if left > 0.0 else 0
+	match a[4]:
+		"lacre": art.thing(g, "lacre", at - Vector2(11, 10), on)
+		"corrente": art.thing(g, "gancho", at - Vector2(7, 10), on)
+		_: art.thing(g, "alavanca", at - Vector2(10, 12), on)
+	if on and time > 0.0: # relogio de magia: quanto falta para a grade cair
+		for k in range(3):
+			g.renderer.pixel_circle(at, 15.0 + k * 2.0, FRAME, 2.0)
+		g.renderer.pixel_circle(at, 17.0, MAGIC, 2.0, left / time)
+
+## Quem abre o que: a grade 1 tem uma marca, a 2 tem duas... e a placa dela tambem.
 func _pairs(room: Dictionary, o: RefCounted) -> void:
-	for i in range(room.grade.size()):
-		_pips(room.grade[i] + 6.0, 52.0, i + 1, o.gates[i])
+	var many: bool = room.grade.size() > 1
+	var shown := {}
 	var used := {}
-	for b in room.botao: # um botao de duas grades mostra as duas marcas, lado a lado
-		var spot := Vector2(b[0], b[1] + (16.0 if b[1] < 230 else 9.0))
+	for b in room.botao:
+		var gate := int(b[2])
+		if not many and absf(room.grade[gate] - b[0]) < FAR:
+			continue
+		var spot := Vector2(b[0], b[1] + (17.0 if b[1] < 230 else 14.0))
 		var twins: Array = room.botao.filter(func(k: Array) -> bool: return k[0] == b[0] and k[1] == b[1])
 		var place: int = used.get(spot, 0)
 		used[spot] = place + 1
-		_pips(spot.x + (place - (twins.size() - 1) * 0.5) * 34.0, spot.y, int(b[2]) + 1, o.gates[int(b[2])])
+		_pips(spot.x + (place - (twins.size() - 1) * 0.5) * 34.0, spot.y, gate + 1, o.gates[gate])
+		shown[gate] = true
 	for a in room.alavanca:
-		if a[2] >= 0:
+		if a[2] >= 0 and (many or absf(room.grade[int(a[2])] - a[0]) >= FAR):
 			_pips(a[0], a[1] + 28.0, int(a[2]) + 1, o.gates[int(a[2])])
+			shown[int(a[2])] = true
+	for i in range(room.grade.size()):
+		if many or shown.has(i):
+			_pips(room.grade[i] + 6.0, 54.0, i + 1, o.gates[i])
 
 func _pips(x: float, y: float, count: int, open: bool) -> void:
-	var w := count * 6.0 + 2.0
-	_box(FRAME, x - w * 0.5 - 1.0, y - 5.0, w + 2.0, 10)
+	var w := count * 6.0 + 4.0
+	_box(FRAME, x - w * 0.5 - 1.0, y - 6.0, w + 2.0, 12)
+	_box(Color("#945634"), x - w * 0.5, y - 5.0, w, 10)
+	_box(Color("#dba04e"), x - w * 0.5, y - 5.0, w, 1)
 	for k in range(count):
-		_box(MAGIC if open else BONE, x - w * 0.5 + 2.0 + k * 6.0, y - 2.0, 4, 4)
+		_box(FRAME, x - w * 0.5 + 2.0 + k * 6.0, y - 3.0, 6, 6)
+		_box(MAGIC if open else BONE, x - w * 0.5 + 3.0 + k * 6.0, y - 2.0, 4, 4)
 
-func _lever(a: Array, left: float, time: float) -> void:
-	if a[4] == "corrente":
-		_chandelier(a, left > 0.0)
-		return
-	var c := MAGIC if left > 0.0 else Color("#ff8a29") if a[4] == "lacre" else BRASS
-	g.draw_circle(Vector2(a[0], a[1]), 9.0, FRAME)
-	g.draw_circle(Vector2(a[0], a[1]), 6.0, c)
-	if left > 0.0 and time > 0.0: # relogio: quanto falta para a grade fechar
-		g.draw_arc(Vector2(a[0], a[1]), 13.0, -PI / 2, -PI / 2 + TAU * left / time, 32, MAGIC, 3.0)
+# ------------------------------------------------------------ tiros e inimigos
 
-## Devolvido fica laranja: agora fere quem atirou.
+## Devolvido fica dourado: agora fere quem atirou.
 func draw_shot(p: Dictionary) -> void:
-	var c: Color = Color("#ff8a29") if p.redirected else DANGER
-	if p.kind == "dart":
-		_box(c, p.pos.x - 7, p.pos.y - 2, 14, 4)
-	else:
-		var d: Vector2 = p.vel.normalized() * 12.0
-		g.draw_line(p.pos - d, p.pos + d, c, 6.0)
-		g.draw_line(p.pos - d, p.pos + d, Color.WHITE, 2.0)
+	var file := "flecha"
+	if p.kind != "dart":
+		file = ("raio" if p.kind == "ray" else "tiro") + ("-devolvido" if p.redirected else "")
+	var s := art.size_of(file)
+	var left: bool = p.vel.x < 0.0
+	var angle: float = p.vel.angle()
+	g.draw_set_transform(p.pos, angle + (PI if left else 0.0), Vector2(-1.0 if left else 1.0, 1.0))
+	var frame := _tick(12.0, 2) if BlockArt.FRAMES.has(file) else 0
+	art.thing(g, file, Vector2(-s.x + 6.0, -s.y * 0.5) if p.kind != "dart" else -s * 0.5, frame,
+		Color(1.5, 1.3, 0.8) if p.kind == "dart" and p.redirected else Color.WHITE)
+	g.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 ## Protegido depois do golpe: um contorno que se apaga, sem piscar o mago.
 func draw_shield() -> void:
 	if g.player.invuln > 0.0:
 		var a := clampf(g.player.invuln / g.blocks.INVULN, 0.0, 1.0)
-		g.draw_arc(g.player.pos + Vector2(0, -17), 22.0, 0, TAU, 32, Color(MAGIC, 0.55 * a), 1.5)
+		g.renderer.pixel_circle(g.player.pos + Vector2(0, -20), 28.0, Color(MAGIC, 0.7 * a))
 
 func draw_enemy(e: Dictionary) -> void:
 	if e.hidden > 0.0:
 		return
-	var top: float = e.pos.y - e.size.y
-	var x: float = e.pos.x
-	if e.kind == "spider":
-		g.draw_line(Vector2(x, 24), Vector2(x, top), Color("#b7a6d8"), 1.0)
-	_box(Color.WHITE if e.flash > 0.0 else ENEMY[e.kind], x - e.size.x * 0.5, top, e.size.x, e.size.y)
-	_box(DANGER if e.aim > 0.0 else Color("#120c1e"), x + (1 if e.face > 0 else -5), top + 4, 4, 4)
+	var at: Vector2 = e.pos
+	var frame := 0
+	match e.kind:
+		"spider":
+			g.draw_rect(Rect2(roundf(at.x), 24, 1, at.y - 40.0), Color("#b8aed2") * light_at(at))
+			at.y += 8.0
+		"bat":
+			frame = [0, 1, 2, 3][int((g.elapsed + e.home.x) * 10.0) % 4]
+			at.y += 9.0
+		"eyelet": at.y += 3.0
+		"cultist", "eye": pass
+		_:
+			if e.grounded and absf(e.vel.x) > 1.0:
+				frame = 1 + int((g.elapsed + e.home.x) * (12.0 if e.kind == "hound" else 7.0)) % 4
+	art.foe(g, e.kind, at, frame, e.face < 0, Color(3.0, 3.0, 3.0) if e.flash > 0.0 else light_at(at - Vector2(0, 14)))
+	var high: float = art.foes[e.kind].get_height()
+	var over := Vector2(e.pos.x, at.y - high - 8.0)
 	if e.aim > 0.0:
-		_box(DANGER, x - 1, top - 14, 3, 7)
-		_box(DANGER, x - 1, top - 5, 3, 3)
-	elif g.block_enemies.is_boss(e):
-		_box(FRAME, x - 26, top - 9, 52, 5)
-		_box(DANGER, x - 25, top - 8, 50.0 * e.hp / e.max_hp, 3)
-	elif e.shield != "":
-		_shield_icon(e.shield, x, top)
-	elif e.hp < e.max_hp:
-		_box(FRAME, x - 10, top - 7, 20, 3)
-		_box(DANGER, x - 10, top - 7, 20.0 * e.hp / e.max_hp, 3)
-
-## O que fere cada um: seta = queda, volta = tiro devolvido, caixa = caixa.
-func _shield_icon(shield: String, x: float, top: float) -> void:
-	var c := Color("#ffe27a")
-	match shield:
-		"fall":
-			_box(c, x - 1, top - 16, 2, 8)
-			g.draw_colored_polygon(PackedVector2Array([Vector2(x - 5, top - 9), Vector2(x + 5, top - 9), Vector2(x, top - 3)]), c)
-		"redirected":
-			g.draw_arc(Vector2(x, top - 10), 5.0, -PI * 0.5, PI, 16, c, 2.0)
-			g.draw_colored_polygon(PackedVector2Array([Vector2(x - 6, top - 15), Vector2(x + 1, top - 19), Vector2(x + 1, top - 11)]), c)
-		"heavy":
-			g.draw_rect(Rect2(x - 5, top - 15, 10, 10), c, false, 2.0)
-		"weight":
-			_box(c, x - 6, top - 6, 12, 2)
-			_box(c, x - 3, top - 12, 6, 6)
+		art.thing(g, "icones", over - Vector2(5, 7), 4)
+	elif ICONS.has(e.shield) and not g.block_enemies.is_boss(e):
+		art.thing(g, "icones", over - Vector2(5, 7), ICONS[e.shield])
+	elif e.hp < e.max_hp and not g.block_enemies.is_boss(e):
+		_box(FRAME, over.x - 11, over.y - 1, 22, 5)
+		_box(DANGER, over.x - 10, over.y, 20.0 * e.hp / e.max_hp, 3)
+	if g.block_enemies.is_boss(e):
+		_box(FRAME, over.x - 26, over.y - 1, 52, 6)
+		_box(DANGER, over.x - 25, over.y, 50.0 * e.hp / e.max_hp, 4)
 
 ## No ar: ponto cheio = ainda tem um par de portais neste pulo.
 func draw_charge() -> void:
 	if g.player.grounded or g.mage_death.active():
 		return
-	var at: Vector2 = g.player.pos + Vector2(0, -44)
-	g.draw_circle(at, 3.5, FRAME)
-	g.draw_circle(at, 2.5, Color("#ff8a29") if g.blocks.charges > 0 else RUNE_OFF)
+	var at: Vector2 = g.player.pos + Vector2(0, -56)
+	var full: bool = g.blocks.charges > 0
+	_box(FRAME, at.x - 4, at.y - 3, 8, 6)
+	_box(FRAME, at.x - 3, at.y - 4, 6, 8)
+	_box(Color("#ff8a29") if full else PURPLE, at.x - 3, at.y - 2, 6, 4)
+	_box(Color("#ff8a29") if full else PURPLE, at.x - 2, at.y - 3, 4, 6)
+	if full:
+		_box(Color("#ffd9a0"), at.x - 1, at.y - 2, 2, 2)
 
-func draw_hearts() -> void:
-	var tex: Texture2D = g.sprites.heart
-	for i in range(int(g.blocks.HEARTS)):
-		g.hearts_ui.draw_texture(tex, Vector2(i * 17, 0), Color.WHITE if i < g.player.hp else Color(0.25, 0.2, 0.35))
+## Quem tem o mapa de luz da sala e o block_art; a cor clareia um pouco para ninguem sumir no escuro.
+func light_at(pos: Vector2) -> Color:
+	return art.light_at(pos)

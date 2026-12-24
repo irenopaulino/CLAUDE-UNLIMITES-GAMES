@@ -195,7 +195,7 @@ func _check_portal_for(e: Dictionary, who: String) -> bool:
 			e.portal_cd = 0.45
 			if e.has("grounded"):
 				e.grounded = false
-			g.audio.sfx("portal")
+			g.audio.sfx("passa_azul" if key == "blue" else "passa_laranja")
 			g.fx._burst(entry.pos, 10, Balance.BLUE if key == "blue" else Balance.ORANGE, 70.0)
 			g.fx._burst(exit_portal.pos, 14, Balance.ORANGE if key == "blue" else Balance.BLUE, 90.0)
 			if who == "player":

@@ -1,0 +1,425 @@
+# Desenha o que se mexe na Fase 1: python3 objetos.py  -> arte/objetos/*.png (quadros lado a lado)
+# Tudo funciona por mecanica (peso, corrente, alavanca) ou por magia (runa, lacre). Nada de tecnologia.
+import os,math,random
+from PIL import Image
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
+C=dict(D='251736',K='1c1024',R='60121d',r='8b1c2d',S='bd3e3c',s='ec847c',G='214f22',g='3e723e',H='6f964d',h='a0bb53',M='2f2f52',m='4d5a86',N='8696c0',n='b9cbe0',E='f2faf8',
+ B='5b4d84',b='b8aed2',C='ebdccf',c='fff8e6',O='6a2c30',o='c8701f',Y='ffcf4a',P='141830',W='262a42',Z='3e4262',w='565b7e',x='8a8fb0',t='c8cde4',e='e0502f',f='fff2c4',q='ff2a44',
+ u='33246c',v='4a2c86',U='8250c6',i='c48ae4',a='1d74a4',A='56d4f0',z='b4e6f2')
+C.update({'1':'472d1c','2':'714b34','3':'976f4c','4':'cfa06e','5':'502a38','6':'945634','7':'dba04e','8':'ffcf4a'})
+RGB={k:tuple(int(v[j:j+2],16) for j in(0,2,4))+(255,) for k,v in C.items()}
+def quadro(w,h): return [['.']*w for _ in range(h)]
+def poe(q,t,x,y):
+    for j,l in enumerate(t.strip('\n').split('\n')):
+        for i,c in enumerate(l):
+            if c!='.' and 0<=y+j<len(q) and 0<=x+i<len(q[0]): q[y+j][x+i]=c
+def ret(q,x0,y0,x1,y1,c):
+    for y in range(max(0,y0),min(len(q),y1)):
+        for x in range(max(0,x0),min(len(q[0]),x1)): q[y][x]=c
+def salva(nome,qs):
+    w,h=len(qs[0][0]),len(qs[0]); im=Image.new('RGBA',(w*len(qs),h))
+    for k,q in enumerate(qs):
+        assert len(q)==h and all(len(l)==w for l in q),(nome,k)
+        for y,l in enumerate(q):
+            for x,c in enumerate(l):
+                if c!='.': im.putpixel((k*w+x,y),RGB[c])
+    im.save(nome+'.png'); print(nome,w,h,len(qs))
+def texto(*ts):
+    r=[]
+    for t in ts: L=t.strip('\n').split('\n'); r.append([list(l) for l in L])
+    return r
+CAIXA='''
+DDDDDDDDDDDDDDDDDDDD
+DnnND888888888DNnnmD
+DnYND777777777DNYnmD
+DNNmD666666666DmNmmD
+DDDDDDDDDDDDDDDDDDDD
+D87D777777777777D76D
+D87D6D77777777D6D76D
+D87D66D777777D66D76D
+D86D666D7777D666D66D
+D86D6666D77D6666D66D
+D86D66666DD66666D66D
+D86D6666D77D6666D66D
+D76D666D7777D666D65D
+D76D66D666666D66D65D
+D76D6D66666666D6D65D
+DDDDDDDDDDDDDDDDDDDD
+DnnND777777777DNnmmD
+DnYND666666666DNYmmD
+DNmmD555555555DmmmmD
+DDDDDDDDDDDDDDDDDDDD'''
+BAU='''
+..........................
+..........................
+..........................
+..........................
+...DDDDDDDDDDDDDDDDDDDD...
+..DO56666666666666666YOD..
+.DOY5677777777777777oYYOD.
+.DOY5666666666666666oYYOD.
+DOoY56777777777777776oYYoD
+DOoY55666666DDDD66666oYYoD
+DOoYDDDDDDDDYYYYDDDDDoYYoD
+DDDDDOOooooDYDDYDoYYYDDDDD
+DOoY5DDDDDDDoDDoDDDDDoYYoD
+DOoY5566666DooooD6667oYYoD
+DOoYK55566666DD666666oYYoD
+DOoYKDDDDDDDDDDDDDDDDoYYoD
+DOoYK55566666666666666YYoD
+DOoYKK555556666666666oYYoD
+DDDDDDDDDDDDDDDDDDDDDDDDDD'''
+BAU2='''
+...DDDDDDDDDDDDDDDDDDDD...
+..DOKKKKKKKKKKKKKKKKKYOD..
+.DOYK55555555555555KoYYOD.
+.DOYK55555555555555KoYYOD.
+.DOYK55555555555555KoYYOD.
+.DOYKKKKKKKKKKKKKKKKoYYOD.
+DDDDDDDDDDDDDDDDDDDDDDDDDD
+DYKKKKKKKKKKKKKKKKKKKKKKYD
+DYKKKoKKKKoKKKKKKoKKKKKKYD
+DYKKoYYKKoYYoKKoYfYoKoKKYD
+DOooYfYYoYfYYYoYYfYYoYYooD
+DDDDDDDDDDDDDDDDDDDDDDDDDD
+DOoY5666666DDDD666667oYYoD
+DOoY5566666DYYD666667oYYoD
+DOoYK55566666DD666666oYYoD
+DOoYKDDDDDDDDDDDDDDDDoYYoD
+DOoYK55566666666666666YYoD
+DOoYKK555556666666666oYYoD
+DDDDDDDDDDDDDDDDDDDDDDDDDD'''
+ALAV='''
+.DDD................
+D8YoD...............
+DYooD...............
+.DDDDD..............
+..D77D..............
+...D77D.............
+....D77D............
+.....D67D...........
+....DDD67DDDD.......
+...DnnnD67nnmD......
+..DnNNNND67NNmD.....
+..DnNDDDDDDDNmD.....
+..DnNDmnnNmDNmD.....
+..DnNDnnNNmDNmD.....
+..DnNDNNNmmDNmD.....
+..DnNDmmmmmDNmD.....
+..DnNNDDDDDNNmD.....
+..DnNYNNNNNYNmD.....
+...DmmmmmmmmmD......
+....DDDDDDDDD.......'''
+LACRE='''
+......DDDDDDDDDD......
+....DDttxxxxxxwwDD....
+...DtxxDDDDDDDDxwwD...
+..DtxDDSSSSSSSSDDxwD..
+.DtxDSSssssSSSSrrDwwD.
+.DxDSSsSSSSSSSSSrrDwD.
+DtxDSsSSDDDDDDSSrrDxwD
+DxDSSsSDCCCCCCDSSrrDwD
+DxDSsSDCCCCCCCCDSrrDwD
+DxDSsSDCDDCCDDCDSrrDwD
+DxDSSSDCDqCCqDCDSrrDwD
+DxDSSSDCCCDDCCCDSrRDwD
+DxDSSSSDCCCCCCDSrrRDwD
+DxDSSSSDCDCDCCDSrrRDwD
+DxwDSSSSDDDDDDSrrRDwwD
+.DxDrSSSSSSSSSSrrRDwD.
+.DwxDrrSSSSSSrrrRDwwD.
+..DwxDDrrrrrrrRDDwwD..
+...DwwwDDDDDDDDwwZD...
+....DDwwwwwwwwZZDD....
+......DDDDDDDDDD......'''
+LACRE2='''
+......DDDDDDDDDD......
+....DDttxxxxxxwwDD....
+...DtxxDDDDDDDDxwwD...
+..DtxDDKKKKKKKKDDxwD..
+.DtxDKKKKKDKKKKKKDwwD.
+.DxDrKKKKDKKKKKKKKDwD.
+DtxDSrKKDKKKaaKKKKDxwD
+DxDSSrKKDKKaAAaKKKKDwD
+DxDSrKKKKDKaAzAaKKrDwD
+DxDrKKKKKDaAzzAaKKrDwD
+DxDKKKKKDKaAzzAaKrrDwD
+DxDKKKKKDKKaAAaKKrRDwD
+DxDKKKKKKDKKaaKKrrRDwD
+DxDKKKKKKDKKKKKKrrRDwD
+DxwDKKKKDKKKKKKrrRDwwD
+.DxDKKKKDKKKKKrrrRDwD.
+.DwxDKKKKDKKSrrrRDwwD.
+..DwxDDKKDKrrrRRDwwD..
+...DwwwDDDDDDDDwwZD...
+....DDwwwwwwwwZZDD....
+......DDDDDDDDDD......'''
+GANCHO='''
+......DDD......
+.....DnNmD.....
+.....DNDND.....
+.....DNDND.....
+.....DmmmD.....
+...DDDDDDDDD...
+..DYYYYYYoooD..
+.DYYooooooooOD.
+.DYoDDDDDDDoOD.
+.DYoDAzzAaDoOD.
+.DYoDzAAaaDoOD.
+.DYoDAAaaaDoOD.
+.DYoDDDDDDDoOD.
+.DYoooooooooOD.
+..DoOOOOOOOOD..
+...DDDDDDDDD...'''
+GANCHO2='''
+...............
+...............
+...............
+...............
+...............
+...DDDDDDDDD...
+..DOOOOOOOOOD..
+.DOoooooooOOOD.
+.DOoDDDDDDDOOD.
+.DOoDKKKKKDOOD.
+.DOoDKKDKKDOOD.
+.DOoDKKKKKDOOD.
+.DOoDDDDDDDOOD.
+.DOoooooooOOOD.
+..DOOOOOOOOOD..
+...DDDDDDDDD...'''
+FLECHA='''
+rSD.........DD..
+DrSDDDDDDDDDDnD.
+D677777777777nED
+DrSDDDDDDDDDDmD.
+rSD.........DD..'''
+SETEIRA='''
+DDDDDDDDDDDDDD
+DtxxxxxxxxxxwD
+DxDDDDDDDDDDwD
+DxDnNNNNNNmDwD
+DxDNDDDDDDmDwD
+DxDNDKKKKDmDwD
+DxDNDKKKKDmDwD
+DxDNDKKKKDmDwD
+DxDNDDDDDDDDDD
+DxDNDKKKKKKqqD
+DxDNDKKKKKKqqD
+DxDNDDDDDDDDDD
+DxDNDKKKKDmDwD
+DxDNDKKKKDmDwD
+DxDNDKKKKDmDwD
+DxDNDDDDDDmDwD
+DxDmmmmmmmmDwD
+DxDDDDDDDDDDwD
+DwwwwwwwwwwwZD
+DDDDDDDDDDDDDD'''
+GRELHA='''
+DDDDDDDDDDDDDDDDDDDDDDDDDD
+DnnnnnnnnNNNNNNNNNmmmmmmmD
+DNDKDNDKDNDKDKDNDKDNDKDNmD
+DNDODNDODNDODODNDODNDODNmD
+DmmmmmmmmmmmmmmmmmMMMMMMMD
+DDDDDDDDDDDDDDDDDDDDDDDDDD'''
+TIRO1='''
+...........DDDDD....
+.....DDDDDDeeeeeDD..
+..DDDeeeeoooooooeeD.
+DDeeeooooooYYYYYooeD
+.DDDeeeooYYYffffYooD
+DDeeeeoooYYYffffYooD
+..DDDeeeooooYYYYooeD
+....DDDDeeeeoooooeD.
+.......DDDDDeeeeDD..
+...........DDDDD....'''
+TIRO2='''
+...........DDDDD....
+..DDDDD.DDDeeeeeDD..
+DDeeeeeDeeooooooeeD.
+.DDDeeooooooYYYYooeD
+...DDeeeoYYYffffYooD
+.DDeeeoooYYYffffYooD
+DDeeeooeeoooYYYYooeD
+..DDDDeeDeeeooooooD.
+......DD.DDDeeeeDD..
+...........DDDDD....'''
+RAIO='''
+..DDDDDDDDDDDDDDDDDDDDDD....
+DDrrrSSSSSSqqqqqqqqqqqqqDD..
+DrSSqqqqqqssssssssssssssqqD.
+SqqssssssffffffffffffffffsqD
+DrSSqqqqqqssssssssssssssqqD.
+DDrrrSSSSSSqqqqqqqqqqqqqDD..
+..DDDDDDDDDDDDDDDDDDDDDD....'''
+ELO='''
+.DDD.
+DNNnD
+DmDND
+DmDND
+DmDND
+DmmND
+.DDD.
+.DnD.
+.DND.'''
+def espelho(q): return [l[::-1] for l in q]
+salva('caixa',texto(CAIXA)); salva('bau',texto(BAU,BAU2)); 
+a=texto(ALAV)[0]; salva('alavanca',[a,[l[14::-1]+l[15:] for l in a][:] if 0 else espelho([l[:16] for l in a]) and [['.']*0+l for l in [(['.']*0+x[:17][::-1]+['.']*3) for x in a]]])
+salva('lacre',texto(LACRE,LACRE2)); salva('gancho',texto(GANCHO,GANCHO2)); salva('flecha',texto(FLECHA)); salva('seteira',texto(SETEIRA)); salva('grelha',texto(GRELHA)); salva('elo',texto(ELO)); salva('elo-deitado',[[list(c) for c in zip(*texto(ELO)[0][::-1])]])
+troca=lambda t:t.translate(str.maketrans('eoYf','aAzE'))
+salva('tiro',texto(TIRO1,TIRO2)); salva('tiro-devolvido',texto(TIRO1.translate(str.maketrans('eoY','oYf')),TIRO2.translate(str.maketrans('eoY','oYf')))); salva('raio',texto(RAIO)); salva('raio-devolvido',texto(RAIO.translate(str.maketrans('rSqs','OoYf'))))
+# placa de peso: laje de pedra com frisos de ouro; afunda e acende quando pesa. Pontas + miolo que repete
+def placa(w,baixa):
+    q=quadro(w,14); d=5 if baixa else 0
+    ret(q,0,2+d,w,12,'D'); ret(q,2,1+d,w-2,2+d,'D')
+    ret(q,2,2+d,w-2,5+d,'t' if not baixa else 'x'); ret(q,1,3+d,w-1,5+d,'x' if not baixa else 'w'); ret(q,2,2+d,w-2,3+d,'E' if not baixa else 'A')
+    ret(q,1,5+d,w-1,6+d,'D')
+    if not baixa: ret(q,1,6,w-1,10,'Y'); ret(q,1,7,w-1,10,'o'); ret(q,1,9,w-1,10,'O'); 
+    else: ret(q,1,11,w-1,12,'a')
+    if not baixa:
+        for x in range(6,w-4,12): poe(q,'fD\nDD',x,7)
+    ret(q,0,11,w,12,'D'); ret(q,1,12,w-1,13,'P')
+    return q
+for w in(40,72,84,88,112): salva(f'placa-{w}',[placa(w,0),placa(w,1)])
+# grade de ferro com pontas; a pedra roxa corta a linha do portal, como a runa
+q=quadro(16,214)
+for bx in(1,6,11):
+    ret(q,bx,0,bx+4,204,'D'); ret(q,bx+1,0,bx+2,204,'n'); ret(q,bx+2,0,bx+3,204,'m')
+    poe(q,'DnmD\nDnmD\nDnmD\nDNmD\nDNmD\n.DD.\n.DD.',bx,204)
+for y in range(8,200,32):
+    ret(q,0,y,16,y+9,'D'); ret(q,1,y+1,15,y+8,'N'); ret(q,1,y+1,15,y+2,'n'); ret(q,1,y+7,15,y+8,'m'); ret(q,5,y,11,y+9,'D'); poe(q,'viiv\niccU\niciU\niiUU\nUUUv\nvUUv\nvvvv',6,y+1)
+    for x in(2,13): q[y+4][x]='D'
+salva('grade',[q])
+# lustre que cai: roda de ferro com velas (ponte de pedra e pesada demais; esta desce por corrente)
+def lustre(w,aceso,f):
+    q=quadro(w,30); y=18
+    ret(q,0,y,w,y+10,'D'); ret(q,1,y+1,w-1,y+3,'8'); ret(q,1,y+3,w-1,y+5,'7'); ret(q,1,y+5,w-1,y+9,'6'); ret(q,1,y+8,w-1,y+9,'5')
+    for x in range(4,w-6,14): ret(q,x,y,x+5,y+10,'D'); ret(q,x+1,y+1,x+4,y+9,'N'); ret(q,x+1,y+1,x+4,y+2,'n'); q[y+5][x+2]='D'
+    for k,x in enumerate(range(9,w-8,28)):
+        if aceso:
+            poe(q,'.DDDDD.\n.DcCbD.\n.DcCbD.\n.DCCbD.\nDDDDDDD',x,y-5)
+            poe(q,('..e..\n.eoe.\n.eYe.\n.oYo.\n..f..' if (k+f)%2 else '.e...\n.eoe.\n..Yoe\n.oYo.\n..f..'),x+1,y-10)
+    return q
+for w in(90,160): salva(f'lustre-{w}',[lustre(w,1,0),lustre(w,1,1),lustre(w,0,0)])
+# porta da saida, trancada
+q=quadro(16,90); ret(q,0,0,16,90,'D')
+for y in range(1,89):
+    for x in range(1,15): q[y][x]='D' if x in(5,10) else '7' if x%5==1 else '6' if (y*7+x*3)%11 else '5'
+for y in(6,40,76): ret(q,0,y,16,y+7,'D'); ret(q,0,y+1,16,y+6,'N'); ret(q,0,y+1,16,y+2,'n'); ret(q,0,y+5,16,y+6,'m'); [ret(q,x,y+3,x+1,y+4,'D') for x in(3,8,13)]
+poe(q,'DDDDDDDD\nDSssSSrD\nDSDDDDrD\nDSDYYDrD\nDSDYYDRD\nDSSDDrRD\nDrrDDrRD\nDDDDDDDD',4,51)
+salva('porta',[q])
+# fogo da grelha: linguas que sobem, quatro quadros
+R=random.Random(4)
+def chama(f):
+    w,h=30,104; q=quadro(w,h)
+    for y in range(h):
+        t=1-y/h                                          # 0 embaixo, 1 no topo
+        bal=math.sin(t*7+f*math.pi/2)*3.2*t+math.sin(t*15-f*math.pi/2)*1.6*t
+        meia=(12.5*(1-t)**.55)*(1+.16*math.sin(t*19+f*math.pi/2))+.4
+        for x in range(w):
+            d=abs(x+.5-w/2-bal)/meia
+            if d<=1: q[y][x]='D' if d>.90 and meia>3 else 'f' if d<.42*(1-t/.52) else 'Y' if d<.66*(1-t/.76) else 'o' if d<.80*(1-t/.95) else 'e'
+    for k in range(5):
+        y=(k*23-f*9)%80; x=int(w/2+math.sin(k*2.1+f)*11); 
+        if y>4: q[y][x]='o'; q[y+1][x]='e'
+    return q
+salva('chama',[chama(f) for f in range(4)])
+salva('chama-aviso',[[l[2:28] for l in chama(f)[::5]] for f in range(4)])
+# lava: casca escura que racha sobre o claro; o topo ondula. Repete de 64 em 64
+def ruido(x,y,f,px=64):
+    a=2*math.pi*x/px; b=f*math.pi/2                         # manchas deitadas, que boiam devagar
+    return math.sin(a+1.7*math.sin(y*.42+b)+y*.9)+math.sin(2*a-y*.55+b)+.7*math.sin(3*a+y*1.1-b)
+def lava(f,w=64,h=48):
+    q=quadro(w,h)
+    for x in range(w):
+        topo=2+round(1.4*math.sin(x/w*4*math.pi+f*math.pi/2))
+        for y in range(topo,h):
+            v=ruido(x,y*.62,f)-(y-topo)*.045+.35; d=y-topo
+            q[y][x]='f' if d==0 else 'Y' if d<=2 else 'o' if d<=4 and v>-1 else 'Y' if v>1.75 and y<26 else 'o' if v>.55 else 'e' if v>-.75 else 'r' if v>-1.9 else 'R'
+    return q
+salva('lava',[lava(f) for f in range(4)])
+def parede_lava(f,w=64,h=96):
+    q=quadro(w,h)
+    for y in range(h):
+        b=w-7+round(4*math.sin(y/h*4*math.pi+f*math.pi/2)+2*math.sin(y/h*10*math.pi-f*math.pi/2))
+        for x in range(min(w,b)):
+            v=ruido(y*64/h,x*.62,f)+.2; d=b-1-x
+            q[y][x]='f' if d<=1 else 'Y' if d<=4 else 'o' if d<=8 and v>-1.2 else 'o' if v>1.1 else 'e' if v>-.5 else 'r' if v>-1.7 else 'R'
+    return q
+salva('lava-frente',[parede_lava(f) for f in range(4)])
+# icones do que fere cada inimigo
+IC=dict(queda='''
+...DDDDD...
+...DfYoD...
+...DfYoD...
+...DfYoD...
+DDDDfYoDDDD
+DfYYYYYooOD
+.DfYYYooOD.
+..DfYooOD..
+...DfoOD...
+....DOD....
+.....D.....''',tiro='''
+....DDDD...
+..DDfYYoDD.
+.DfYDDDYooD
+.DYD...DDoD
+DfYD....DoD
+DYD..D..DoD
+DDDDDD.DoOD
+DfYYYYDooD.
+.DfYoDoOD..
+..DfDDDD...
+...D.......''',pesado='''
+DDDDDDDDDDD
+DfYYYYYYYoD
+DYDDDDDDDoD
+DYDoDDDoDoD
+DYDDoDoDDoD
+DYDDDoDDDoD
+DYDDoDoDDoD
+DYDoDDDoDoD
+DYDDDDDDDoD
+DooooooooOD
+DDDDDDDDDDD''',peso='''
+....DDD....
+...DfYoD...
+...DYDoD...
+...DfYoD...
+..DDDDDDD..
+.DfYYYYooD.
+.DfYYYYooD.
+DfYYYYYYooD
+DfYYYYYYooD
+DOOOOOOOOOD
+DDDDDDDDDDD''',aviso='''
+...........
+...DDDDD...
+...DfqqD...
+...DfqqD...
+...DfqqD...
+...DfqqD...
+...DDqDD...
+...DDDDD...
+...DfqqD...
+...DqqqD...
+...DDDDD...''')
+salva('icones',texto(*IC.values()))
+# mao que ensina a arrastar: luva de osso, mesma do mundo
+salva('mao',texto('''
+...DD.......
+..DcCD......
+..DcCD......
+..DcCD......
+..DcCDDDD...
+..DcCDcCDDD.
+DDDcCDcCDCbD
+DcDcCccCcCbD
+DccccccccCbD
+.DcccccccCbD
+.DccccccCCbD
+..DccccCCbD.
+..DCCCCbbbD.
+..DooooooOD.
+..DYYYYYooD.
+...DDDDDDD..'''))

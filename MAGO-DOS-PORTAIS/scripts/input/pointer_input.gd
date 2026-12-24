@@ -94,7 +94,7 @@ func _touch_button(id: int, at: Vector2, down: bool) -> bool:
 		for b in buttons:
 			if not b.is_queued_for_deletion() and b.get_global_rect().has_point(at):
 				touched[id] = b
-				b.self_modulate = Color(1.5, 1.5, 1.5)
+				g.ui.skin.hold(b, true)
 				b.button_down.emit()
 				return true
 		return false
@@ -103,7 +103,7 @@ func _touch_button(id: int, at: Vector2, down: bool) -> bool:
 	var held: Variant = touched[id]
 	touched.erase(id)
 	if is_instance_valid(held) and not held.is_queued_for_deletion():
-		held.self_modulate = Color.WHITE
+		g.ui.skin.hold(held, false)
 		held.button_up.emit()
 		if held.is_visible_in_tree() and held.get_global_rect().has_point(at):
 			held.pressed.emit()

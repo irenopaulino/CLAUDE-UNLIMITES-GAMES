@@ -79,6 +79,7 @@ func _update_projectiles(delta: float) -> void:
 			p.through_portal = true
 			if not was_friendly and not p.redirected:
 				p.redirected = true
+				g.audio.sfx("devolve")
 				g.fx._trick("devolver", "Você devolveu o tiro pelo portal!")
 				if not g.portals.verb_flags.has("devolver"):
 					g.portals.verb_flags["devolver"] = true
@@ -125,6 +126,8 @@ func _update_projectiles(delta: float) -> void:
 				remove = true
 		if remove:
 			if p.friendly:
+				if p.life > 0.0:
+					g.audio.sfx("magia_bate", p.pos)
 				g.mage_fx.spell_end(p)
 			g.projectiles.remove_at(i)
 		elif p.friendly:

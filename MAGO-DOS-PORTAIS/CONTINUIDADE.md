@@ -9,7 +9,7 @@ Ação-plataforma em pixel art, **Godot 4.4+**, PC e Mobile (preparado para
 console/gamepad). Um mago antigo escapa do calabouço onde foi preso por
 magia e atravessa o castelo do feiticeiro usurpador abrindo **dois
 portais temporários**: para passar, atirar através deles, derrubar
-inimigos, devolver tiros e usar objetos pelo portal (caixa, botão,
+inimigos, devolver tiros e usar objetos pelo portal (caixa, placa de peso,
 interruptor, pedra que recusa portal). Coleta gemas de baús e bosses;
 a cada ~5 gemas, uma habilidade nova (a escolher). Simples de pegar no
 celular, aprender jogando. Desafio bom exige portal.
@@ -114,7 +114,8 @@ paleta única, contorno íntegro, nada duplicado, sumido ou atrás de botão.
 
 ## Jeito de trabalhar
 
-Tema e decisões vêm do Ireno; não mexer sem ele mandar. Só propor o que
+Tema e decisões vêm do Ireno; não mexer sem ele mandar. É um reino: nada de
+tecnologia (botão, lâmpada, tela); tudo funciona por mecânica ou por magia. Só propor o que
 entrega inteiro, limite dito antes. Teste em HTML leve com nome novo para
 ele jogar no celular; refazer fase/arte é com calma, conferido antes de
 mandar. Corrigir só o ponto reclamado, preservando o aprovado.

@@ -6,10 +6,16 @@ extends RefCounted
 const Balance = preload("res://scripts/core/balance.gd")
 const RoomData = preload("res://scripts/rooms/room_data.gd")
 
+const UiSkin = preload("res://scripts/ui/ui_skin.gd")
+const Hud = preload("res://scripts/ui/hud.gd")
+
 var g: Node2D
+var skin: RefCounted
+var hud: Control
 
 func _init(game: Node2D) -> void:
 	g = game
+	skin = UiSkin.new()
 
 
 func _set_assist(v: float) -> void:
@@ -19,60 +25,65 @@ func _set_assist(v: float) -> void:
 func _label(text: String, size: int, color: Color = Color.WHITE) -> Label:
 	var l = Label.new()
 	l.text = text
+	l.add_theme_font_override("font", skin.FONT)
+	l.add_theme_constant_override("line_spacing", 0)
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	l.add_theme_color_override("font_shadow_color", Color.html("#1c1024"))
 	l.add_theme_constant_override("shadow_offset_x", 1)
 	l.add_theme_constant_override("shadow_offset_y", 1)
 	return l
 
+## Tinta no pergaminho: escura, com uma beirada clara no lugar da sombra.
+func _ink(text: String, size: int, color: Color) -> Label:
+	var l := _label(text, size, color)
+	l.add_theme_color_override("font_shadow_color", Color.html("#fff8e6"))
+	return l
+
 func _build_ui() -> void:
+	g.audio.enabled = bool(g.save.get_value("audio", "som", true))
+	g.audio.music_enabled = bool(g.save.get_value("audio", "musica", true))
 	g.hud_layer = CanvasLayer.new()
 	g.add_child(g.hud_layer)
-	var hp_bg = ColorRect.new()
-	hp_bg.position = Vector2(8, 6)
-	hp_bg.size = Vector2(124, 12)
-	hp_bg.color = Color(0.08, 0.08, 0.14, 0.85)
-	g.hud_layer.add_child(hp_bg)
+	hud = Hud.new()
+	hud.setup(g, skin)
+	g.hud_layer.add_child(hud)
 	g.hp_bar = ColorRect.new()
 	g.hp_bar.position = Vector2(10, 8)
 	g.hp_bar.size = Vector2(120, 8)
-	g.hp_bar.color = Color.html("#f25973")
+	g.hp_bar.color = Color.TRANSPARENT # so guarda o tamanho; hud.gd desenha
 	g.hud_layer.add_child(g.hp_bar)
-	var hp_text = _label("Vida", 9)
-	hp_text.position = Vector2(14, 5)
-	g.hud_layer.add_child(hp_text)
-	g.hp_box = [hp_bg, g.hp_bar, hp_text]
+	g.hp_box = [g.hp_bar]
 	g.hearts_ui = Control.new()
-	g.hearts_ui.position = Vector2(40, 5)
+	g.hearts_ui.position = Vector2(40, 6)
 	g.hearts_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	g.hearts_ui.draw.connect(func() -> void: g.block_render.draw_hearts())
+	g.hearts_ui.draw.connect(func() -> void: hud.draw_hearts(g.hearts_ui))
 	g.hud_layer.add_child(g.hearts_ui)
 	g.hud_label = _label("", 12)
 	g.hud_label.position = Vector2(142, 5)
 	g.hud_layer.add_child(g.hud_label)
-	g.message_label = _label("", 13, Color.html("#ffe659"))
+	g.message_label = _label("", 12, Color.html("#ffcf4a"))
 	g.message_label.position = Vector2(40, 40)
 	g.message_label.size = Vector2(400, 20)
 	g.message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	g.hud_layer.add_child(g.message_label)
 	g.tutorial_panel = ColorRect.new()
-	g.tutorial_panel.color = Color(0.04, 0.04, 0.12, 0.82)
+	g.tutorial_panel.color = Color(0, 0, 0, 0) # quem desenha a fita e o hud.gd
 	g.tutorial_panel.position = Vector2(105, 34)
 	g.tutorial_panel.size = Vector2(270, 26)
 	g.hud_layer.add_child(g.tutorial_panel)
-	g.tutorial_label = _label("", 14, Color.html("#ffe659"))
+	g.tutorial_label = _label("", 12, Color.html("#ffcf4a"))
 	g.tutorial_label.position = Vector2(105, 38)
 	g.tutorial_label.size = Vector2(270, 20)
 	g.tutorial_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	g.hud_layer.add_child(g.tutorial_label)
-	g.combo_label = _label("", 16, Color.html("#ffe659"))
+	g.combo_label = _label("", 12, Color.html("#ffcf4a"))
 	g.combo_label.position = Vector2(348, 12)
 	g.combo_label.size = Vector2(120, 20)
 	g.combo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	g.hud_layer.add_child(g.combo_label)
 	g.combo_bar = ColorRect.new()
-	g.combo_bar.color = Color(1.0, 0.9, 0.35, 0.85)
+	g.combo_bar.color = Color.TRANSPARENT # idem
 	g.combo_bar.position = Vector2(398, 36)
 	g.combo_bar.size = Vector2(70, 4)
 	g.hud_layer.add_child(g.combo_bar)
@@ -84,26 +95,22 @@ func _build_ui() -> void:
 	g.overlay = PanelContainer.new()
 	g.overlay.position = Vector2(44, 37)
 	g.overlay.size = Vector2(392, 196)
-	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.09, 0.10, 0.25, 0.95)
-	style.border_color = Color.html("#59c7ff")
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(4)
-	style.set_content_margin_all(14)
-	g.overlay.add_theme_stylebox_override("panel", style)
+	g.overlay.add_theme_stylebox_override("panel", skin.box("painel", 16, 17))
 	g.hud_layer.add_child(g.overlay)
 	var vbox = VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 8)
+	vbox.add_theme_constant_override("separation", 5)
 	g.overlay.add_child(vbox)
-	g.overlay_title = _label("", 24, Color.html("#ffe659"))
+	g.overlay_title = _label("", 24)
+	g.overlay_title.add_theme_font_override("font", skin.TITLE)
+	g.overlay_title.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
 	g.overlay_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(g.overlay_title)
-	g.overlay_body = _label("", 12, Color.html("#eef2ff"))
+	g.overlay_body = _ink("", 12, Color.html("#251736"))
 	g.overlay_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	g.overlay_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(g.overlay_body)
 	g.overlay_buttons = VBoxContainer.new()
-	g.overlay_buttons.add_theme_constant_override("separation", 6)
+	g.overlay_buttons.add_theme_constant_override("separation", 4)
 	vbox.add_child(g.overlay_buttons)
 	_build_touch_ui()
 
@@ -111,13 +118,14 @@ func _overlay_button(text: String, action: Callable) -> Button:
 	var b = Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(220, 30)
-	b.add_theme_font_size_override("font_size", 14)
+	skin.wood(b)
 	b.pressed.connect(action)
 	g.overlay_buttons.add_child(b)
 	return b
 
 func _clear_overlay_buttons() -> void:
 	for child in g.overlay_buttons.get_children():
+		child.visible = false # sai da conta do tamanho ja neste quadro
 		child.queue_free()
 
 func _set_state(s: String) -> void:
@@ -130,12 +138,12 @@ func _show_title() -> void:
 	g.overlay_title.text = "MAGO DOS PORTAIS"
 	var best: int = int(g.save.get_value("recordes", "melhor_gemas", 0))
 	var wins: int = int(g.save.get_value("recordes", "vitorias", 0))
-	g.overlay_body.text = "Analógico anda · PULAR de novo no ar: pulo duplo\nARRASTE = abre os dois portais · MAGIA mira sozinha\nAssist portal: %ss (mude na pausa)\nTutorial + 8 salas · Recorde: %d gemas · Vitórias: %d" % [("%.1f" % g.assist_portal_life).replace(".", ","), best, wins]
+	g.overlay_body.text = "Analógico anda · PULAR de novo no ar: pulo duplo\nARRASTE: abre os dois portais · MAGIA mira sozinha\nAssist portal: %ss (mude na pausa)\nTutorial + 8 salas · Recorde: %d gemas · Vitórias: %d" % [("%.1f" % g.assist_portal_life).replace(".", ","), best, wins]
 	_clear_overlay_buttons()
 	var play = _overlay_button("JOGAR", _start_game)
 	var row := _button_row()
-	_row_button(row, "Fase 1 em blocos (teste)", func() -> void: g.blocks.start(g.blocks.saved_room()), 180.0)
-	_row_button(row, "Como jogar", _show_help, 100.0)
+	_row_button(row, "Fase 1 em blocos (teste)", func() -> void: g.blocks.start(g.blocks.saved_room()), 190.0)
+	_row_button(row, "Como jogar", _show_help, 110.0)
 	play.grab_focus()
 
 func _show_help() -> void:
@@ -166,7 +174,7 @@ func _row_button(parent: Container, text: String, action: Callable, min_w: float
 	var b = Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(min_w, 26)
-	b.add_theme_font_size_override("font_size", 12)
+	skin.wood(b)
 	b.pressed.connect(action)
 	parent.add_child(b)
 	return b
@@ -200,8 +208,21 @@ func _show_pause() -> void:
 			g.rooms._load_room(i)
 			_resume_game(), 34.0)
 	var resume = _overlay_button("Continuar", _resume_game)
-	_overlay_button("Menu", _show_title)
+	var row := _button_row()
+	_sound_buttons(row, _show_pause)
+	_row_button(row, "Menu", _show_title, 80.0)
 	resume.grab_focus()
+
+## Som e musica, guardados no aparelho. `again` redesenha a pausa.
+func _sound_buttons(row: Container, again: Callable) -> void:
+	_row_button(row, "Som: %s" % ("sim" if g.audio.enabled else "não"), func() -> void:
+		g.audio.enabled = not g.audio.enabled
+		g.save.set_value("audio", "som", g.audio.enabled)
+		again.call(), 68.0)
+	_row_button(row, "Música: %s" % ("sim" if g.audio.music_enabled else "não"), func() -> void:
+		g.audio.music_enabled = not g.audio.music_enabled
+		g.save.set_value("audio", "musica", g.audio.music_enabled)
+		again.call(), 84.0)
 
 ## Pausa da fase em blocos: um lugar por vez, com as setas para trocar.
 func _show_block_pause(place: int = -1) -> void:
@@ -212,8 +233,8 @@ func _show_block_pause(place: int = -1) -> void:
 				place = i
 	g.overlay.visible = true
 	g.overlay_title.text = "PAUSA"
-	g.overlay_body.text = "%s · %s · golpes %d · mortes %d\nDica: %s" % [g.room_name,
-		_format_time(g.blocks.clock), g.blocks.hits, g.room_deaths, g.blocks.room.hint]
+	g.overlay_body.text = "%s\nTempo %s · golpes %d · mortes %d%s\nDica: %s" % [g.room_name,
+		_format_time(g.blocks.clock), g.blocks.hits, g.room_deaths, _version(), g.blocks.room.hint]
 	_clear_overlay_buttons()
 	var place_row := _button_row()
 	_row_button(place_row, "<", func() -> void: _show_block_pause(posmod(place - 1, places.size())), 40.0)
@@ -221,38 +242,54 @@ func _show_block_pause(place: int = -1) -> void:
 		g.blocks.load_room(places[place][1][0])
 		_resume_game(), 170.0)
 	_row_button(place_row, ">", func() -> void: _show_block_pause(posmod(place + 1, places.size())), 40.0)
-	var rooms_row := _button_row(2)
-	for i in places[place][1]:
+	var list: Array = places[place][1]
+	var per_row: int = list.size() if list.size() <= 7 else ceili(list.size() / 2.0) # lugar grande: duas fileiras
+	var rooms_row: HBoxContainer
+	for n in range(list.size()):
+		var i: int = list[n]
+		if n % per_row == 0:
+			rooms_row = _button_row(3)
 		var label: String = g.blocks.Data.ROOMS[i].cod
 		var b := _row_button(rooms_row, label, func() -> void:
 			g.blocks.load_room(i)
-			_resume_game(), 38.0)
-		if i == g.blocks.index:
-			b.add_theme_color_override("font_color", Color("#ffe659"))
+			_resume_game(), 46.0)
+		skin.stone(b, i == g.blocks.index, not g.blocks.record(i).is_empty())
 	var row := _button_row()
-	var resume := _row_button(row, "Continuar", _resume_game, 150.0)
+	var resume := _row_button(row, "Continuar", _resume_game, 130.0)
 	_row_button(row, "Refazer a sala", func() -> void:
 		g.blocks.load_room(g.blocks.index)
-		_resume_game(), 150.0)
-	_block_result_row(true)
+		_resume_game(), 130.0)
+	_row_button(row, "Menu", _show_title, 80.0)
+	_block_result_row(true, place)
 	resume.grab_focus()
 
-func _block_result_row(paused: bool = false) -> void:
-	var row := _button_row()
+## Versao da pagina, para o Ireno dizer qual testou. Fora da web nao aparece.
+func _version() -> String:
+	if OS.has_feature("web"):
+		var v: Variant = JavaScriptBridge.get_interface("window").versao
+		if v != null:
+			return " · versão %s" % v
+	return ""
+
+func _block_result_row(paused: bool = false, place: int = -1) -> void:
+	var row := _button_row(5)
 	if paused:
 		_row_button(row, "Inércia: %s" % ("sim" if g.blocks.drift else "não"), func() -> void:
 			g.blocks.drift = not g.blocks.drift
-			_show_block_pause(), 100.0)
+			_show_block_pause(place), 86.0)
+		_sound_buttons(row, func() -> void: _show_block_pause(place))
 	_row_button(row, "Copiar resultado", func() -> void:
 		var text: String = "Mago dos Portais, Fase 1 em blocos\n" + g.blocks.report()
 		if OS.has_feature("web") and JavaScriptBridge.get_interface("window").mostraResultado != null:
 			JavaScriptBridge.get_interface("window").mostraResultado(text)
 		else:
 			DisplayServer.clipboard_set(text)
-		g.audio.sfx("gem"), 150.0)
-	_row_button(row, "Menu", _show_title, 80.0 if paused else 150.0)
+		g.audio.sfx("gem"), 114.0 if paused else 150.0)
+	if not paused:
+		_row_button(row, "Menu", _show_title, 150.0)
 
 func _show_block_end() -> void:
+	g.audio.sfx("win")
 	_set_state("blockend")
 	g.drag = {}
 	Engine.time_scale = 1.0
@@ -330,35 +367,32 @@ func _format_time(seconds: float) -> String:
 func _show_message(text: String, duration: float = 2.6) -> void:
 	g.message = text
 	g.message_time = duration
+	hud.message_total = duration
 
 # ------------------------------------------------------------ Touch UI
 # Mesmas posicoes do HTML: analogico embaixo a esquerda (so andar),
 # PULAR maior no canto inferior direito, MAGIA acima/a esquerda em
 # diagonal, pausa pequena no canto superior esquerdo. Sem tela cheia.
 
-func _round_button(text: String, pos: Vector2, size: Vector2, font_size: int) -> Button:
+## Medalhao de pedra. O tamanho do Control e a area do toque: nao mudar.
+func _round_button(art: String, pos: Vector2, size: Vector2) -> Button:
 	var b = Button.new()
-	b.text = text
 	b.position = pos
+	b.custom_minimum_size = size
 	b.size = size
 	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_size_override("font_size", font_size)
-	b.add_theme_color_override("font_color", Color.WHITE)
-	b.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
-	b.add_theme_constant_override("shadow_offset_x", 1)
-	b.add_theme_constant_override("shadow_offset_y", 1)
-	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.07, 0.08, 0.20, 0.42)
-	style.border_color = Color(1, 1, 1, 0.45)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(int(size.x * 0.5))
-	b.add_theme_stylebox_override("normal", style)
-	var pressed_style = style.duplicate() as StyleBoxFlat
-	pressed_style.bg_color = Color(0.35, 0.78, 1.0, 0.5)
-	b.add_theme_stylebox_override("pressed", pressed_style)
-	b.add_theme_stylebox_override("hover", style)
+	var style: StyleBoxTexture = skin.box(art, 0, 0)
+	var lit: StyleBoxTexture = skin.box(art + "-apertado", 0, 0)
+	for state in ["normal", "hover"]:
+		b.add_theme_stylebox_override(state, style)
+	for state in ["pressed", "hover_pressed"]:
+		b.add_theme_stylebox_override(state, lit)
 	g.touch_layer.add_child(b)
 	return b
+
+func _draw_stick() -> void:
+	g.stick.draw_texture(skin.tex("manche-base"), Vector2.ZERO)
+	g.stick.draw_texture(skin.tex("manche"), Vector2(18 + roundf(g.joy_x * 17.5), 18))
 
 func _build_touch_ui() -> void:
 	g.touch_layer = CanvasLayer.new()
@@ -368,18 +402,17 @@ func _build_touch_ui() -> void:
 	g.stick.position = Vector2(14, 194)
 	g.stick.size = Vector2(65, 65)
 	g.stick.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	g.stick.draw.connect(g.renderer._draw_stick)
+	g.stick.draw.connect(_draw_stick)
 	g.touch_layer.add_child(g.stick)
-	g.btn_jump = _round_button("PULAR", Vector2(423, 216), Vector2(43, 43), 9)
+	g.btn_jump = _round_button("pular", Vector2(423, 216), Vector2(60, 43))
 	g.btn_jump.button_down.connect(func() -> void: g.jump_queued = true)
-	g.btn_cast = _round_button("MAGIA", Vector2(382, 202), Vector2(36, 36), 8)
+	g.btn_cast = _round_button("magia", Vector2(382, 202), Vector2(61, 40))
 	g.btn_cast.button_down.connect(func() -> void: g.cast_held_touch = true)
 	g.btn_cast.button_up.connect(func() -> void: g.cast_held_touch = false)
-	g.btn_pause = _round_button("II", Vector2(10, 7), Vector2(23, 23), 9)
-	g.btn_pause.modulate.a = 0.7
+	g.btn_pause = _round_button("pausa", Vector2(10, 7), Vector2(23, 40))
 	g.btn_pause.pressed.connect(_toggle_pause)
 	var wide := func(c: Control, how: float) -> void: c.set_meta("wide", [c.position, how])
-	for c in [g.hud_label, g.message_label, g.tutorial_panel, g.tutorial_label, g.overlay]:
+	for c in [g.hud_label, g.message_label, g.tutorial_panel, g.tutorial_label]:
 		wide.call(c, 1.0)
 	for c in [g.btn_jump, g.btn_cast]:
 		wide.call(c, 2.0)
@@ -400,16 +433,36 @@ func fit_screen() -> void:
 	g.camera.zoom = Vector2(zoom, zoom)
 	var extra: Vector2 = screen - Balance.VIEW
 	var inset := minf(extra.x * 0.5, 12.0) # longe da curva e da camera do aparelho
-	for c in [g.hud_label, g.message_label, g.tutorial_panel, g.tutorial_label, g.overlay, g.btn_jump, g.btn_cast]:
+	for c in [g.hud_label, g.message_label, g.tutorial_panel, g.tutorial_label, g.btn_jump, g.btn_cast]:
 		var at: Array = c.get_meta("wide")
 		c.position.x = at[0].x + extra.x * 0.5 * at[1] - (inset if at[1] == 2.0 else 0.0)
 	g.stick.position = Vector2(14.0 + inset, 194.0 + extra.y)
 	for c in [g.btn_jump, g.btn_cast]:
 		c.position.y = c.get_meta("wide")[0].y + extra.y
-	g.overlay.position.y = g.overlay.get_meta("wide")[0].y + extra.y * 0.5
 	g.btn_pause.position.x = 10.0 + inset
 	g.hearts_ui.position.x = 40.0 + inset
 	g.flash_rect.size = screen
+	hud.inset = inset
+	_fit_hud()
+	_fit_overlay()
+
+## No computador a placa usa o mesmo tamanho de pixel do mundo. Na tela de toque
+## fica no tamanho cheio, para ler de longe (no S23 a diferenca e de 9%).
+func _fit_hud() -> void:
+	var k: float = 1.0 if g.touch_ui_wanted or not g.blocks.on() else g.camera.zoom.x
+	hud.scale = Vector2(k, k)
+	hud.size = g.flash_rect.size / k
+	g.hearts_ui.scale = hud.scale
+	g.hearts_ui.position.y = 6.0 * k
+
+## O painel cresce com o que tem dentro e fica sempre no meio da tela.
+func _fit_overlay() -> void:
+	if not g.overlay.visible:
+		return
+	var screen: Vector2 = g.flash_rect.size
+	var want: Vector2 = g.overlay.get_combined_minimum_size().max(Vector2(392, 0))
+	g.overlay.size = want
+	g.overlay.position = ((screen - want) * 0.5).max(Vector2.ZERO).floor()
 
 func _update_touch_visibility() -> void:
 	if g.touch_layer:
@@ -426,22 +479,26 @@ func _update_hud() -> void:
 	var br = g.rooms._best_rank(g.room_index)
 	g.hud_label.text = "%s%s  Gemas %d  Pontos %d" % [g.room_name,
 		" " + br if br != "" else "", g.gems_collected, g.score]
-	if g.blocks.on():
-		g.hud_label.text = "%s   %s   golpes %d" % [g.room_name, _format_time(g.blocks.clock), g.blocks.hits]
 	for c in g.hp_box:
 		c.visible = not g.blocks.on()
 	g.hearts_ui.visible = g.blocks.on()
 	g.hearts_ui.queue_redraw()
-	g.hud_label.visible = g.state not in ["title", "help"]
-	g.hp_bar.visible = g.hud_label.visible and not g.blocks.on()
+	g.hud_label.visible = g.state not in ["title", "help"] and not g.blocks.on()
+	g.hp_bar.visible = g.hud_label.visible
 	g.message_label.text = g.message if g.message_time > 0.0 and (g.tutorial_step >= 3 or g.blocks.on()) else ""
 	var show_tutorial = g.state == "playing" and g.tutorial_step < 3 and g.message_label.text == ""
 	g.tutorial_panel.visible = show_tutorial
-	g.tutorial_label.visible = show_tutorial
+	g.tutorial_label.visible = false
+	g.message_label.visible = false
 	if show_tutorial:
 		var msgs = ["ARRASTE para criar os portais", "Entre no portal AZUL",
 			"Toque MAGIA para atacar" if g.touch_ui_wanted else "Aperte F para atacar"]
 		g.tutorial_label.text = msgs[g.tutorial_step]
+	hud.note = g.message_label.text if g.message_label.text != "" else g.tutorial_label.text if show_tutorial else ""
+	hud.is_tip = g.message_label.text == ""
+	hud.queue_redraw()
+	_fit_hud()
+	_fit_overlay()
 	var show_combo = g.combo >= 2 and g.state == "playing"
 	g.combo_label.visible = show_combo
 	g.combo_bar.visible = show_combo

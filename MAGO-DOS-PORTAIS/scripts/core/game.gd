@@ -328,6 +328,7 @@ func _update_playing(delta: float) -> void:
 	mage_fx.update(delta)
 	combat._update_pickups(delta)
 	objects_sys.update(delta)
+	audio.watch()
 	fx._update_particles(delta)
 	if not blocks.on():
 		rooms._check_gems_and_gate(delta)

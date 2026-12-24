@@ -33,6 +33,8 @@ func _damage_enemy(enemy: Dictionary, amount: float, knockback: Vector2) -> void
 	enemy.active = true
 	enemy.vel += knockback * (0.25 if enemy.kind == "boss" else 1.0)
 	g.audio.sfx("hit")
+	if enemy.hp > 0.0:
+		g.audio.sfx(enemy.kind + "_dor")
 	g.freeze = maxf(g.freeze, 0.035)
 	g.fx._burst(enemy.pos + Vector2(0, -enemy.size.y * 0.5), 9, Color.html("#ffbf66"), 95.0)
 	if enemy.hp <= 0.0:
@@ -42,6 +44,7 @@ func _damage_enemy(enemy: Dictionary, amount: float, knockback: Vector2) -> void
 		g.freeze = maxf(g.freeze, 0.07)
 		g.shake = maxf(g.shake, 2.6)
 		g.audio.sfx("die")
+		g.audio.sfx(enemy.kind + "_morre")
 		g.fx._burst(enemy.pos + Vector2(0, -14), 30, Color.html("#d98cff"), 140.0)
 		if enemy.kind == "boss":
 			g.boss_defeated = true

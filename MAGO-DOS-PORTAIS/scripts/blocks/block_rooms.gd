@@ -93,6 +93,7 @@ func load_room(i: int) -> void:
 	held_t = 0.0
 	safe_t = 0.0
 	g.block_objects.load_room(room)
+	g.audio.place(room.place)
 	where = {}
 	found = {}
 	rebuild_solids()
@@ -183,7 +184,7 @@ func sight_blocked(a: Vector2, b: Vector2) -> bool:
 func try_open(blue: Vector2, orange: Vector2) -> bool:
 	var why := refusal(blue, orange)
 	if why != "":
-		g.audio.sfx("portal_close")
+		g.audio.sfx("portal_nega")
 		g.ui._show_message("Sem portal no ar: pise no chão." if why == "carga"
 			else "A linha entre os portais está cortada.", 1.4)
 		return false
@@ -264,7 +265,7 @@ func update(delta: float) -> void:
 			var id := "%s%d" % [key, b[0]]
 			if not found.has(id) and pos.distance_to(Vector2(b[0], b[1])) < 24.0:
 				found[id] = true
-				g.audio.sfx("gem")
+				g.audio.sfx("bau" if key == "bau" else "segredo")
 				g.fx._burst(Vector2(b[0], b[1] - 8), 16, Color.html("#d9a53a"), 90.0)
 				g.ui._show_message("Baú!" if key == "bau" else "Segredo!", 1.4)
 	locked_msg = maxf(0.0, locked_msg - delta)

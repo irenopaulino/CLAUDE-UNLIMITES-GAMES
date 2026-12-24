@@ -112,8 +112,7 @@ func _air_jump() -> void:
 	g.player.vel.y = minf(g.player.vel.y, -Balance.AIR_JUMP_SPEED)
 	g.player.pose.air_jump = 0.0
 	g.player.pose.cast = 9.0
-	g.audio.sfx("jump")
-	g.audio.sfx("portal")
+	g.audio.sfx("air_jump")
 	g.mage_fx.play("portal", g.player.pos, g.player.face < 0, true)
 
 func _damage_player(amount: float, knockback: Vector2) -> void:
@@ -164,7 +163,7 @@ func _die_and_respawn() -> void:
 	g.combo_t = 0.0
 	g.combo_verbs.clear()
 	g.camera_sys._snap_camera()
-	g.audio.sfx("die")
+	g.audio.sfx("volta")
 	if g.blocks.on():
 		g.blocks.after_death()
 		return

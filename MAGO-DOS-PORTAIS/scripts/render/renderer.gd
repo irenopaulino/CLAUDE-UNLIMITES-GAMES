@@ -8,22 +8,16 @@ const RoomData = preload("res://scripts/rooms/room_data.gd")
 const MageAnim = preload("res://scripts/player/mage_anim.gd")
 const MageClips = preload("res://scripts/art/mage_clips.gd")
 
+const HAND := preload("res://arte/objetos/mao.png")
+const FONT := preload("res://arte/ui/letra.fnt")
+const BONE := Color("#fff8e6")
+const MAGIC := Color("#56d4f0")
+
 var g: Node2D
 
 func _init(game: Node2D) -> void:
 	g = game
 
-
-func _draw_stick() -> void:
-	var center = g.stick.size * 0.5
-	g.stick.draw_circle(center, 32.0, Color(0.07, 0.08, 0.20, 0.22))
-	g.stick.draw_arc(center, 32.0, 0, TAU, 40, Color(1, 1, 1, 0.35), 1.5)
-	for side in [-1.0, 1.0]:
-		g.stick.draw_colored_polygon(PackedVector2Array([center + Vector2(side * 28, 0),
-			center + Vector2(side * 20, -5), center + Vector2(side * 20, 5)]), Color(1, 1, 1, 0.55))
-	var knob = center + Vector2(g.joy_x * 17.5, 0)
-	g.stick.draw_circle(knob, 14.0, Color(0.35, 0.78, 1.0, 0.5))
-	g.stick.draw_arc(knob, 14.0, 0, TAU, 32, Color(1, 1, 1, 0.65), 1.5)
 
 func draw_world() -> void:
 	var cam_left = g.cam_x - Balance.VIEW.x * 0.5
@@ -73,8 +67,11 @@ func draw_world() -> void:
 		g.draw_rect(Rect2(p.pos, Vector2(p.size, p.size)),
 			Color(p.color, clampf(p.life * 2.2, 0.0, 1.0)))
 	for r in g.rings:
-		g.draw_arc(r.pos, r.r, 0, TAU, 36, Color(r.color, clampf(r.life * 2.2, 0.0, 1.0)), 3.0)
-	var font = ThemeDB.fallback_font
+		if g.blocks.on():
+			_draw_pixel_ring(r)
+		else:
+			g.draw_arc(r.pos, r.r, 0, TAU, 36, Color(r.color, clampf(r.life * 2.2, 0.0, 1.0)), 3.0)
+	var font = FONT
 	for f in g.floaters:
 		var w = font.get_string_size(f.text, HORIZONTAL_ALIGNMENT_LEFT, -1, f.size).x
 		g.draw_string(font, f.pos + Vector2(-w * 0.5 + 1, 1), f.text,
@@ -83,6 +80,26 @@ func draw_world() -> void:
 			HORIZONTAL_ALIGNMENT_LEFT, -1, f.size, f.color)
 	if g.state == "playing":
 		_draw_drag_preview()
+
+## Circulo de pixel inteiro, sem borda lisa. `part` desenha so um pedaco (relogio).
+func pixel_circle(center: Vector2, radius: float, color: Color, size: float = 1.0, part: float = 1.0) -> void:
+	var count := int(TAU * radius / size)
+	var before := Vector2.INF
+	for i in range(int(count * part)):
+		var at := ((center + Vector2.from_angle(TAU * i / count - PI / 2) * radius) / size).round() * size
+		if at != before:
+			g.draw_rect(Rect2(at, Vector2(size, size)), color)
+		before = at
+
+## Anel em quadradinhos inteiros: abre e vai rareando, sem arco liso.
+func _draw_pixel_ring(r: Dictionary) -> void:
+	var size := 3.0 if r.life > 0.2 else 2.0
+	var count := clampi(int(r.r * 0.8), 8, 36)
+	for i in range(count):
+		if r.life < 0.2 and i % 2 == 1:
+			continue
+		var at: Vector2 = r.pos + Vector2.from_angle(TAU * i / count) * r.r
+		g.draw_rect(Rect2(at.round() - Vector2.ONE, Vector2(size, size)), r.color)
 
 func _draw_background(cam_left: float) -> void:
 	# Torre de castelo: arcada ritmada de arcos grandes, pilares com
@@ -207,6 +224,10 @@ func _draw_gate() -> void:
 		g.draw_arc(base + Vector2(0, -38), r, 0, TAU, 36, Color(color, 0.85 - float(i) * 0.2), 3.0)
 	_draw_sprite("gem", base + Vector2(0, -96), 1, 1.1)
 
+## Luz do lugar: a mesma que cai na parede tinge quem passa por ela.
+func light_at(pos: Vector2) -> Color:
+	return g.block_render.light_at(pos) if g.blocks.on() else Color.WHITE
+
 func _draw_portal_at(pos: Vector2, color: Color, pulse_t: float, alpha: float) -> void:
 	# Portal ja aberto (tambem usado nas previas do arrasto).
 	var key := "orange" if color == Balance.ORANGE else "blue"
@@ -252,8 +273,8 @@ func _draw_player() -> void:
 	if not hidden:
 		var pose: Dictionary = g.mage_anim.pose()
 		if pose.feet != "":
-			_draw_mage(pose.feet, g.player.pos, flip)
-		_draw_mage(pose.name, g.player.pos + Vector2(0, pose.dy), flip)
+			_draw_mage(pose.feet, g.player.pos, flip, light_at(g.player.pos - Vector2(0, 20)))
+		_draw_mage(pose.name, g.player.pos + Vector2(0, pose.dy), flip, light_at(g.player.pos - Vector2(0, 20)))
 		if t.cast < 0.12:
 			_draw_mage("clarao_0" if t.cast < 0.06 else "clarao_1",
 				g.player.pos + Vector2(g.player.face * 26.0, -16), flip)
@@ -279,13 +300,13 @@ func _draw_mage_pieces(pieces: Array, at: Vector2, flip: bool) -> void:
 		_draw_mage(piece[0], at + Vector2(-piece[1] if flip else piece[1], piece[2]), flip)
 
 ## Quadro do mago em escala nativa; `at` e o chao entre os pes.
-func _draw_mage(frame_name: String, at: Vector2, flip: bool) -> void:
+func _draw_mage(frame_name: String, at: Vector2, flip: bool, tint: Color = Color.WHITE) -> void:
 	var frame: Dictionary = g.mage_sprites[frame_name]
 	var origin := at if g.blocks.on() else at.round() # em blocos a camera e fina: arredondar treme
 	if flip:
 		origin.x += 1.0
 	g.draw_set_transform(origin, 0.0, Vector2(-1.0 if flip else 1.0, 1.0))
-	g.draw_texture(frame.tex, frame.offset)
+	g.draw_texture(frame.tex, frame.offset, tint)
 	g.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func _draw_spell(p: Dictionary) -> void:
@@ -345,16 +366,14 @@ func _draw_enemy(enemy: Dictionary) -> void:
 func _draw_dashed_circle(center: Vector2, radius: float, color: Color) -> void:
 	for i in range(48):
 		if i % 2 == 0:
-			g.draw_arc(center, radius, float(i) * TAU / 48.0,
-				float(i + 1) * TAU / 48.0, 4, color, 1.5)
+			var at := center + Vector2.from_angle(float(i) * TAU / 48.0) * radius
+			g.draw_rect(Rect2(at.round(), Vector2(2, 2)), color)
 
 func _draw_dashed_line(a: Vector2, b: Vector2, color: Color) -> void:
-	var steps = int(a.distance_to(b) / 12.0)
+	# Faisca de magia de 8 em 8 pixels, sempre no pixel inteiro.
+	var steps := maxi(int(a.distance_to(b) / 8.0), 1)
 	for i in range(steps + 1):
-		if i % 2 == 0:
-			var p0 = a.lerp(b, float(i) / float(maxi(steps, 1)))
-			var p1 = a.lerp(b, float(i + 1) / float(maxi(steps, 1)))
-			g.draw_line(p0, p1, color, 2.0)
+		g.draw_rect(Rect2(a.lerp(b, float(i) / steps).round() - Vector2.ONE, Vector2(2, 2)), color)
 
 func _draw_drag_preview() -> void:
 	if not g.drag.is_empty() and (g.drag.moved or not g.blocks.on()):
@@ -371,11 +390,11 @@ func _draw_drag_preview() -> void:
 			orange_pos = pts.orange
 		var refused: bool = g.blocks.on() and g.blocks.refusal(blue_pos, orange_pos) != ""
 		# Anel ao redor do dedo: destino visivel mesmo com o dedo em cima.
-		g.draw_arc(g.drag.current, 30.0, 0, TAU, 40, Color(1, 1, 1, 0.85), 2.5)
+		pixel_circle(g.drag.current, 30.0, Color(BONE, 0.85), 2.0)
 		# Anel de alcance ao redor do mago.
 		_draw_dashed_circle(g.player.pos + Vector2(0, -16), Balance.PORTAL_RANGE,
-			Color(0.35, 0.78, 1.0, 0.28))
-		_draw_dashed_line(blue_pos, orange_pos, Color("#ff3b4e") if refused else Color(1, 1, 1, 0.75))
+			Color(MAGIC, 0.35))
+		_draw_dashed_line(blue_pos, orange_pos, Color("#ff2a44") if refused else Color(BONE, 0.8))
 		_draw_portal_at(blue_pos, Balance.BLUE, g.elapsed, 0.3 if refused else 0.75)
 		_draw_portal_at(orange_pos, Balance.ORANGE, g.elapsed, 0.3 if refused else 0.9)
 		return
@@ -387,12 +406,11 @@ func _draw_drag_preview() -> void:
 		if g.blocks.on(): # so o gesto, dentro da cela: a saida o jogador descobre
 			p0 = g.player.pos + Vector2(0, -14)
 			p1 = p0 + Vector2(62, -78)
-		_draw_dashed_line(p0, p1, Color(1, 1, 1, 0.8))
+		_draw_dashed_line(p0, p1, Color(BONE, 0.8))
 		_draw_portal_at(p0, Balance.BLUE, g.elapsed, 0.55)
 		_draw_portal_at(p1, Balance.ORANGE, g.elapsed, 0.55)
 		var hand = p0.lerp(p1, t)
-		g.draw_circle(hand, 9.0, Color.WHITE)
-		g.draw_circle(hand, 5.0, Color.html("#59c7ff"))
+		g.draw_texture(HAND, hand.round() - Vector2(4, 1))
 	if g.tutorial_step == 1 and g.portals.blue.active:
 		var r = 30.0 + sin(g.elapsed * 6.0) * 5.0
-		g.draw_arc(g.portals.blue.pos, r, 0, TAU, 40, Color.WHITE, 3.0)
+		pixel_circle(g.portals.blue.pos, r, BONE, 2.0)

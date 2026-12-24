@@ -100,7 +100,7 @@ func _boxes(delta: float) -> void:
 						and b.pos.y > e.pos.y - e.size.y and b.pos.y - 20.0 < e.pos.y:
 					g.block_enemies.kill(e)
 			if b.grounded:
-				g.audio.sfx("land")
+				g.audio.sfx("caixa", b.pos)
 				g.shake = maxf(g.shake, 1.4)
 
 ## Presa do outro lado de uma grade que fechou, com o mago do lado de ca.
@@ -141,7 +141,7 @@ func _gates(delta: float) -> void:
 			continue # nunca fecha em cima do mago
 		gates[i] = open[i]
 		changed = true
-		g.audio.sfx("gate" if open[i] else "land")
+		g.audio.sfx("grade_abre" if open[i] else "grade_fecha", Vector2(room.grade[i], 130))
 	if changed:
 		g.blocks.rebuild_solids()
 
@@ -166,7 +166,7 @@ func _back_to_button() -> void:
 			w.pos = w.rest.pos
 			w.vel = Vector2.ZERO
 			w.portal_inside = false
-			g.ui._show_message("Caiu do lado errado: voltou ao botão.", 1.8)
+			g.ui._show_message("Caiu do lado errado: voltou à placa.", 1.8)
 			g.fx._burst(w.pos + Vector2(0, -10), 10, Color.html("#a8743c"), 70.0)
 
 func _darts(delta: float) -> void:
@@ -174,6 +174,7 @@ func _darts(delta: float) -> void:
 		if fposmod(g.room_time, d[3]) < delta:
 			g.projectiles.append(g.block_enemies.shot(Vector2(d[0] + d[2] * 10.0, d[1]),
 				Vector2(DART_SPEED * d[2], 0), 5.0, "dart"))
+			g.audio.sfx("dardo", Vector2(d[0], d[1]))
 
 # ------------------------------------------------------------ alavanca
 
@@ -192,12 +193,12 @@ func pull(i: int) -> void:
 	var room: Dictionary = g.blocks.room
 	var a: Array = room.alavanca[i]
 	levers[i] = room.tempo if room.tempo > 0.0 else INF
-	g.audio.sfx("gem")
+	g.audio.sfx("lacre" if a[4] == "lacre" else "alavanca")
 	g.fx._burst(Vector2(a[0], a[1]), 12, Color.html("#d9c24a"), 90.0)
 	if not a[3].is_empty():
 		g.fx._burst(Vector2(a[3][0] + a[3][2] * 0.5, a[3][1]), 24, Color.html("#d9c24a"), 110.0)
 		g.shake = maxf(g.shake, 3.0)
-		g.audio.sfx("land")
+		g.audio.sfx("corrente")
 	g.blocks.rebuild_solids()
 
 # ------------------------------------------------------------ perigos
@@ -252,6 +253,7 @@ func recover_boxes(at: Vector2) -> void:
 		_send_home(b)
 
 func _send_home(b: Dictionary) -> void:
+	g.audio.sfx("caixa_volta")
 	b.pos = b.home
 	b.vel = Vector2.ZERO
 	b.floating = false
