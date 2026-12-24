@@ -7,10 +7,6 @@ const Balance = preload("res://scripts/core/balance.gd")
 const RoomData = preload("res://scripts/rooms/room_data.gd")
 
 var g: Node2D
-const SLOW := 0.18          # velocidade do tempo enquanto mira
-const LAUNCH := 0.22        # segundos de pulo em velocidade normal
-
-var launch_t := 0.0
 var touched: Dictionary = {}  # dedo -> botao que ele segura
 
 func _init(game: Node2D) -> void:
@@ -149,20 +145,6 @@ func _pointer_down(id: int, screen_pos: Vector2) -> void:
 		mode = "orange"
 	g.drag = {"id": id, "start": world, "current": world, "screen": screen_pos, "moved": false, "mode": mode,
 		"on_mage": g.blocks.on() and world.distance_to(g.player.pos + Vector2(0, -13.5)) < 36.0}
-	launch_t = 0.0
-
-## Camera lenta para mirar com calma, sem prender o corpo: o pulo sai na
-## velocidade normal e so depois o tempo desacelera, com o mago ja no ar.
-## No chao, andar ou so segurar o clique tambem nao desacelera nada.
-func pace(delta: float) -> void:
-	if g.drag.is_empty():
-		return
-	if g.jump_queued or Input.is_action_just_pressed("jump"):
-		launch_t = LAUNCH
-	launch_t = maxf(0.0, launch_t - delta)
-	var walking: bool = absf(Input.get_axis("move_left", "move_right") + g.joy_x) > 0.12
-	var free: bool = launch_t > 0.0 or (g.player.grounded and (walking or not g.drag.moved))
-	Engine.time_scale = 1.0 if free else SLOW
 
 func _pointer_move(id: int, screen_pos: Vector2) -> void:
 	if id == g.joy_touch_id:

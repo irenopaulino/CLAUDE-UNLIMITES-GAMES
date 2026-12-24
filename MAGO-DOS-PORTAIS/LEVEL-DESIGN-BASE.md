@@ -16,7 +16,7 @@ São relatos, críticas e poucos estudos: servem de direção, não de prova.
 | Ficar perdido e voltar por corredor vazio [5][6] | Desvio aparece antes de dar para alcançar e volta por atalho |
 | Salto brusco de dificuldade [7] | Uma novidade por sala; depois da prova vem alívio |
 | Perseguição sem checkpoint e difícil de ler (Ori) [8] | Cada ilha da perseguição é checkpoint, sempre na mesma direção |
-| Botão virtual impreciso [9] | Tempo lento na mira, ímã, folga no pulo |
+| Botão virtual impreciso [9] | Ímã no portal, folga no pulo. Sem câmera lenta (decisão do Ireno, 2026-12-24) |
 
 | O que prende | Como usamos |
 |---|---|
@@ -93,10 +93,10 @@ limite, ritmo e pressão.
 
 ## 5. Regras que todo objeto segue
 
-Volta da queda: a 40 px da beira, ignorando por 0,35 s o dedo já apertado.
+Volta da queda: a 40 px da beira, ignorando por 0,15 s o dedo já apertado.
 O jogador vê onde vai pisar antes de decidir: a câmera mostra o outro lado do vão.
 Câmera (`scripts/blocks/block_camera.gd`): nunca pula, desliza por mola; virar o
-corpo não a move, só andar para o outro lado; altura fixa; parada enquanto mira.
+corpo não a move, só andar para o outro lado; altura fixa.
 No celular o jogo ocupa a tela toda: tela mais larga vê mais sala.
 
 1. Runa acesa e grade fechada cortam a linha do portal. Runa apagada, não.

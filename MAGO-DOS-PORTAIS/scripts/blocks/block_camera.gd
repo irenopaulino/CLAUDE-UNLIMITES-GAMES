@@ -64,9 +64,6 @@ func jump() -> void:
 func update(delta: float) -> void:
 	var x: float = g.player.pos.x
 	g.cam_y = lerpf(g.cam_y, _height(), 1.0 - exp(-delta * 6.0))
-	if not g.drag.is_empty() and absf(x - g.cam_x) < half() - 30.0:
-		speed = 0.0 # mirando: a tela fica parada debaixo do dedo
-		return
 	_turn(x - last_x, delta)
 	last_x = x
 	rest_x = clampf(rest_x, x - REST, x + REST)

@@ -6,7 +6,7 @@ extends RefCounted
 
 const Clips = preload("res://scripts/art/mage_clips.gd")
 const SPEED := 1.0 / 0.72   # ritmo aprovado no HTML de teste
-const BLOCK_SPEED := 6.0    # na fase em blocos o mago volta em menos de 1 s
+const BLOCK_SPEED := 12.0    # na fase em blocos o mago volta em menos de 1 s
 const SKIP_AFTER := 0.6     # antes disto o toque nao adianta a cena
 const GROUND_FRAME := 3     # quadro em que ele ja esta no chao
 const VANISH_FRAME := 9     # quadro do som de portal

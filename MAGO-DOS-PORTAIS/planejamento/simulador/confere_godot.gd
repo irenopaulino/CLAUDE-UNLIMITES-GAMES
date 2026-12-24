@@ -142,7 +142,7 @@ func _rules() -> void:
 	while g.blocks.hits == 0:
 		_frame()
 	_check(g.player.pos.x == 180.0, "voltou colado na beira: %s" % g.player.pos.x)
-	_frame(18)
+	_frame(7)
 	_check(g.player.pos.x == 180.0, "o dedo preso levou o mago de volta")
 	g.joy_x = 0.0
 	_frame()
@@ -269,6 +269,24 @@ func _rules() -> void:
 	_frame(200)
 	_check(g.blocks.where.has("lava atrás"), "a lava nao alcancou o mago parado")
 	_check(g.block_objects.lava_x < g.player.pos.x - 100.0, "a lava ficou colada na volta")
+	# nada de camera lenta nem pausa: mirando ou apanhando, o tempo corre igual
+	_room("2.5")
+	g.enemies.clear()
+	g.player.pos = Vector2(180, 232)
+	_frame(5)
+	g.input._pointer_down(5, _screen(g.player.pos + Vector2(0, -14)))
+	g.input._pointer_move(5, _screen(g.player.pos + Vector2(90, -90)))
+	g.jump_queued = true
+	_frame(10)
+	_check(Engine.time_scale == 1.0, "mirar deixou o tempo lento")
+	_check(g.player.pos.y < 190.0, "o pulo nao saiu na hora enquanto mirava")
+	g.input._pointer_up(5, _screen(g.player.pos + Vector2(90, -60)))
+	_frame(1)
+	_check(g.player.pos.x > 240.0, "soltou no ar e nao atravessou")
+	g.player_ctl._damage_player(1.0, Vector2.ZERO)
+	g.input_lock = 0.0
+	g._physics_process(DT)
+	_check(g.freeze == 0.0, "o golpe parou o jogo")
 	# voltar ao jogo antigo devolve a vida antiga
 	g.rooms._reset_run()
 	_check(not g.blocks.on() and g.player.hp == 100.0 and g.solids.size() == 17, "sala antiga mudou")

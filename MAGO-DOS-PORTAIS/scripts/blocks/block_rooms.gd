@@ -16,7 +16,7 @@ const INVULN := 1.0         # protecao depois do golpe: curta, sem piscar
 const SAFE_MAX := 3.0       # voltou em cima de um inimigo: protege ate sair de cima
 const BLINK := 1.2          # segundos acesa e segundos apagada
 const EDGE_GAP := 40.0      # a volta da queda fica longe da beira
-const HOLD_TIME := 0.35     # e ignora por um instante o dedo que ja estava apertando
+const HOLD_TIME := 0.15     # e ignora por um instante o dedo que ja estava apertando
 const MAGIC_SPEED := 360.0
 
 var g: Node2D
