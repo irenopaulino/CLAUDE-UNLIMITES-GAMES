@@ -22,6 +22,8 @@ TEMAS={'marrom':dict(reb='01l'[:0]+'k15',pedras=('5I0','1210'[:3],'0I#'),junta='
        'roxo':dict(reb='P0M',pedras=('M5P','0I#','WZP'),junta='D'),
        'posto':dict(reb='#05',pedras=('525'[:2]+'0','120'[:2]+'k','5l0'),junta='D')}
 TEMAS['marrom']['reb']='k15'; TEMAS['posto']['reb']='k01'
+from scipy.ndimage import label as rotulos
+for k_,v_ in {'marrom':('5','0'),'verde':('M','Z'),'roxo':('M','I'),'posto':('5','0')}.items(): TEMAS[k_]['tijolo']=v_   # atras da massa: corpo e fio de luz
 def pedra_solta(x,y,w,hh,t,seed,junta='D'):
     """uma pedra: quatro cantos tortos, luz quebrada em cima, sombra embaixo"""
     R=random.Random(seed); j=lambda:R.choice((0,0,1,1,2)); S=poli((x+j(),y+j()),(x+w-j(),y+j()),(x+w-j(),y+hh//2),(x+w-1-j(),y+hh-j()),(x+j(),y+hh-j()),(x,y+hh//2)); f,l,s=t; linha_fora(S,junta)
@@ -32,11 +34,36 @@ def pedra_solta(x,y,w,hh,t,seed,junta='D'):
     if R.random()<.4: pincel(S,s,1,seed,(3,8))
     if R.random()<.25: pincel(S,l,1,seed+3,(3,6))
     return S
+def massa_velha(x0,x1,y0,y1,a,b,t,seed):
+    """massa velha: lisa, com marca de desempenadeira e trinca; onde caiu tem beirada grossa e tijolo miudo atras"""
+    e,m,c=t['reb']; ti,tl=t['tijolo']; R=random.Random(seed+900)
+    caiu=np.zeros((H,W),bool); caiu[y0:y1,x0:x1]=((a<-.75)|(b>1.7))[y0:y1,x0:x1]
+    nomes,n=rotulos(caiu); tam=np.bincount(nomes.ravel(),minlength=n+1); caiu&=tam[nomes]>=14      # farelo solto parecia sujeira
+    dentro=lambda x,y: x0<=x<x1 and y0<=y<y1 and caiu[y,x]
+    for y in range(y0,y1):
+        for x in range(x0,x1):
+            if not caiu[y,x]: p(x,y,m); continue
+            f=(y-y0)//5; i=(y-y0)%5; j=(x+(f%2)*6+f//2*3)%12                                      # fiada de tijolo, desencontrada
+            p(x,y,e if i==4 or j==11 else tl if i==0 and 1<j<8 and (f*7+(x//12)*5+seed)%3 else ti)
+    S={(x,y) for y in range(y0,y1) for x in range(x0,x1) if not caiu[y,x]}
+    pincel(S,c,(x1-x0)*(y1-y0)//420,seed+901,(6,16))                                             # desempenadeira
+    for y in range(y0,y1):
+        for x in range(x0,x1):
+            if caiu[y,x]:
+                if not dentro(x,y-1) or not dentro(x-1,y): p(x,y,'D')                            # a beirada faz sombra no buraco
+            elif dentro(x,y-1) or dentro(x-1,y): p(x,y,c)                                        # e pega luz embaixo e a direita
+    for _ in range(max(1,(x1-x0)//50)):                                                          # trinca que desce torta e abre um galho
+        x,y=R.randint(x0+6,max(x0+6,x1-7)),R.randint(y0+4,max(y0+4,y1-40)); d=R.choice((-1,1)); pontas=[(x,y,d,R.randint(16,34))]
+        while pontas:
+            x,y,d,l=pontas.pop()
+            for i in range(l):
+                if (x,y) in S: p(x,y,e)
+                if l>14 and i==l//2: pontas.append((x,y,-d,R.randint(6,11)))
+                y+=R.random()<.75; x+=d if R.random()<.5 else 0
 def parede_velha(x0,x1,tema,seed,y0=24,y1=152,quanto=.35):
     """reboco manchado que caiu em pedacos; atras aparece pedra, cada uma de um tamanho"""
     t=TEMAS[tema]; e,m,c=t['reb']; a=mancha(seed,8,4); b=mancha(seed+1,5,3); n=mancha(seed+2,24,14); R=random.Random(seed)
-    for y in range(y0,y1):
-        for x in range(x0,x1): p(x,y,c if a[y,x]>.95 else e if a[y,x]<-.75 or b[y,x]>1.7 else m)
+    massa_velha(x0,x1,y0,y1,a,b,t,seed)
     y=y0+1; k=0
     while y<y1:
         hh=R.randint(9,15); x=x0-R.randint(0,14)
