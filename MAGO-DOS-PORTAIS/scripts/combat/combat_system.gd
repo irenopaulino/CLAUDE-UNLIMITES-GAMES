@@ -119,7 +119,7 @@ func _update_projectiles(delta: float) -> void:
 		if not remove and not p.friendly and not p.redirected:
 			var pc: Vector2 = g.player.pos + Vector2(0, -15)
 			if p.pos.distance_to(pc) < 15.0:
-				g.blocks.cause = p.get("kind", "inimigo")
+				g.blocks.cause = p.kind if p.get("kind", "") != "" else "inimigo"
 				g.player_ctl._damage_player(p.damage, p.vel.normalized() * 170.0)
 				if g.projectiles.is_empty(): # morreu: os tiros ja sumiram
 					return

@@ -6,7 +6,7 @@ def s11():
     """a tela aprovada, com o selo nas paredes e a passagem na direita"""
     global W
     comeca('1.1'); vao(18,238,24,186,238,9,((18,238),),((40,70,40),(212,84,34),(150,120,18),(60,150,26))); vao(260,480,24,186,238,9,((260,482),),((286,66,44),(392,120,52),(470,150,40)))
-    moldura(); tapa_runas()
+    moldura(); veste([(18,238),(260,466)],'Cela',None,3); tapa_runas()
     movel(ARMARIO,178,((29,(GAR,PILHA,OLHO,GAR)),(50,(LIVB,JAR))),((4,ROLOS),(18,JAR),(31,FRB),(42,CRA)))
     prateleira(37,110,54,((-1,CRA),(12,PILHA),(26,OLHO),(36,GAR),(43,COG))); janela(138,50); dias(97,104,2)
     corrente(100,60,3); corrente(54,60,2); poe(CAMA,21,FUNDO-10); poe(CAIXOTE,112,FUNDO-19)
@@ -17,7 +17,7 @@ def s11():
     poe(PILHA,357,ym-21); poe(PAO,370,ym-15); poe(CANECA,384,ym-12); poe(CHAVES,398,ym-14); poe(MORT,411,ym-18); poe(GAR,419,ym-19); poe(LAMP,346,ym-19); papel(370,ym-7,13,6,5,False)
     poe(BAR,434,FUNDO-10); poe(CANECA,443,FUNDO-15); balde(277,FUNDO+36)
     gaiola(306,44); cartaz(347,88); poe('DDDD\nDnND\nDNmD\nDDDD',389,112); varal(336,403,57,5); tocha(384,86); papel(404,96,17,22,7); papel(411,112,15,17,9); papel(424,96,13,15,4); estandarte(436,60)
-    musgo(20,FUNDO-1); musgo(263,FUNDO-1); saida(480)
+    musgo(20,FUNDO-1); musgo(263,FUNDO-1); fecha_kit(()); saida(480)
     Z1,Z2=(18,24,238,238),(260,24,466,238)
     termina('1.1',[(391,96,78,1.30,Z2),(354,154,34,.75,Z2),(118,160,30,.70,Z1),(316,79,26,.65,Z2),(478,200,30,.8,Z2)],[(138,50)],((65,206,48),(132,200,20),(207,197,30),(301,197,38),(385,206,44),(446,205,16),(277,222,10)),((18,238),(260,480)))
 def s12():

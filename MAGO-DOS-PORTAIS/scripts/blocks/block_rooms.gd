@@ -85,6 +85,8 @@ func load_room(i: int) -> void:
 	g.player.knock_t = 0.0
 	g.player.portal_cd = 0.0
 	g.player.portal_inside = false
+	g.player.jump_buffer = 0.0 # o pulo da sala anterior nao vaza para esta
+	g.player.coyote = 0.0
 	g.checkpoint = g.player.pos
 	max_charges = int(room.cargas)
 	charges = max_charges
@@ -389,7 +391,7 @@ func tick_clock(delta: float) -> void:
 
 func _finish() -> void:
 	g.save.set_value("blocos", room.cod, {"tempo": clock, "golpes": hits, "onde": where,
-		"mortes": g.room_deaths, "achados": found.size(),
+		"mortes": g.room_deaths, "achados": maxi(found.size(), int(record(index).get("achados", 0))),
 		"total": room.bau.size() + room.segredo.size()})
 	g.audio.sfx("gate")
 	if room.cod != LAST and index + 1 < Data.ROOMS.size():

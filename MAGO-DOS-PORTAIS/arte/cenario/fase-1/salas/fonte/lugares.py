@@ -102,7 +102,8 @@ PAREDE={'janela':(52,46,(50,52),w_janela),'estandarte':(34,50,(58,68),w_estandar
 FAMILIA={'saco':'sacos','barril':'barris','barris3':'barris','escudos':'escudo','armario':'estante','papeis':'papeis','tonel':'tonel'}
 # chao grande / chao medio / parede / luz de cada lugar
 LUGAR={
- 'Corredor':dict(g=['armadura','cela','criado','armadura','cela','banco'],m=['vaso','barril','coluna','banco','livros'],p=['janela','estandarte','quadro','corrente','cartaz','escudo','papeis','estandarte','gaiola','janela','corrente'],luz='tocha',passadeira=True,rodape='pedra',amb=(.58,.57,.76)),
+ 'Cela':dict(g=['cela','cama','criado','armario','cela','cama'],m=['barril','vaso','livros','lenha'],p=['janela','corrente','dias','papeis','cartaz','prateleira','corrente'],luz='tocha',passadeira=False,rodape='pedra',amb=(.56,.58,.76)),
+ 'Corredor':dict(g=['armadura','cela','criado','armadura','cela','banco'],m=['vaso','barril','coluna','banco','livros'],p=['janela','estandarte','quadro','corrente','cartaz','escudo','papeis','estandarte','gaiola','janela','corrente'],luz='tocha',passadeira=False,rodape='pedra',amb=(.58,.57,.76)),
  'Depósito':dict(g=['estante','tonel','sacos','armario','barris3','escada','lenha'],m=['sacos','barris','vaso','lenha','tonel'],p=['presuntos','prateleira','corda','varal','queijos','papeis','janela','gaiola'],luz='lampiao',passadeira=False,rodape='madeira',amb=(.62,.57,.70)),
  'Guardião':dict(g=['armadura'],m=['castical'],p=['estandarte','janela','escudos'],luz='tocha',passadeira=True,rodape='painel',amb=(.58,.58,.80)),
  'Posto':dict(g=['armas','mesa','estante','boneco','cama','armadura','banco'],m=['boneco','barril','sacos','banco','lenha'],p=['escudos','cartaz','mapa','estandarte','alvo','sino','papeis','gaiola','escudo'],luz='tocha',passadeira=False,rodape='pedra',amb=(.60,.56,.72)),
@@ -181,7 +182,7 @@ def decora(x0,x1,teto,ocupado,R,ac,estado):
             q=tenta(13,40,60,fav)
             if q is None: return
             for j in range(teto+16,62): p(q+6,j,'N' if j%4<2 else 'D')
-            poe(LAMP,q,62); acende(q+6,70,74,1.25); ocupado.append((q,40,q+13,80))
+            poe(LAMP,q,62); acende(q+6,70,66,.8); ocupado.append((q,40,q+13,80))
         elif t=='vela':
             q=tenta(20,22,96,fav)
             if q is None: return
@@ -189,11 +190,11 @@ def decora(x0,x1,teto,ocupado,R,ac,estado):
         else:
             q=tenta(14,30,86,fav)
             if q is None: return
-            tocha(q,86); acende(q+7,96,78,1.30); ocupado.append((q,82,q+14,116))
+            tocha(q,86); acende(q+7,96,70,.85); ocupado.append((q,82,q+14,116))
     luz(meio+R.randint(-40,40)*larg/230)
     if larg>330: luz(x0+larg*.2)
     # movel grande
-    for fav in((x0+larg*.24,x0+larg*.78) if larg>150 else (meio,)):
+    for fav in() if larg<140 and usados_k(x0,ocupado) else((x0+larg*.24,x0+larg*.78) if larg>150 else (meio,)):
         for _ in range(4):
             n=carta('g')
             if n=='banco' and D_['plat']: continue
@@ -239,7 +240,7 @@ def automatica(cod):
         x=max(x,b)
     vaos=[]; pil=[]; foge=[(x-10,x+118) for x,y in nichos]+[(q[0]-8,q[0]+q[2]+8) for q in d['plat']]+[(b[0]-6,b[0]+b[2]+6) for b in tampos]+[(a[0]-14,a[0]+14) for a in d['alavanca']]+[(a[3][0]-6,a[3][0]+a[3][2]+6) for a in d['alavanca'] if a[3]]+[(x-14,x+26) for x in d['grade']]+[(f_[0]-24,f_[0]+24) for f_ in d['fogo']]
     for a,b in seg:
-        n=max(1,round((b-a)/235)); u=a
+        n=max(1,round((b-a)/290)); u=a
         for k in range(1,n):
             alvo=a+(b-a)*k//n-7
             for dx in sorted(range(-90,91,5),key=abs):
@@ -250,13 +251,13 @@ def automatica(cod):
         a,b=andar; m=max(1,round((b-a)/200)); av=[(a+(b-a)*k//m,a+(b-a)*(k+1)//m) for k in range(m)]
         vao(a,b,24,106,128,R.randint(1,900),av,[(x,60,24) for x in range(a+50,b,150)],14,18)
         vao(a,b,142,192,238,R.randint(1,900),(),[(x,162,22) for x in range(a+60,b,170)],18)
-    moldura()
-    for x in pil: pilar(x,24,186,x)
+    moldura(); veste(vaos,d['place'],andar,sum(map(ord,cod)))
+    for i,x in enumerate(pil): pilar_velho(x,x,PILARES[i%3])
     for q in em_pe:                                       # a runa fica embutida num contraforte
         if not(andar and andar[0]<=q[0]<andar[1]): solido(q[0],24,q[0]+q[2],188,q[0]); [p(i,y,'D') for y in range(24,188) for i in(q[0],q[0]+q[2]-1)]; [p(q[0]+1,y,'w') for y in range(24,188)]
     # o que ja tem dono: solido, buraco, plataforma, peca que se mexe
     oc=[(r[0]-6,r[1],r[0]+r[2]+6,238) if r[1]+r[3]>=232 else (r[0]-6,r[1]-4,r[0]+r[2]+6,r[1]+r[3]+4) for r in em_pe+chao_r+par]
-    oc+=[(x-6,24,x+122,y+46) for x,y in nichos]+[(h_[0]-8,FUNDO+1,h_[1]+8,H) for h_ in d['buracos']]
+    oc+=[(x-6,24,x+122,y+46) for x,y in nichos]+[(h_[0]-8,FUNDO+15,h_[1]+8,H) for h_ in d['buracos']]
     oc+=[(q[0]-4,q[1]-22,q[0]+q[2]+4,q[1]+24) for q in d['plat']]+[(x-9,24,x+21,240) for x in d['grade']]
     oc+=[(b[0]-26,b[1]-12,b[0]+26,b[1]+8) for b in d['bau']+d['segredo']]+[(x-7,24,x+21,190) for x in pil]
     oc+=[(b[0]-(b[3] if len(b)>3 else 20)-10,b[1]-30,b[0]+(b[3] if len(b)>3 else 20)+10,b[1]+24) for b in d['botao']]
@@ -264,7 +265,7 @@ def automatica(cod):
     oc+=[(a[3][0]-4,24,a[3][0]+a[3][2]+4,64) for a in d['alavanca'] if a[3]]+[(c[0]-16,c[1]-24,c[0]+16,c[1]+4) for c in d['caixa']]
     sx_,sy_=d['spawn']; oc.append((sx_-34,sy_-90,sx_+34,sy_+8))   # atras do mago, no comeco, parede limpa
     estado=dict(g=[],m=[],p=[],jan=0,antes=set())
-    for a,b in vaos: decora(a,b,24,oc,R,ac,estado)
+    for a,b in vaos: grandes(a,b,oc,R,d['place'],estado); decora(a,b,24,oc,R,ac,estado)
     for b in baixas: TETO=b[1]+b[3]; decora(b[0],b[0]+b[2],TETO,oc,R,ac,estado); TETO=24
     if andar:
         FUNDO,LAB=106,128
@@ -281,8 +282,9 @@ def automatica(cod):
     for i,b in enumerate(tampos): bloco(*b,30+i)
     for i,b in enumerate(baixas): bloco(*b,80+i)
     for i,b in enumerate(muros): murinho(*b,120+i)
-    for x,y in nichos: nicho(x,y)
+    for x,y in nichos: nicho_velho(x,y)
     for i,b in enumerate(d['buracos']): buraco(*b,90+i)
+    fecha_kit(d['buracos'])
     for q in d['plat']: plataforma(*q)
     tapa_runas(); saida(W)
     for i,q in enumerate(d['pisca']): runa(*q,False,150+i,LAB,rachada=False); sala_m[24:LAB,q[0]:q[0]+q[2]]=False
@@ -301,13 +303,13 @@ def automatica(cod):
     termina(cod,fs,JAN,PESO,[(0,W)],lav)
 def salao(cod,rod,amb,montar):
     global LUZES,PESO,JAN,RODAPE,AMBIENTE
-    comeca(cod); LUZES=[]; PESO=[]; JAN=[]; RODAPE=rod; AMBIENTE=amb; montar(random.Random(7))
+    comeca(cod); LUZES=[]; PESO=[]; JAN=[]; RODAPE=rod; AMBIENTE=amb; montar(random.Random(7)); fecha_kit(())
     for q in D_['plat']: plataforma(*q)
     saida(W); termina(cod,[(x,y,r,f,(0,0,W-14,238)) for x,y,r,f in LUZES]+[(W-2,200,30,.8,(W-60,24,W-14,238))],JAN,PESO,[(0,W)])
 def guardiao(R):
     """salao de honra: tudo espelhado em volta da janela"""
     vao(0,960,24,186,238,12,((0,286),(300,646),(660,946)),((40,90,30),(240,140,26),(330,150,24),(620,150,24),(720,140,26),(910,90,30)),40)
-    moldura(); pilar(286,24,186,3); pilar(646,24,186,3)
+    moldura(); veste([(0,286),(300,646),(660,946)],'Guardião',None,5); pilar_velho(286,3,PILARES[0]); pilar_velho(646,4,PILARES[1])
     for x in(428,480,532): exec(JANELA if x==480 else SEM_LUA,dict(globals(),cx=x,yj=50)); JAN.append((x,50))
     for x in(330,588): estandarte(x+2,64)
     for x in(66,194,726,854): estandarte(x,64)
@@ -317,11 +319,11 @@ def guardiao(R):
     for x in(258,318,618,676): d_armadura(x,R) if x in(318,618) else None
     for x in(84,112,836,864): d_castical(x,R) if x in(112,836) else None
     for x in(356,596): d_castical(x-3,R)
-    passadeira(16,930); teia(3,42); teia(925,42,True)
+    teia(3,42); teia(925,42,True)
 def polvo(R):
     """covil: cela arrombada, ossos e velas em volta do altar"""
     vao(0,960,24,186,238,77,((0,300),(314,632),(646,946)),((60,80,36),(230,120,34),(350,80,30),(600,140,34),(720,90,36),(900,130,34)),34)
-    moldura(); pilar(300,24,186,8); pilar(632,24,186,9)
+    moldura(); veste([(0,300),(314,632),(646,946)],'Olho-Polvo',None,8); pilar_velho(300,8,PILARES[1]); pilar_velho(632,9,PILARES[0])
     exec(JANELA,dict(globals(),cx=474,yj=50)); JAN.append((474,50)); exec(SEM_LUA,dict(globals(),cx=120,yj=54)); JAN.append((120,54)); exec(SEM_LUA,dict(globals(),cx=842,yj=54)); JAN.append((842,54))
     corrente(52,60,3); corrente(200,60,2); corrente(370,60,3); corrente(574,60,2); corrente(700,60,2); corrente(912,60,3); gaiola(252,44); gaiola(764,44)
     d_cela(686-6,R) if 0 else None; d_coluna(66,R); d_ossada(256,R); d_pedestal(462,R); d_castical(424,R); d_castical(510,R); d_ossada(560,R); d_castical(340,R); d_castical(610,R); d_coluna(654,R); d_ossada(870,R); d_livros(536,R)

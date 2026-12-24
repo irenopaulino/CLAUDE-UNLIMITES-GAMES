@@ -53,5 +53,6 @@ def comeca(cod):
     global fundo_m,CLIMA_X,BRASA
     fundo_m=CLIMA_X=None; BRASA=((3.0,1.85,.42),(2.1,1.0,.34)); FOGOS.clear(); _comeca(cod)
 def grava_fogos(cod):
+    import fcntl; trava=open(f'{SAI}/fonte/.trava','w'); fcntl.flock(trava,fcntl.LOCK_EX)   # varios geram ao mesmo tempo
     f=f'{SAI}/fogos.gd'; J=json.loads(open(f).read().split(':=',1)[1]) if os.path.exists(f) else {}
     J[cod]=sorted(FOGOS,key=lambda q:q[1]); open(f,'w').write('extends RefCounted\n## Onde nasce cada chama do fundo. Gerado por fonte/desenha.py.\nconst FOGOS := {\n'+',\n'.join(f'\t"{k}": {json.dumps(J[k])}' for k in J)+'\n}\n')

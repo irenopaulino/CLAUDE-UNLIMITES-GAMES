@@ -187,20 +187,25 @@ def lareira():
     # gancho e panela
     for j in range(131,152): p(c-1,j,'D'); p(c,j,'m' if j%4<2 else 'M'); p(c+1,j,'D')
     P_=E(c,163,17,11)-Q(c-20,150,c+20,155); bloco_(P_,'M','m','P',7,(2,2),1); bloco_(Q(c-18,153,c+19,157),'m','N','M',8); [p(c+i,152-round(6*math.sqrt(max(0,1-(i/16)**2)))+2,'m') for i in range(-15,16)]
+    PESO.append((c,F(11),66))
     # viga e cima cheia
     viga_velha(c-70,c+69,107,2,14,10,'6','!','5'); x=c-66
     livro_(c-62,106,5); livro_(c-57,106,9); pote_(c-42,107,33); caveira_(c-32,108,3); vela_(c-10,108,9,31); garrafa_(c+2,108,52); pote_(c+16,108,57,('m','N','M')); poe(CANECA,c+26,99); caveira_(c+42,107,1,True)
     escudo_(c-13,56,9,('@','J','#'),3); lanca_(c-32,52,c+26,94,0); lanca_(c+31,50,c-27,94,1)
+def varal_meias():
     # roupa secando
     corda_(1104,72,1140,82); corda_(1140,82,1184,74)
     pano_(((1108,76),(1130,81),(1131,122),(1124,116),(1115,125),(1107,118)),('m','N','M'),12,(((1118,82),(1115,120),(1122,118)),))
     for x,y,co in((1138,84,('4','C','3')),(1153,83,('J','l','@'))): bloco_(poli((x,y),(x+8,y),(x+8,y+17),(x+13,y+21),(x+12,y+25),(x+3,y+25),(x,y+19)),*co,x,(1,2),1)
     for x,y in((1111,73),(1126,76),(1141,79),(1156,77)): poe('DDD\nD4D\nD3D\nDDD',x,y)
-    # esquerda: banco, botas e barril; direita: cama de armas
-    barril_(1118,199,29,37,41); poe(CANECA,1112,154); tabua_(1132,181,1168,179,6,'2','3','1',5,1); tabua_(1137,186,1135,199,5,'2','3','1',6); tabua_(1160,186,1163,199,5,'2','3','1',7); poe(LIVRO_AB,1138,172);
+def banco_guarda():
+    barril_(1118,199,29,37,41); poe(CANECA,1112,154); tabua_(1132,181,1168,179,6,'2','3','1',5,1); tabua_(1137,186,1135,199,5,'2','3','1',6); tabua_(1160,186,1163,199,5,'2','3','1',7); poe(LIVRO_AB,1138,172); PESO.extend(((1118,F(13),18),(1150,F(13),20)))
+def lenha_guarda():
     for k,(x,y) in enumerate(((1298,197),(1311,198),(1324,197),(1304,188),(1318,189),(1311,180))): U=E(x,y-5,7,5); bloco_(U,('3','4','3')[k%3],'4','2',k,o='D'); [p(*q,'2') for q in E(x,y-5,4,3)-E(x,y-5,3,2)]; p(x,y-5,'1')
+    PESO.append((1311,F(12),20))
+def armas_guarda():
     A_=poli((1332,120),(1374,117),(1376,124),(1332,127)); lanca_(1338,72,1344,197,0); lanca_(1350,84,1351,197,1); lanca_(1363,66,1358,197,0); bloco_(A_,'2','3','1',90,grosso=1); tabua_(1330,176,1376,179,6,'2','3','1',91,1); escudo_(1340,162,12,('M','m','P'),4); escudo_(1322,168,15,('2','3','1'),0); barril_(1366,201,22,25,55); folha_velha(1318,84,16,22,15); folha_velha(1306,96,13,17,18)
-    PESO.extend(((1118,F(13),18),(1150,F(13),20),(c,F(11),66),(1311,F(12),20),(1350,F(14),26)))
+    PESO.append((1350,F(14),26))
 def sala26():
     global LUZES,PESO,JAN,CLIMA,brasa_m,fundo_m,CLIMA_X,BRASA
     comeca('2.6'); CLIMA='chapada'; LUZES=[]; PESO=[]; JAN=[]; brasa_m=np.zeros((H,W),bool)
@@ -213,7 +218,7 @@ def sala26():
     gasto_(6,40); arco_velho(352,654,40,'ZwW',4); arco_velho(668,1088,52,'M5P',9,(9,)); fundo=[l[:] for l in g]
     viga_velha(0,338,25,4,2,9,'1','2','k'); tabua_(14,30,44,24,6,'1','2','k',5); viga_velha(1102,W-14,25,3,12,9,'1','2','k')
     pilar_velho(338,5,('ZwW','WZP','MmP')); pilar_velho(654,6,('ZwW','M5P','WZP')); pilar_velho(1088,8,('M5P','5I0','ZwW'))
-    varal_panos(); botica_velha(); porta_gasta(362,88); exec(JANELA,dict(globals(),cx=604,yj=50)); JAN.append((604,50)); hera(550,24,(8,13,6,9,3)); carroca(434); escada_velha(); trapo_real(); desmoronado(); rei(); lareira()
+    varal_panos(); botica_velha(); porta_gasta(362,88); exec(JANELA,dict(globals(),cx=604,yj=50)); JAN.append((604,50)); hera(550,24,(8,13,6,9,3)); carroca(434); escada_velha(); trapo_real(); desmoronado(); rei(); lareira(); varal_meias(); banco_guarda(); lenha_guarda(); armas_guarda()
     nichos,par=acha_nichos(D_['parede'])
     for i,b in enumerate(par): bloco(*b,30+i)
     for x,y in nichos: nicho_velho(x,y)

@@ -59,7 +59,7 @@ func refresh(room: Dictionary) -> void:
 	for f in room.fogo:
 		var shake := flicker(now, f[0])
 		if o.fire_on(f):
-			_add(Vector2(f[0], 176), 165.0, 1.15 + 0.08 * shake, FIRE, 1.2)
+			_add(Vector2(f[0], 176), 150.0, 0.75 + 0.06 * shake, FIRE, 1.2)
 			_glow(Vector2(f[0], 184), 24.0, 0.75, GOLD, 2.5)
 			_glow(Vector2(f[0], 180), 95.0, 0.42 + 0.03 * shake, Color(1.0, 0.55, 0.12), 1.4)
 		elif o.fire_on(f, 0.4):
