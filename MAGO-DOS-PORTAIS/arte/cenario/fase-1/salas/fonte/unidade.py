@@ -10,6 +10,37 @@ def lambri(*a): pass
 def viga_velha(*a): pass
 def arco_velho(*a): pass
 def pilar_velho(*a): pass
+# ---- chao, parede e frente sao tres coisas, e cada uma tem o seu desenho:
+# parede = reboco e tijolo miudo, apagada; chao = lajes grandes deitadas, juntas tortas para o fundo, a faixa mais clara;
+# frente (debaixo de onde se pisa) = pedra na sombra.
+INCLINA=.75
+def piso_velho(x0,x1,tons,seed,ys=(186,195,207,221,238)):
+    R=random.Random(seed); a=mancha(seed,9,3); topo=ys[0]
+    for k,(u,v) in enumerate(zip(ys,ys[1:])):
+        cortes=[]; x=x0-60-R.randint(0,50)
+        while x<x1+20: cortes.append((x,R.choice((0,0,1)),R.random())); x+=R.randint(46,96)
+        for j in range(u,v):
+            for (c0,q0,t),(c1,q1,_) in zip(cortes,cortes[1:]):
+                e0=round(c0+(j-topo)*INCLINA+q0*math.sin(j)); e1=round(c1+(j-topo)*INCLINA+q1*math.sin(j))
+                for i in range(max(x0,e0),min(x1,e1)):
+                    d=i-e0; f=e1-1-i
+                    if d==0 or j==v-1 and (i*5+k*3)%31>1: c='W'
+                    elif j==u and d>2 and f>2: c='w'
+                    elif d==1 and j<v-2: c='w'
+                    else: c='Z'
+                    if c=='Z' and t<.22 and a[j,i]<1: c='X' if k>1 else 'Z'      # laje mais gasta, mais clara
+                    if c=='Z' and a[j,i]>1.9: c='W'
+                    p(i,j,c)
+        for c0,_,t in cortes:                             # canto comido e trinca, poucos
+            if t>.72:
+                q=c0+R.randint(12,38)+round((u-topo)*INCLINA)
+                for d in range(R.randint(4,9)):
+                    if x0<=q+d<x1 and u+2+d//2<v-1: p(q+d,u+2+d//2,'W')
+    if topo!=186: return
+    for x in range(x0,x1):                                # pe da parede: rodape claro e a sombra dele no chao
+        n=round(math.sin(x/11)+math.sin(x/4.3)*.6)
+        for j in range(181,186): p(x,j,'Z' if j==181 and x%29>2 else 'P' if j>183 else 'W')
+        for j in range(186,189+(n>0)): p(x,j,'P' if j<188 else 'W')
 # menos coisa: nada de porta falsa (parece saida), pouca coisa na parede, nada solto no chao que pareca item. Fogo de lareira confunde com o que queima
 ENCHE=()
 for _l in GRANDES: GRANDES[_l]=tuple(dict.fromkeys([n for n in GRANDES[_l] if n not in('lareira','porta','botica')]+['banco_g','lenha_g','armas_g','ruina']))
@@ -28,7 +59,7 @@ def fecha_kit(buracos):
             if sala_m[y,x]: g[y][x]=RECUO.get(g[y][x],g[y][x])
     _fecha(buracos)
     # em volta da sala tudo e pedra: por cima do teto e por baixo do piso. Vazio, so dentro do buraco.
-    cantaria(0,-6,W,11,3); cantaria(0,LAB+17,W,H,5,buraco_m)
+    cantaria(0,-6,W,11,3); cantaria(0,LAB+4,W,H,5,buraco_m,frente=True)
     for a,b,base,semente in MACICOS:                      # o macico sobe inteiro por cima do teto, na mesma fiada
         cantaria(a,-6,b,base,semente,corta=24)
     for x in range(W):                                    # as pontas somem no escuro de fora, sem linha reta
@@ -51,6 +82,7 @@ def veste(vaos,lugar,andar,seed):
     cima=[l[andar[0]:andar[1]] for l in g[106:129]] if andar else ()
     _veste(vaos if W<=480 else [(0,W-13)],lugar,andar,seed)
     for j,l in enumerate(cima): g[106+j][andar[0]:andar[1]]=l
+    if andar: piso_velho(andar[0],andar[1],(),seed+3,(106,112,119,128))
     if andar: piso_velho(andar[0]-1,andar[1]+1,('ZwW','ZwW','WwP','MmP','ZxW'),seed)
     _fundo[:]=[l[:] for l in g]
 def compoe(seg,oc,R,lugar,ac):
@@ -110,11 +142,11 @@ def compoe(seg,oc,R,lugar,ac):
 # ---- REGRA DO CHEIO E DO VAZIO: pedra macica mostra sempre os blocos, grandes e em fiada; o vazio e so o buraco, escuro e
 # de borda quebrada. Os blocos grandes nao se confundem com a parede do fundo, que e miuda, gasta e apagada.
 ESCURECE={'x':'w','X':'Z','w':'Z','Z':'W','W':'P'}
-def cantaria(x0,y0,x1,y1,seed,menos=None,corta=H):
+def cantaria(x0,y0,x1,y1,seed,menos=None,corta=H,frente=False):
     """blocos grandes: fiadas de 20, juntas fora de prumo, cantos comidos"""
     R=random.Random(seed*31+7); y=y0; k=0
     while y<y1:
-        a=R.randint(18,21); x=x0-R.randint(2,30); fundo=k>1 and y0>200
+        a=R.randint(18,21); x=x0-R.randint(2,30); fundo=k>1 and y0>200 and not frente
         while x<x1:
             w=R.randint(28,46); t=R.random(); cy=[R.choice((0,0,1)) for _ in range(w)]; cc=[R.randint(1,3) for _ in range(4)]
             for i in range(w):
@@ -128,9 +160,9 @@ def cantaria(x0,y0,x1,y1,seed,menos=None,corta=H):
                     elif i==w-2 and j<a*.6 and t>.5: c='w'
                     elif j>=a-4 and i<w*.55-(a-j)*2: c='W'
                     else: c='Z'
-                    if t<.16 or fundo: c=ESCURECE.get(c,c)
+                    if t<.16 or fundo or frente: c=ESCURECE.get(c,c)
                     p(X,Y,c)
-            if t>.62:                                     # lasca e risco
+            if t>.62 and not frente:                                     # lasca e risco
                 q=x+R.randint(6,w-10); r=y+R.randint(5,a-7)
                 for d in range(R.randint(3,7)):
                     X,Y=q+d,r+d//2

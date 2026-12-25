@@ -23,3 +23,8 @@ De longe tem de dar para saber o que e pedra e o que e buraco. **Pedra macica** 
 mostra sempre os blocos grandes em fiada: nunca miolo liso ou preto. **Fosso** e preto, com a borda quebrada e
 nada embaixo. **Vala de espinho** tem fundo de pedra. Codigo: `cantaria`, `bloco` e `buraco` em
 `arte/cenario/fase-1/salas/fonte/unidade.py`. A lava nao entra nisso.
+
+**Chao, parede e frente nao se parecem (V35).** Chao = lajes grandes deitadas, juntas tortas para o fundo, sem
+tijolo, a faixa mais clara da tela. Parede = reboco e tijolo miudo, apagada, com rodape e sombra no pe.
+Frente, debaixo de onde se pisa = pedra na sombra. Atras de fosso a sobra de piso fica escura: claro e so onde da
+para pisar. Codigo: `piso_velho` e `cantaria` em `unidade.py`, luz em `luz_macia.py`.

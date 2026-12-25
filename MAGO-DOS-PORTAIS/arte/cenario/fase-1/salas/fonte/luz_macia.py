@@ -12,6 +12,9 @@ def mapa_de_luz(fogos,janelas,sombras,frias,lavas=()):
     for x0,x1 in frias: frio=np.maximum(frio,suave(x0-14,x0+14,XX)*(1-suave(x1-14,x1+14,XX)))
     L=NOITE*frio[...,None]+QUENTE*(1-frio[...,None])
     if CLIMA_X: L=np.stack([np.interp(XX,[q[0] for q in CLIMA_X],[q[1][k] for q in CLIMA_X]) for k in range(3)],-1)
+    L*=np.where(chao_m&~buraco_m,1.45,np.where(sala_m&~buraco_m,.90,1))[...,None]          # o chao e a faixa clara da tela; a parede recua
+    for q in D_['buracos']:                                                       # so e claro onde da para pisar: a sobra de piso atras do vao apaga
+        L[chao_m&(XX>=q[0])&(XX<q[1])]*=1/1.45 if q[2]=='lava' else .42
     v=np.clip(np.abs(YY-150)/150,0,1); L*= (1-.30*v**2)[...,None]                                  # cantos mais fundos
     for a,b,r in sombras: L*=(1-.45*np.clip(1.25-np.hypot((XX-a)/r,(YY-b)/5),0,1)*chao_m)[...,None]
     for fx,fy,r,f,(x0,y0,x1,y1) in fogos:
@@ -23,7 +26,7 @@ def mapa_de_luz(fogos,janelas,sombras,frias,lavas=()):
     for x0,x1 in lavas:
         q=suave(x0-90,x0+30,XX)*(1-suave(x1-30,x1+90,XX))*np.exp(-np.maximum(0,244-YY)/75); L+=np.array([2.3,.95,.26])*q[...,None]
     for cx,yj in janelas:
-        y0=yj+34; a=cx-16+(YY-y0)*.27; b=cx+16+(YY-y0)*.46; f_=suave(a-7,a+7,XX)*(1-suave(b-8,b+8,XX))*suave(y0-6,y0+16,YY)*np.where(chao_m,1.0,.62)*sala
+        y0=yj+34; a=cx-16+(YY-y0)*.27; b=cx+16+(YY-y0)*.46; f_=suave(a-7,a+7,XX)*(1-suave(b-8,b+8,XX))*suave(y0-6,y0+16,YY)*np.where(chao_m,.70,.62)*sala
         L+=LUA*(f_+.55*np.exp(-(np.hypot((XX-cx)/40,(YY-yj-18)/36))**2)*np.where(np.abs(XX-cx)<200,1,0))[...,None]
     poco=buraco_m.copy()                                                         # o buraco engole a luz: quanto mais fundo, mais preto
     for x0,x1 in lavas: poco[:,x0:x1]=False
