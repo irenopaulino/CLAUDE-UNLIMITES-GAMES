@@ -136,15 +136,16 @@ func _show_title() -> void:
 	_set_state("title")
 	g.overlay.visible = true
 	g.overlay_title.text = "MAGO DOS PORTAIS"
-	var best: int = int(g.save.get_value("recordes", "melhor_gemas", 0))
-	var wins: int = int(g.save.get_value("recordes", "vitorias", 0))
-	g.overlay_body.text = "Analógico anda · PULAR de novo no ar: pulo duplo\nARRASTE: abre os dois portais · MAGIA mira sozinha\nAssist portal: %ss (mude na pausa)\nTutorial + 8 salas · Recorde: %d gemas · Vitórias: %d" % [("%.1f" % g.assist_portal_life).replace(".", ","), best, wins]
+	var stop: int = g.blocks.saved_room()
+	g.overlay_body.text = "Analógico anda · PULAR de novo no ar: pulo duplo\nARRASTE: abre os dois portais · MAGIA mira sozinha\nFase 1: O Calabouço%s" % _version()
 	_clear_overlay_buttons()
-	var play = _overlay_button("JOGAR", _start_game)
+	var first := _overlay_button("JOGAR DO COMEÇO", func() -> void: g.blocks.start(0))
+	if stop > 0: # quem ja andou na fase pode voltar para onde parou
+		first = _overlay_button("CONTINUAR DA SALA %s" % g.blocks.Data.ROOMS[stop].cod if g.blocks.Data.ROOMS[stop].cod.length() > 1 else "CONTINUAR DO CHEFE",
+			func() -> void: g.blocks.start(stop))
 	var row := _button_row()
-	_row_button(row, "Fase 1 em blocos (teste)", func() -> void: g.blocks.start(g.blocks.saved_room()), 190.0)
 	_row_button(row, "Como jogar", _show_help, 110.0)
-	play.grab_focus()
+	first.grab_focus()
 
 func _show_help() -> void:
 	_set_state("help")
@@ -152,9 +153,8 @@ func _show_help() -> void:
 	g.overlay_title.text = "COMO JOGAR"
 	g.overlay_body.text = "ARRASTE: começa o AZUL, solta o LARANJA.\nEntre no azul, saia no laranja — parado sai parado.\nEscudo arcano: só magia pelo portal, tiro\ndevolvido ou queda, conforme a sala.\nMAGIA mira sozinha, só com linha de visão."
 	_clear_overlay_buttons()
-	var play = _overlay_button("JOGAR", _start_game)
-	_overlay_button("Voltar", _show_title)
-	play.grab_focus()
+	var back = _overlay_button("Voltar", _show_title)
+	back.grab_focus()
 
 func _start_game() -> void:
 	g.rooms._reset_run()

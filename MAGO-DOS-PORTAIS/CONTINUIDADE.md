@@ -156,3 +156,7 @@ TRAVA 0,55 s e o raio sai: portal azul no caminho do raio e laranja do outro lad
 Correr na trava ou por o portal como escudo tambem salva. Depois de 2 acertos o raio varre; nos 2 ultimos, sao
 dois seguidos. Pular adianta a entrada. Antes disso o olho espia por janelas da fase (`WINDOWS`).
 `simulador/luta_chefe.gd` joga a luta por toques com reacao e erro de gente: treinada e comum vencem, lenta nao.
+
+Abertura (V36): o jogo abre no menu, com a cela atras (`backdrop` em `block_rooms.gd`). JOGAR DO COMECO vai para a
+1.1; CONTINUAR volta para onde parou. So a fase do calabouco: a torre de 8 salas saiu do menu (pedido do Ireno), o codigo
+dela continua para o `--qa-test`. A cama da 1.1 guarda a cor, de proposito.

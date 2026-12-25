@@ -18,6 +18,7 @@ def s11():
     poe(BAR,434,FUNDO-10); poe(CANECA,443,FUNDO-15); balde(277,FUNDO+36)
     gaiola(306,44); cartaz(347,88); poe('DDDD\nDnND\nDNmD\nDDDD',389,112); varal(336,403,57,5); tocha(384,86); papel(404,96,17,22,7); papel(411,112,15,17,9); papel(424,96,13,15,4); estandarte(436,60)
     musgo(20,FUNDO-1); musgo(263,FUNDO-1); fecha_kit(()); saida(480)
+    poe(CAMA.translate(str.maketrans({'R':'M','r':'m','S':'N','s':'n','e':'N','Y':'2','8':'3','7':'3','o':'2'})),21,FUNDO-10)   # a cama do mago guarda a cor: coberta azul gasta, madeira sem brilho (vermelho machuca, dourado se usa)
     Z1,Z2=(18,24,238,238),(260,24,466,238)
     termina('1.1',[(391,96,78,1.30,Z2),(354,154,34,.75,Z2),(118,160,30,.70,Z1),(316,79,26,.65,Z2),LUZ_SAIDA()],[(138,50)],((65,206,48),(132,200,20),(207,197,30),(301,197,38),(385,206,44),(446,205,16),(277,222,10)),((18,238),(260,480)))
 def s12():

@@ -147,7 +147,7 @@ func _pointer_down(id: int, screen_pos: Vector2) -> void:
 	if g.state in ["title", "help", "gameover", "win"]:
 		# Toque/clique fora dos botoes do painel tambem comeca (como no HTML).
 		if not Rect2(g.overlay.position, g.overlay.size).has_point(screen_pos):
-			g.ui._start_game()
+			g.blocks.start(g.blocks.saved_room())
 		return
 	if g.state == "roomclear":
 		if not Rect2(g.overlay.position, g.overlay.size).has_point(screen_pos):

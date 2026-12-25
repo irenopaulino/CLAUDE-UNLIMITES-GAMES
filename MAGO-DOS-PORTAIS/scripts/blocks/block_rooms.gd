@@ -59,6 +59,14 @@ func leave() -> void:
 	g.player.max_hp = 100.0
 	g.ui.fit_screen()
 
+## A cela por tras do menu de abertura, sem mexer em onde o jogador parou.
+func backdrop() -> void:
+	var stop: String = g.save.get_value("blocos", "ultima", "")
+	load_room(0)
+	g.save.set_value("blocos", "ultima", stop)
+	g.message_time = 0.0
+	g.ui._show_title()
+
 func start(i: int) -> void:
 	g.rooms._reset_run()
 	load_room(i)

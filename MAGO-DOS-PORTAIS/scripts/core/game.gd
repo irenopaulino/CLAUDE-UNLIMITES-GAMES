@@ -227,8 +227,8 @@ func _ready() -> void:
 	get_window().size_changed.connect(ui.fit_screen)
 	rooms._reset_run()
 	ui._show_title()
-	if "--blocos" in OS.get_cmdline_user_args(): # versao de celular: direto na fase, onde parou
-		blocks.start(blocks.saved_room())
+	if "--blocos" in OS.get_cmdline_user_args(): # versao de celular
+		blocks.backdrop()
 	qa_mode = "--qa-test" in OS.get_cmdline_user_args()
 	if qa_mode:
 		call_deferred("_run_qa_deferred")
@@ -257,7 +257,7 @@ func _physics_process(delta: float) -> void:
 				ui._show_help()
 			elif Input.is_action_just_pressed("confirm"):
 				if not get_viewport().gui_get_focus_owner() is Button:
-					ui._start_game()
+					blocks.start(blocks.saved_room())
 	elif state == "paused":
 		if Input.is_action_just_pressed("pause"):
 			ui._resume_game()
