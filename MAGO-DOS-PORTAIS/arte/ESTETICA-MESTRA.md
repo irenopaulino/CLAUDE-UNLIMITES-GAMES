@@ -16,3 +16,10 @@ Vale para sala, objeto, inimigo, efeito, tela, letra e ícone. O que não passa 
 9. **O que se pisa, mata ou aciona aparece primeiro.** O fundo tem menos contraste do que o que importa.
 
 Antes de entrar no jogo: `python3 arte/paleta/confere.py` e uma foto do jogo rodando, com o mago ao lado.
+
+## Cheio e vazio (V34, pedido do Ireno na 3.2)
+
+De longe tem de dar para saber o que e pedra e o que e buraco. **Pedra macica** (teto baixo, chao, em volta da sala)
+mostra sempre os blocos grandes em fiada: nunca miolo liso ou preto. **Fosso** e preto, com a borda quebrada e
+nada embaixo. **Vala de espinho** tem fundo de pedra. Codigo: `cantaria`, `bloco` e `buraco` em
+`arte/cenario/fase-1/salas/fonte/unidade.py`. A lava nao entra nisso.

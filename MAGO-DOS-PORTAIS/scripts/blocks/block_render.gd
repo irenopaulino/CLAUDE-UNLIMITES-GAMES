@@ -74,6 +74,9 @@ func draw_room() -> void:
 	if east > w:
 		_box(NIGHT, w, 0, east - w, 290)
 		g.draw_texture(art.margin, Vector2(w, 0), DUSK)
+	for h in room.buracos: # o fosso continua preto abaixo do desenho
+		if h[2] == "fosso" and bottom > 290.0:
+			_box(Color(0, 0, 0), h[0], 290, h[1] - h[0], bottom - 290.0)
 	light.refresh(room) # o fundo e desenhado la, com a luz do fogo
 	for h in room.buracos:
 		if h[2] == "lava":

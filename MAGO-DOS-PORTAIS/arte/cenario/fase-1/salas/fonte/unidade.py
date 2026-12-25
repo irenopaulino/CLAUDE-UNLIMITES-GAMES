@@ -27,9 +27,14 @@ def fecha_kit(buracos):
         for x in range(W):
             if sala_m[y,x]: g[y][x]=RECUO.get(g[y][x],g[y][x])
     _fecha(buracos)
-    for a,b in MACICOS:                                   # o macico se funde com o lado de fora: a fiada do teto geral desce pela lateral dele
-        ret(a+13,0,b-13,24,'P')
-        for y in range(11,24): p(a+13,y,'D'); p(b-14,y,'D')
+    # em volta da sala tudo e pedra: por cima do teto e por baixo do piso. Vazio, so dentro do buraco.
+    cantaria(0,-6,W,11,3); cantaria(0,LAB+17,W,H,5,buraco_m)
+    for a,b,base,semente in MACICOS:                      # o macico sobe inteiro por cima do teto, na mesma fiada
+        cantaria(a,-6,b,base,semente,corta=24)
+    for x in range(W):                                    # as pontas somem no escuro de fora, sem linha reta
+        n=3+round(1.5*math.sin(x/7)+1.2*math.sin(x/2.3))
+        for y in(*range(n),*range(H-n,H)):
+            if not buraco_m[y,x]: p(x,y,'P')
     MACICOS.clear()
 SALAS['2.6']=lambda:automatica('2.6')
 # ---- composicao: a sala e dividida em modulos iguais. Tocha na divisa, um assunto no meio.
@@ -102,21 +107,87 @@ def compoe(seg,oc,R,lugar,ac):
         if b-a<60: continue
         if (a==0 or a in quina) and livre((a,24,a+22,46)) and R.random()<.6: teia(a+1,TETO)
         elif b in quina and livre((b-22,24,b,46)): teia(b-19,TETO,True)
-# ---- pedra macica: teto baixo, parede e degrau falam como o piso. Miolo escuro igual ao lado de fora, uma fiada
-# de pedra so na borda que se toca e sombra na parede do fundo: nunca parece parede da sala.
+# ---- REGRA DO CHEIO E DO VAZIO: pedra macica mostra sempre os blocos, grandes e em fiada; o vazio e so o buraco, escuro e
+# de borda quebrada. Os blocos grandes nao se confundem com a parede do fundo, que e miuda, gasta e apagada.
+ESCURECE={'x':'w','X':'Z','w':'Z','Z':'W','W':'P'}
+def cantaria(x0,y0,x1,y1,seed,menos=None,corta=H):
+    """blocos grandes: fiadas de 20, juntas fora de prumo, cantos comidos"""
+    R=random.Random(seed*31+7); y=y0; k=0
+    while y<y1:
+        a=R.randint(18,21); x=x0-R.randint(2,30); fundo=k>1 and y0>200
+        while x<x1:
+            w=R.randint(28,46); t=R.random(); cy=[R.choice((0,0,1)) for _ in range(w)]; cc=[R.randint(1,3) for _ in range(4)]
+            for i in range(w):
+                for j in range(a):
+                    X,Y=x+i,y+j
+                    if not(max(x0,0)<=X<min(x1,W) and max(y0,0)<=Y<min(y1,H,corta)) or menos is not None and menos[Y,X]: continue
+                    di,dj=min(i,w-2-i),min(j-cy[i],a-2-j)
+                    canto=cc[(i>w//2)+2*(j>a//2)]
+                    if i==w-1 or j==a-1 or dj<0 or di+dj<canto: c='P'
+                    elif dj==0 and j<a//2 and i>w*.12: c='w'
+                    elif i==w-2 and j<a*.6 and t>.5: c='w'
+                    elif j>=a-4 and i<w*.55-(a-j)*2: c='W'
+                    else: c='Z'
+                    if t<.16 or fundo: c=ESCURECE.get(c,c)
+                    p(X,Y,c)
+            if t>.62:                                     # lasca e risco
+                q=x+R.randint(6,w-10); r=y+R.randint(5,a-7)
+                for d in range(R.randint(3,7)):
+                    X,Y=q+d,r+d//2
+                    if max(x0,0)<=X<min(x1,W) and max(y0,0)<=Y<min(y1,H,corta) and (menos is None or not menos[Y,X]): p(X,Y,'W')
+            x+=w
+        y+=a; k+=1
 def bloco(x,y,w,hh,seed):
-    b=y+hh; sala_m[y:b,x:x+w]=False; ret(x,y,x+w,b,'P'); f=13
-    if w>2*f+6:
-        if y<=24: MACICOS.append((x,x+w))
-        solido(x,y,x+f,b,seed); solido(x+w-f,y,x+w,b,seed+1)
-        for j in range(y,b-f): p(x+f,j,'D'); p(x+w-f-1,j,'D')
-    solido(x,b-f-4,x+w,b-4,seed+2)
-    for i in range(x+f,x+w-f): p(i,b-f-5,'D')
+    b=y+hh; sala_m[y:b,x:x+w]=False; grande=w>32
+    if grande:
+        if y<=24: MACICOS.append((x,x+w,b-17,seed))
+        cantaria(x,y if y>24 else -6,x+w,b-17,seed)
+        solido(x,b-17,x+w,b-4,seed+2)                     # a mesma fiada do piso, virada para baixo
+        for i in range(x,x+w): p(i,b-18,'D')
+    else: solido(x,y,x+w,b,seed); solido(x,b-17,x+w,b-4,seed+2)
     for j in range(y,b): p(x,j,'x'); p(x+1,j,'w'); p(x+w-1,j,'x'); p(x+w-2,j,'w'); p(x-1,j,'D'); p(x+w,j,'D')
     for i in range(x,x+w): p(i,b-4,'P'); p(i,b-3,'w'); p(i,b-2,'w' if i%37 else 'Z'); p(i,b-1,'x')   # a mesma quina clara do piso, virada para baixo
     for j in range(9):                                    # sombra que o macico joga na parede
         for i in range(x-1,x+w+1):
             if b+j<LAB and sala_m[b+j,min(max(i,0),W-1)] and (j<4 or (i+j)%2==0 and j<7 or (i+j*2)%4==0): p(i,b+j,'D' if j<2 else 'P')
+_buraco=buraco
+def buraco(x0,x1,tipo,seed):
+    """o piso quebrou: borda de pedra partida em volta e, dentro, so escuro"""
+    if tipo=='lava': return _buraco(x0,x1,tipo,seed)
+    _buraco(x0,x1,tipo,seed); ponta={(x,y):g[y][x] for y in range(LAB-14,LAB+13) for x in range(x0+4,x1-4) if tipo=='espinho' and g[y][x] in 'EnNmMsreSR'}
+    R=random.Random(seed+5); topo=FUNDO+15; ret(x0,topo,x1,H,'P')
+    if tipo=='espinho':                                   # vala: tem fundo de pedra, e o ferro sai dele
+        cantaria(x0,LAB+13,x1,H,seed+9)
+        for x in range(x0,x1): p(x,LAB+13,'w' if x%23>2 else 'Z'); p(x,LAB+14,'Z')
+    x=x0
+    while x<x1:                                           # beira de tras: lajes partidas, cada uma cai um pouco diferente
+        w=min(R.randint(9,24),x1-x); d=R.choice((0,0,1,3)); f=R.randint(6,12); e=min(d,R.randint(0,2))
+        for i in range(w):
+            q=topo+d+(1 if i in(0,w-1) else 0); fim=q+f-(R.randint(0,3) if i<3 or i>w-4 else R.choice((0,0,1)))
+            for y in range(topo,q): p(x+i,y,'Z')
+            for y in range(q,fim): p(x+i,y,'x' if y==q else 'w' if y==q+1 else 'P' if i==w-1 else 'Z' if y<q+f*.6 else 'W')
+            for y in range(fim,fim+2): p(x+i,y,'D')
+        if R.random()<.5:                                 # pedra solta que ainda se ve logo abaixo
+            a,b_=x+R.randint(0,max(1,w-7)),topo+f+d+R.randint(4,9)
+            for i in range(R.randint(4,8)):
+                for j in range(3):
+                    if a+i<x1-2: p(a+i,b_+j,'Z' if j==0 else 'W')
+        x+=w
+    for lado in(0,1):                                     # corte do piso nos dois lados: pedra de pe, saindo torta para dentro
+        y=topo; s=1 if lado==0 else -1; beira=x0 if lado==0 else x1-1
+        while y<H:
+            a=R.randint(8,13); n=R.randint(2,4) if y<LAB+5 else R.randint(3,11); fora=y-LAB
+            for j in range(a):
+                m=n-(1 if j in(0,a-1) else 0)-(R.choice((0,0,1)))
+                for i in range(m):
+                    if y+j>=H: break
+                    c='x' if j==0 or i==0 and y+j<LAB+17 else 'P' if j==a-1 else 'w' if j==1 or i==m-1 and lado else 'Z'
+                    if fora>12: c=ESCURECE.get(c,c)
+                    if fora>30: c=ESCURECE.get(c,c)
+                    p(beira+s*i,y+j,c)
+                if y+j<H: p(beira+s*max(m,0),y+j,'D')
+            y+=a
+    for (x,y),c in ponta.items(): p(x,y,c)
 
 # ---- passagens: a mesma arcada nas duas pontas. Atras, porta fechada e apagada; adiante, vao aberto, escada e luz dourada.
 LUZ_SAIDA=lambda:(W-34,198,46,1.15,(W-170,24,W,238))
