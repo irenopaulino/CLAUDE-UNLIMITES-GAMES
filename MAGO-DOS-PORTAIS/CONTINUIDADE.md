@@ -58,6 +58,10 @@ e corrigir. Arte de cenário só depois das salas testadas.
 Versão de celular: `bash planejamento/celular/monta.sh saida.html` gera um HTML
 único (Android e iPhone) que abre onde o jogador parou. Fonte do navegador não tem
 setas nem emoji: texto do jogo só com letras e números.
+Tela cheia (V37): o botao e da pagina (`pagina.html`, `#tela`), nao do Godot, porque o navegador so aceita o
+pedido vindo de um toque nela. Fica no canto oposto ao da pausa; no meio da jogada some quando ja esta cheia.
+Ele confere se a tela cresceu mesmo: se o aparelho negar, pausa o jogo e ensina a abrir no Chrome. Para o aviso
+ter o botao de copiar o link, monte com `LINK=<endereco do jogo>`. iPhone nao tem tela cheia para jogo de pagina.
 
 Mudar sala: edite `salas.js`, rode `node planejamento/simulador/exporta.js` e
 confira com `godot --headless --path . -s planejamento/simulador/confere_godot.gd`

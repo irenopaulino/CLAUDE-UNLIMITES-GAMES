@@ -12,6 +12,7 @@ const Hud = preload("res://scripts/ui/hud.gd")
 var g: Node2D
 var skin: RefCounted
 var hud: Control
+var page_pause: JavaScriptObject # guardado: solto, a pagina perderia a chamada
 
 func _init(game: Node2D) -> void:
 	g = game
@@ -131,6 +132,22 @@ func _clear_overlay_buttons() -> void:
 func _set_state(s: String) -> void:
 	g.state = s
 	_update_touch_visibility()
+	_tell_page(s)
+
+## A pagina do celular tem o botao de tela cheia: ela precisa saber se a jogada
+## esta correndo e, se o aparelho negar a tela cheia, poder pausar o jogo.
+func _tell_page(s: String) -> void:
+	if not OS.has_feature("web"):
+		return
+	var window: JavaScriptObject = JavaScriptBridge.get_interface("window")
+	if window == null or window.mudaEstado == null:
+		return
+	if page_pause == null:
+		page_pause = JavaScriptBridge.create_callback(func(_args: Array) -> void:
+			if g.state == "playing":
+				_show_pause())
+		window.pausaJogo = page_pause
+	window.mudaEstado(s)
 
 func _show_title() -> void:
 	_set_state("title")
@@ -372,7 +389,8 @@ func _show_message(text: String, duration: float = 2.6) -> void:
 # ------------------------------------------------------------ Touch UI
 # Mesmas posicoes do HTML: analogico embaixo a esquerda (so andar),
 # PULAR maior no canto inferior direito, MAGIA acima/a esquerda em
-# diagonal, pausa pequena no canto superior esquerdo. Sem tela cheia.
+# diagonal, pausa pequena no canto superior esquerdo. O de tela cheia e da pagina
+# (planejamento/celular/pagina.html): o navegador so aceita o pedido vindo dela.
 
 ## Medalhao de pedra. O tamanho do Control e a area do toque: nao mudar.
 func _round_button(art: String, pos: Vector2, size: Vector2) -> Button:

@@ -18,6 +18,7 @@ for a, b in (("/*SOM*/{}", seguro(json.dumps(som))), ("/*MOTOR*/", seguro(le("jo
              ("/*WASM*/", z("jogo.wasm")), ("/*PCK*/", z("jogo.pck"))):
     assert h.count(a) == 1, a
     h = h.replace(a, b)
+h = h.replace("/*LINK*/", os.environ.get("LINK", "")) # onde o jogo mora: o botao de tela cheia ensina a abrir no Chrome
 h = h.replace("VERSAO", os.environ.get("VERSAO", "de teste"))
 open(out, "w", encoding="utf8").write(h)
 print(out, round(len(h) / 1048576, 1), "MiB")

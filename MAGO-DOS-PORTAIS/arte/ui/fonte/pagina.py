@@ -19,7 +19,7 @@ for fila in range(4):
         x+=w
 le=lambda n: {chr(int(q[0])):[int(v) for v in q[1:]] for q in re.findall(r'id=(\d+) x=(\d+) y=(\d+) width=(\d+) height=(\d+) xoffset=-?\d+ yoffset=(-?\d+) xadvance=(\d+)',open(os.path.join(ui,n+'.fnt')).read())}
 f=os.path.join(aqui,'../../../planejamento/celular/pagina.html'); s=open(f).read()
-css=':root{--parede:url(%s);--painel:url(%s);--tabua:url(%s);--apertada:url(%s)}'%tuple(map(uri,(p,abre('painel'),abre('tabua'),abre('tabua-apertada'))))
+css=':root{--parede:url(%s);--painel:url(%s);--tabua:url(%s);--apertada:url(%s);--tela:url(%s);--tela-ap:url(%s);--sair:url(%s);--sair-ap:url(%s)}'%tuple(map(uri,(p,*map(abre,('painel','tabua','tabua-apertada','tela','tela-apertado','tela-sair','tela-sair-apertado')))))
 s,a=re.subn(r'/\*PECAS\*/.*?/\*FIM\*/',lambda _:'/*PECAS*/'+css+'/*FIM*/',s,flags=re.S)
 s,b=re.subn(r'/\*LETRA\*/.*?/\*FIM\*/',lambda _:'/*LETRA*/'+json.dumps({'i':uri(abre('letra')),'m':le('letra'),'ti':uri(abre('titulo')),'tm':le('titulo')},ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+'/*FIM*/',s,flags=re.S)
 assert a==b==1; open(f,'w').write(s); print(len(s),'letras na pagina')

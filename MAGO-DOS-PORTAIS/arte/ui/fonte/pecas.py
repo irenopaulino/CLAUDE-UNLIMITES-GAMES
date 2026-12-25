@@ -219,6 +219,21 @@ for fim,ac in(('',False),('-apertado',True)):
   t=T(23,40); disco(t,11,13,11,'W',165,ac)
   for x in(7,12): t.ret(x,8,x+4,19,'D'); t.ret(x+1,9,x+3,18,'c'); t.p(x+2,17,'b'); t.p(x+2,16,'b')
   t.salva('pausa'+fim)
+  # tela cheia: quatro cantos abrindo; para sair, os mesmos cantos fechando. A pagina do celular usa (pagina.py)
+  for nome,sai in(('tela',False),('tela-sair',True)):
+    t=T(23,27); disco(t,11,13,11,'W',165,ac)
+    for sx in(-1,1):
+      for sy in(-1,1):
+        q=[(2,2),(3,2),(4,2),(5,2),(2,3),(2,4),(2,5)] if sai else [(5,5),(4,5),(3,5),(2,5),(5,4),(5,3),(5,2)]
+        q=[(11+sx*i,13+sy*j) for i,j in q]
+        for x,y in q:
+          for i in(-1,0,1):
+            for j in(-1,0,1): t.p(x+i,y+j,'D')
+    for sx in(-1,1):
+      for sy in(-1,1):
+        q=[(2,2),(3,2),(4,2),(5,2),(2,3),(2,4),(2,5)] if sai else [(5,5),(4,5),(3,5),(2,5),(5,4),(5,3),(5,2)]
+        for i,j in q: t.p(11+sx*i,13+sy*j,'b' if sy>0 and j==max(b for a,b in q) else 'c')
+    t.salva(nome+fim)
 t=T(65,65); 
 for y in range(65):
     for x in range(65):
